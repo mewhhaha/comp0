@@ -32,15 +32,24 @@ Judge `pnpm typecheck` by its exit code.
 
 ```sh
 pnpm --filter @comp0/docs build
-pnpm test:wcag                 # every /components/<slug> page
-pnpm test:text                 # orientation, 200% text, and text spacing on every page
+pnpm test:wcag                 # every /components/<slug> page, in Chromium, Firefox and WebKit
+pnpm test:wcag --project chromium   # a quick run in one engine
+pnpm test:text                 # orientation in every engine; 200% text and text spacing in Chromium
 ```
+
+`pnpm test:e2e` and `pnpm test:wcag` run every Playwright project; add `--project chromium` (or
+`firefox`, `webkit`) for a quick local run, then run all three before the pull request. Install
+the engines once with `pnpm exec playwright install chromium firefox webkit`.
 
 The sweep fails on two kinds of difference from `e2e/wcag-baseline/<slug>.json`:
 
 - **New findings**: a regression. Fix the component or the example. Do not add it to the baseline.
 - **Fixed findings still listed**: good news. Run `pnpm test:wcag:baseline` and commit the
-  smaller baseline file with the fix.
+  smaller baseline file with the fix. It updates Chromium's shared file first, then keeps a
+  `<slug>.<browser>.json` only for a browser whose findings differ. It is the only supported
+  way to update baselines: Firefox and WebKit compare against the shared file, so they run only
+  after the Chromium half succeeded. Setting `WCAG_BASELINE=update` by hand across all projects
+  at once races, with a browser reading the shared file while Chromium writes it.
 
 `pnpm test:text` follows the same contract for clipped text with
 `e2e/text-presentation-baseline/<slug>.json` and `pnpm test:text:baseline`; its orientation
