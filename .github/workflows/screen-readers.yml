@@ -49,7 +49,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Built once on Linux: the package build scripts use POSIX shell commands.
       - run: pnpm build
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: screen-reader-docs-build
           # Vite preview serves the Cloudflare Build Output (worker bundle and assets).
@@ -88,7 +88,7 @@ jobs:
         shell: bash
         env:
           GREP: ${{ inputs.grep }}
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: screen-reader-report-nvda
