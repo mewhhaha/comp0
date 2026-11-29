@@ -19,8 +19,8 @@ export type Phrases = {
   option: RegExp;
   /**
    * An option a combobox points at with `aria-activedescendant`, where that differs from
-   * `option`. `null` when the reader can't be relied on to say the option's role there, so only
-   * its name is checked in speech and its role is checked on the element.
+   * `option`. `null` when the reader can't be relied on to announce that option, so the option's
+   * role and name are checked on the element only.
    */
   activeOption: RegExp | null;
   checkbox: RegExp;
@@ -53,10 +53,11 @@ export const voiceOverPhrases: Phrases = {
   comboBox: /\bcombo box\b/i,
   // VoiceOver names a combobox option's role only in its hint ("a selectable").
   option: /\bselected\b|\b\d+ of \d+\b|\boption\b|\blist box\b|\bselectable\b/i,
-  // VoiceOver on WebKit drops the role of an `aria-activedescendant` option, or reads it as
-  // "a selectable (null)" with no name, in about 1 run in 5 (combobox-only runs of 20: 9 and
-  // 10 failures). Writing the attribute only once the list shows and reduced motion both made
-  // no difference, so the role is checked on the element instead (#73).
+  // VoiceOver on WebKit reads an `aria-activedescendant` option as "You are currently on a
+  // selectable (null)." with no name, or drops its role, in about 1 run in 5 (combobox-only
+  // runs of 20: 9 and 10 failures; 2 of 5 in a full 5x run with only the name required).
+  // Writing the attribute only once the list shows and reduced motion both made no
+  // difference, so the option is checked on the element instead (#73).
   activeOption: null,
   checkbox: /\bcheck ?box\b/i,
   checked,
