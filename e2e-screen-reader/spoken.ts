@@ -17,6 +17,12 @@ export type Phrases = {
   comboBox: RegExp;
   /** An option in an open listbox: its role, selection, or position. */
   option: RegExp;
+  /**
+   * An option a combobox points at with `aria-activedescendant`, where that differs from
+   * `option`. `null` when the reader can't be relied on to say the option's role there, so only
+   * its name is checked in speech and its role is checked on the element.
+   */
+  activeOption: RegExp | null;
   checkbox: RegExp;
   checked: RegExp;
   unchecked: RegExp;
@@ -47,6 +53,11 @@ export const voiceOverPhrases: Phrases = {
   comboBox: /\bcombo box\b/i,
   // VoiceOver names a combobox option's role only in its hint ("a selectable").
   option: /\bselected\b|\b\d+ of \d+\b|\boption\b|\blist box\b|\bselectable\b/i,
+  // VoiceOver on WebKit drops the role of an `aria-activedescendant` option, or reads it as
+  // "a selectable (null)" with no name, in about 1 run in 5 (combobox-only runs of 20: 9 and
+  // 10 failures). Writing the attribute only once the list shows and reduced motion both made
+  // no difference, so the role is checked on the element instead (#73).
+  activeOption: null,
   checkbox: /\bcheck ?box\b/i,
   checked,
   unchecked: /\bunchecked\b|\bnot checked\b/i,
@@ -65,6 +76,7 @@ export const nvdaPhrases: Phrases = {
   popupClosed: collapsed,
   comboBox: /\bcombo box\b/i,
   option: /\bselected\b|\b\d+ of \d+\b|\boption\b|\blist\b/i,
+  activeOption: /\bselected\b|\b\d+ of \d+\b|\boption\b|\blist\b/i,
   checkbox: /\bcheck box\b/i,
   checked,
   unchecked: /\bnot checked\b/i,
