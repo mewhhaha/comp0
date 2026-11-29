@@ -15,6 +15,6 @@ pnpm --filter @comp0/docs run preview
 pnpm --filter @comp0/docs run deploy
 ```
 
-The Worker is configured in `cloudflare.config.ts` and deployed with Cloudflare's `cf` CLI (beta), not Wrangler. The build writes the Cloudflare Build Output to `.cloudflare/output/v0`, which `vite preview` serves and `deploy` (`cf deploy --prebuilt`) uploads, so build first. Sign in once with `pnpm --filter @comp0/docs exec cf auth login`, or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+The Worker is configured in `cloudflare.config.ts` and deployed with Cloudflare's `cf` CLI (beta), not Wrangler. The build writes the Cloudflare Build Output to `.cloudflare/output/v1`, which `vite preview` serves and `deploy` (`cf deploy --prebuilt`) uploads, so build first. Sign in once with `pnpm --filter @comp0/docs exec cf auth login`, or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 The production build verifies that the catalog and Shiki do not enter client assets, examples remain lazy, and every component page plus its variants stays below the former SPA JavaScript budget. `pnpm test:e2e` builds nothing itself: after `pnpm build`, it starts the docs preview and runs the Playwright suite in `e2e/` (hydration, live Select interaction, Connect, and mobile layout); set `DOCS_URL` to point it at an already running server instead. The public Worker is [comp0-docs.horrible.workers.dev](https://comp0-docs.horrible.workers.dev).

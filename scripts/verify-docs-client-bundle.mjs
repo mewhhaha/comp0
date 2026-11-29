@@ -4,7 +4,7 @@ import path from "node:path";
 // The Cloudflare Vite plugin writes the client build as the Worker's static assets.
 const clientDirectory = path.resolve(
   import.meta.dirname,
-  "../apps/docs/.cloudflare/output/v0/workers/default/assets",
+  "../apps/docs/.cloudflare/output/v1/workers/default/assets",
 );
 const inspectedExtensions = new Set([".html", ".js", ".json", ".map", ".mjs"]);
 const forbiddenMarkers = [
