@@ -10,5 +10,5 @@ test.use({ nvdaStartOptions: { capture: true } });
 
 for (const scenario of scenarios) {
   test(`NVDA: ${scenario.slug}`, ({ page, nvda }) =>
-    runScenario(scenario, { page, reader: nvda, phrases: nvdaPhrases, tabKey: "Tab" }));
+    runScenario(scenario, { page, reader: nvda, phrases: nvdaPhrases }));
 }

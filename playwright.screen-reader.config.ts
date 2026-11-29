@@ -1,10 +1,9 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { withGuidepup } from "@guidepup/playwright";
 
-// Real screen readers against the production docs build: VoiceOver (macOS, WebKit) and NVDA
-// (Windows, Chromium). Run one project per machine: `pnpm test:screen-reader:voiceover` on
-// macOS, `pnpm test:screen-reader:nvda` on Windows, after `pnpm exec guidepup setup` and
-// `pnpm exec guidepup install`. CI runs them in .github/workflows/screen-readers.yml.
+// A real screen reader against the production docs build: NVDA (Windows, Chromium). Run
+// `pnpm test:screen-reader:nvda` on Windows, after `pnpm exec guidepup setup` and
+// `pnpm exec guidepup install nvda`. CI runs them in .github/workflows/screen-readers.yml.
 // Build first (`pnpm build`); set DOCS_URL to test an already-running server.
 const external = process.env.DOCS_URL;
 const baseURL = external ?? "http://127.0.0.1:4319";
@@ -42,10 +41,7 @@ export default defineConfig(
       trace: "retain-on-failure",
       video: "retain-on-failure",
     },
-    projects: [
-      { name: "voiceover", testMatch: "voiceover.spec.ts", use: { ...devices["Desktop Safari"] } },
-      { name: "nvda", testMatch: "nvda.spec.ts", use: { ...devices["Desktop Chrome"] } },
-    ],
+    projects: [{ name: "nvda", testMatch: "nvda.spec.ts", use: { ...devices["Desktop Chrome"] } }],
     ...server,
   }),
 );

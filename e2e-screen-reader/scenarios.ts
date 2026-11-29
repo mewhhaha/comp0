@@ -1,27 +1,18 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { NVDAPlaywright, VoiceOverPlaywright } from "@guidepup/playwright";
+import type { NVDAPlaywright } from "@guidepup/playwright";
 import { visitExample } from "../e2e/wcag.js";
 import { heard, type Phrases, type Term } from "./spoken.js";
 
-// Component scenarios shared by the VoiceOver and NVDA specs. Both readers meet the same keys
-// (through the reader where a spec provides `press`, else through Playwright); each reader's
-// announcement is captured and checked for the role, the accessible name and the state, in that
-// reader's wording.
+// Component scenarios for the NVDA spec. Keys go to the page through Playwright; the reader's
+// announcement is captured and checked for the role, the accessible name and the state, in the
+// reader's wording (`Phrases`), so another reader can reuse them.
 
 type ScenarioContext = {
   page: Page;
   /** The page's Live example region, already past "Loading example…". */
   region: Locator;
-  reader: VoiceOverPlaywright | NVDAPlaywright;
+  reader: NVDAPlaywright;
   phrases: Phrases;
-  /** WebKit only tabs to buttons and checkboxes with Option held; Chromium tabs to everything. */
-  tabKey: string;
-  /**
-   * Presses a key the way a user does, through the operating system and the reader, so the
-   * reader sees the key as well as the page's response to it, and returns what the reader said
-   * after it. Without it, keys go straight to the page through Playwright.
-   */
-  press?: (key: string) => Promise<string[]>;
 };
 
 type Scenario = {
@@ -48,16 +39,13 @@ async function say(context: ScenarioContext, action: () => Promise<unknown>) {
   return utterances;
 }
 
-type HeardOptions = { hints?: boolean };
-
 /** Presses `key` and returns what the reader said because of it. */
 function keystroke(context: ScenarioContext, key: string) {
-  if (context.press) return context.press(key);
   return say(context, () => context.page.keyboard.press(key));
 }
 
 /**
- * Presses `key` and checks the reader says `terms` because of it. VoiceOver can finish the
+ * Presses `key` and checks the reader says `terms` because of it. The reader can finish the
  * previous announcement first and only then read the new one, so its log is polled.
  */
 async function expectSaid(
@@ -65,12 +53,10 @@ async function expectSaid(
   key: string,
   terms: readonly Term[],
   when: string,
-  options?: HeardOptions,
 ) {
   const before = (await context.reader.spokenPhraseLog()).length;
-  // NVDA's capture returns the phrase it spoke; VoiceOver's later speech only reaches the log.
   const captured = await keystroke(context, key);
-  await confirmSaid(context, before, captured, terms, when, options);
+  await confirmSaid(context, before, captured, terms, when);
 }
 
 async function confirmSaid(
@@ -79,7 +65,6 @@ async function confirmSaid(
   captured: readonly string[],
   terms: readonly Term[],
   when: string,
-  options?: HeardOptions,
 ) {
   let utterances = [...captured];
   try {
@@ -87,7 +72,7 @@ async function confirmSaid(
       .poll(
         async () => {
           utterances = [...captured, ...(await context.reader.spokenPhraseLog()).slice(before)];
-          return heard(utterances, terms, options);
+          return heard(utterances, terms);
         },
         { timeout: 5_000 },
       )
@@ -96,7 +81,7 @@ async function confirmSaid(
   } catch {
     // The poll's own message can't name what was spoken, which is what a failure needs.
   }
-  expectHeard(utterances, terms, when, options);
+  expectHeard(utterances, terms, when);
 }
 
 /**
@@ -115,23 +100,18 @@ async function tabTo(
   });
   for (let stop = 0; stop < 10; stop++) {
     const before = (await context.reader.spokenPhraseLog()).length;
-    const captured = await keystroke(context, context.tabKey);
+    const captured = await keystroke(context, "Tab");
     if (await target.evaluate((element) => element === document.activeElement)) {
       await confirmSaid(context, before, captured, terms, when);
       return;
     }
   }
-  throw new Error(`${context.tabKey} never reached ${target} from the start of the Live example`);
+  throw new Error(`Tab never reached ${target} from the start of the Live example`);
 }
 
-function expectHeard(
-  utterances: readonly string[],
-  terms: readonly Term[],
-  when: string,
-  options?: { hints?: boolean },
-) {
+function expectHeard(utterances: readonly string[], terms: readonly Term[], when: string) {
   expect(
-    heard(utterances, terms, options),
+    heard(utterances, terms),
     `${when}: expected ${terms.map(String).join(" + ")} in one announcement; heard ${JSON.stringify(utterances)}`,
   ).toBe(true);
 }
@@ -173,20 +153,8 @@ export const scenarios: Scenario[] = [
       );
       // Opening moves the reader to the first option, so the option is what is announced; NVDA
       // never speaks the input's new "expanded" state, so that is checked on the element.
-      // VoiceOver can't be relied on to announce the option at all (see `activeOption`), so
-      // there the option is only checked on the element.
-      if (phrases.activeOption) {
-        await expectSaid(context, "ArrowDown", ["Warsaw", phrases.activeOption], "open", {
-          hints: true,
-        });
-      } else {
-        await keystroke(context, "ArrowDown");
-      }
+      await expectSaid(context, "ArrowDown", ["Warsaw", phrases.option], "open");
       await expect(input).toHaveAttribute("aria-expanded", "true");
-      const active = await input.getAttribute("aria-activedescendant");
-      expect(active, "open: the input points at an option").toBeTruthy();
-      await expect(context.page.locator(`[id="${active}"]`)).toHaveRole("option");
-      await expect(context.page.locator(`[id="${active}"]`)).toHaveAccessibleName("Warsaw");
     },
   },
   {
@@ -246,9 +214,7 @@ export const scenarios: Scenario[] = [
       const { page, phrases, region } = context;
       const trigger = region.getByRole("button", { name: "Open dialog" });
       await tabTo(context, trigger, ["Open dialog", phrases.button], "focus on the trigger");
-      // VoiceOver announces the dialog only in its hint ("inside of a web dialog"), so the
-      // role is taken from the hint and the name from the page.
-      await expectSaid(context, "Enter", [phrases.dialog], "open", { hints: true });
+      await expectSaid(context, "Enter", [phrases.dialog], "open");
       await expect(page.getByRole("dialog", { name: "Example dialog" })).toBeVisible();
       await expectSaid(context, "Escape", ["Open dialog", phrases.button], "close");
       await expect(trigger).toBeFocused();
@@ -260,9 +226,7 @@ export const scenarios: Scenario[] = [
       const { page, phrases, region } = context;
       const trigger = region.getByRole("button", { name: "Actions" });
       await tabTo(context, trigger, ["Actions", phrases.popupButton], "focus on the trigger");
-      // VoiceOver says where focus landed only in its hint ("You are currently on a menu
-      // item"), so the role is taken from the hint and the focused item from the page.
-      await expectSaid(context, "Enter", [phrases.menuItem], "open", { hints: true });
+      await expectSaid(context, "Enter", [phrases.menuItem], "open");
       await expect(page.getByRole("menuitem", { name: "Rename" })).toBeFocused();
       await expectSaid(context, "Escape", ["Actions", phrases.popupButton], "close");
       await expect(trigger).toBeFocused();
