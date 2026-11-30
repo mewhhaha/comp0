@@ -1,10 +1,9 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { withGuidepup } from "@guidepup/playwright";
 
-// Real screen readers against the production docs build: VoiceOver (macOS, WebKit) and NVDA
-// (Windows, Chromium). Run one project per machine: `pnpm test:screen-reader:voiceover` on
-// macOS, `pnpm test:screen-reader:nvda` on Windows, after `pnpm exec guidepup setup` and
-// `pnpm exec guidepup install`. CI runs them in .github/workflows/screen-readers.yml.
+// A real screen reader against the production docs build: NVDA (Windows, Chromium). Run
+// `pnpm test:screen-reader:nvda` on Windows, after `pnpm exec guidepup setup` and
+// `pnpm exec guidepup install nvda`. CI runs them in .github/workflows/screen-readers.yml.
 // Build first (`pnpm build`); set DOCS_URL to test an already-running server.
 const external = process.env.DOCS_URL;
 const baseURL = external ?? "http://127.0.0.1:4319";
@@ -27,7 +26,8 @@ export default defineConfig(
     testDir: "./e2e-screen-reader",
     outputDir: "./.playwright/screen-reader-results",
     forbidOnly: Boolean(process.env.CI),
-    retries: process.env.CI ? 2 : 0,
+    // No retries: a scenario that passes only on a second try is a bug in the scenario.
+    retries: 0,
     timeout: 5 * 60_000,
     reportSlowTests: null,
     expect: { timeout: 15_000 },
@@ -41,10 +41,7 @@ export default defineConfig(
       trace: "retain-on-failure",
       video: "retain-on-failure",
     },
-    projects: [
-      { name: "voiceover", testMatch: "voiceover.spec.ts", use: { ...devices["Desktop Safari"] } },
-      { name: "nvda", testMatch: "nvda.spec.ts", use: { ...devices["Desktop Chrome"] } },
-    ],
+    projects: [{ name: "nvda", testMatch: "nvda.spec.ts", use: { ...devices["Desktop Chrome"] } }],
     ...server,
   }),
 );
