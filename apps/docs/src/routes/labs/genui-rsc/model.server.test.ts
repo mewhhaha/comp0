@@ -117,7 +117,8 @@ describe("askClaude", () => {
     expect(sent).toHaveLength(1);
     const [request] = sent;
     expect(request!.url).toMatch(/\/v1\/messages(\?|$)/);
-    expect(request!.headers.get("x-api-key")).toBe("test-key");
+    // SDK 1.x sends the API key as a bearer token.
+    expect(request!.headers.get("authorization")).toBe("Bearer test-key");
     expect(request!.headers.get("anthropic-beta")).toContain("server-side-fallback-2026-07-01");
     expect(request!.body).toMatchObject({
       model: "claude-opus-5-5",
