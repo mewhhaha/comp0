@@ -91,7 +91,7 @@ describe("grid list controlled moves", () => {
     const pendingButton = container.querySelector<HTMLButtonElement>(
       "[data-value='build'] [data-comp0='grid-list-move-button']",
     )!;
-    expect(pendingButton.disabled).toBe(true);
+    expect(pendingButton.getAttribute("aria-disabled")).toBe("true");
     await user.click(pendingButton);
     expect(changed).toHaveBeenCalledTimes(1);
 
@@ -124,7 +124,7 @@ describe("grid list controlled moves", () => {
     moveButton = container.querySelector<HTMLButtonElement>(
       "[data-comp0='grid-list-move-button']",
     )!;
-    expect(moveButton.disabled).toBe(true);
+    expect(moveButton.getAttribute("aria-disabled")).toBe("true");
     expect(changed).toHaveBeenCalledTimes(1);
     expect(container.querySelector("[aria-live]")?.textContent).toBe("");
 
