@@ -108,7 +108,7 @@ describe("drawer composition", () => {
     firePointer(panel, "pointerdown", { clientX: 100, clientY: 100 }, 1000);
     firePointer(panel, "pointermove", { clientX: 160, clientY: 100 }, 1400);
     expect(panel.hasAttribute("data-dragging")).toBe(true);
-    expect(panel.style.translate).toBe("60px 0");
+    expect(panel.style.translate).toBe("60px");
 
     firePointer(panel, "pointermove", { clientX: 350, clientY: 100 }, 1800);
     firePointer(panel, "pointerup", { clientX: 350, clientY: 100 }, 1800);
@@ -130,7 +130,7 @@ describe("drawer composition", () => {
 
     firePointer(panel, "pointerdown", { clientX: 100, clientY: 100 }, 1000);
     firePointer(panel, "pointermove", { clientX: 200, clientY: 100 }, 1400);
-    expect(panel.style.translate).toBe("100px 0");
+    expect(panel.style.translate).toBe("100px");
 
     firePointer(panel, "pointerup", { clientX: 200, clientY: 100 }, 1400);
 

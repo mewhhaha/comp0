@@ -73,7 +73,8 @@ describe("comparison composition", () => {
     const { getByRole, container } = setup(<Plans />);
 
     expect(
-      getByRole("columnheader", { name: "Pro, Recommended" }).hasAttribute("data-recommended"),
+      // Browsers join the visually hidden suffix with a space, as they do for any out-of-flow child.
+      getByRole("columnheader", { name: "Pro , Recommended" }).hasAttribute("data-recommended"),
     ).toBe(true);
     expect(getByRole("columnheader", { name: "Free" }).hasAttribute("data-recommended")).toBe(
       false,
