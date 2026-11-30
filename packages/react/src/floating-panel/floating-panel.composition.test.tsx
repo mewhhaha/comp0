@@ -303,7 +303,8 @@ describe("floating panel composition", () => {
     expect(error).toHaveBeenCalledWith(
       "FloatingPanel defaultSize width and height must be greater than 0. It was ignored.",
     );
-    expect(surface.style.left).toBe("");
+    // The anchored placement resets the inset shorthand, so no pixel position is left behind.
+    expect(surface.style.left).toBe("auto");
     expect(surface.style.width).toBe("");
     error.mockRestore();
   });
