@@ -65,6 +65,11 @@ export function ComboboxInput({
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented) return;
+        if (event.key === "Tab") {
+          // Dismiss suggestions without committing an option or preventing native Tab traversal.
+          if (popover.open) popover.setOpen(false);
+          return;
+        }
         if (event.key === "Enter") {
           const active = collection.get(combobox.activeKey);
           if (!active || active.disabled) return;

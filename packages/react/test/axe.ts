@@ -1,5 +1,4 @@
 import axe from "axe-core";
-import { expect } from "vitest";
 
 /**
  * The axe rules the docs examples test also disables: jsdom and the isolated
@@ -21,5 +20,12 @@ export const axeRules = {
  */
 export async function expectNoAxeViolations(container: Element, label?: string) {
   const result = await axe.run(container, { rules: axeRules });
-  expect(result.violations, label).toEqual([]);
+  const findings = result.violations.flatMap(({ id, nodes }) =>
+    nodes.map(
+      ({ target, failureSummary }) => `${id} at ${JSON.stringify(target)}\n${failureSummary ?? ""}`,
+    ),
+  );
+  if (findings.length) {
+    throw new Error([label ?? "axe violations", ...findings].join("\n"));
+  }
 }
