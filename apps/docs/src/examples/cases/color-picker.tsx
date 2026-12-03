@@ -56,7 +56,7 @@ export function Example() {
         Accent color
       </Label>
       <ColorPickerTrigger
-        aria-label="Choose accent color"
+        aria-label={`Choose accent color: ${color}`}
         className="flex h-11 items-center gap-2 rounded border border-zinc-950/10 bg-white px-2.5 text-left text-base text-zinc-800 outline-teal-600 focus-visible:outline-2 sm:h-9 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400"
       >
         <ColorSwatch className="size-6 shrink-0 rounded border border-zinc-950/15 shadow-inner dark:border-white/20" />

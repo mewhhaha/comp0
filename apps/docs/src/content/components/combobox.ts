@@ -118,8 +118,10 @@ export default component({
       keys: ["ArrowUp"],
       action: "Moves to the previous option, or the last when none is active.",
     },
-    { keys: ["Home"], action: "Moves to the first option.", scope: "open results" },
-    { keys: ["End"], action: "Moves to the last option.", scope: "open results" },
+    {
+      keys: ["Home", "End"],
+      action: "Return to the input and move the caret without committing a suggestion.",
+    },
     {
       keys: ["Enter"],
       action: "Selects the active option from the input or opens from ComboboxTrigger.",

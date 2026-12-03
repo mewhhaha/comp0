@@ -54,7 +54,7 @@ describe("color picker composition", () => {
     expect(container.querySelector("label")?.htmlFor).toBe("accent");
     expect(trigger.id).toBe("accent");
     expect(container.querySelectorAll("#accent")).toHaveLength(1);
-    expect(trigger.getAttribute("aria-label")).toBe("Choose color");
+    expect(trigger.getAttribute("aria-label")).toBe("Choose color: #ff0000");
     expect(trigger.getAttribute("aria-controls")).toBe(popover.id);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(swatch.style.backgroundColor).toBe("rgb(255, 0, 0)");

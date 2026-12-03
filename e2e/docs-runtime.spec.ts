@@ -15,11 +15,8 @@ test("docs runtime: server highlighting, hydration, lazy Select example, and sel
     if (path.includes("/examples/cases/") && path.endsWith(".tsx")) requestedExamples.add(path);
   });
 
-  const response = await page.goto("/components/select");
-  expect(response?.ok(), `Select page failed: ${response?.status()}`).toBe(true);
-  await page.waitForLoadState("networkidle");
-
-  const example = page.getByRole("region", { name: "Live example", exact: true });
+  // Network idle can still precede hydration of the streamed example in WebKit.
+  const example = await visitExample(page, "select");
   await example.getByRole("button", { name: "Size Medium", exact: true }).click();
   await page.getByRole("option", { name: "Large", exact: true }).click();
   await expect(example.getByRole("button")).toHaveText("Large");

@@ -1,6 +1,7 @@
 import { type ComponentProps } from "react";
 import { disabledProps } from "../internal/disabled.js";
 import { useWarnOnce } from "../internal/dev.js";
+import { staticItemText } from "../internal/item-label.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
   useOptionalGridListItemContext,
@@ -52,12 +53,17 @@ export function GridListMoveButton({
   });
 
   const Part = partElement(as, "button");
+  let label = props["aria-label"];
+  if (label === undefined && props["aria-labelledby"] === undefined) {
+    const text = staticItemText(props.children).replace(/\s+/g, " ").trim();
+    label = text ? `${text}: ${row.label}` : `Move ${row.label} to ${group.getListLabel(to)}`;
+  }
   return (
     <Part
       type={nativeButton ? "button" : undefined}
-      aria-label={props["aria-label"] ?? `Move ${row.label} to ${group.getListLabel(to)}`}
       data-comp0="grid-list-move-button"
       {...props}
+      aria-label={label}
       {...disabledAttributes}
     />
   );

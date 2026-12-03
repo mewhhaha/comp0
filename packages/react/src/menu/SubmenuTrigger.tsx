@@ -58,7 +58,9 @@ export function SubmenuTrigger({
     if (elementRef.current) register(elementRef.current);
   });
   const trigger = useDisclosureTrigger({
-    as: tag,
+    // A submenu launcher is a menuitem even when rendered as a native button:
+    // keep it focusable and block activation with aria-disabled instead.
+    as: tag === "button" ? "div" : tag,
     open: menu.open,
     // Hover already opens a submenu, so a click must not toggle it shut again.
     onOpenChange: () => menu.setOpen(true),
@@ -91,6 +93,7 @@ export function SubmenuTrigger({
       tabIndex={-1}
       style={triggerAnchorStyle(menu.triggerId, style)}
       {...trigger}
+      type={tag === "button" ? (props.type ?? "button") : undefined}
       onPointerEnter={(event: PointerEvent<HTMLButtonElement>) => {
         onPointerEnter?.(event);
         if (resolvedDisabled) return;

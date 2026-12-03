@@ -39,6 +39,12 @@ test must fail that same axe assertion with `button-name` (WCAG 4.1.2); the posi
 not inherit any docs sweep baseline exceptions.
 The Combobox Tab regression is also exercised against the built `/components/combobox`
 example in `e2e/docs-runtime.spec.ts`.
+The production-state checks in `e2e/accessibility-states.spec.ts` exercise actual role exposure
+and Tab order for Accordion; keyboard Play, pointer Pause and live-region state for Carousel;
+caret ownership for Combobox; names after ColorPicker changes; styled password labels; and
+focus return from layered menus and alert dialogs. The component-browser Combobox test also
+replaces or disables a highlighted result and checks that the input retains focus without
+an invalid active-descendant reference.
 
 | Fixture and pattern                                                                                                                 | Existing coverage                                                   | Added regression checks                                                                                                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -160,6 +166,17 @@ about page content a component library does not author.
   overlapping text and opened surfaces are manual. 1.3.3 matches docs entry and example copy by pattern, so
   wording it does not anticipate still needs review.
 - Headings (2.4.6) are not swept: axe's heading rules are best-practice, not WCAG tags.
+- **P2, APG divergence:** disabled top-level `Menubar` triggers are still skipped by horizontal
+  arrows. With File, disabled Edit, and View, focus File and press Right; focus lands on View
+  instead of exposing the unavailable command in the keyboard sequence. This is reproduced by
+  the disabled-trigger case in `menubar.composition.test.tsx`. Popup command menus now keep
+  disabled items arrow-focusable while preventing activation; ordinary navigation disclosures
+  and autocomplete suggestion lists have different keyboard contracts.
+- **P2, example validation feedback:** on `/components/color-picker`, open the picker, enter
+  `not a color` in Hex and press Enter. The input exposes `aria-invalid`, but the example
+  has no text explaining the expected format or the error. A consumer can use the input's
+  invalid state hook and supply matching, associated text. The regression checks recovery
+  with Escape, not error wording or announcement.
 - A real screen reader runs only in the "Screen readers" workflow (NVDA on Windows) and only
   for seven components. VoiceOver on macOS was dropped because on WebKit it reads an
   `aria-activedescendant` option without its name in about 1 run in 5 (#73). JAWS and mobile

@@ -40,8 +40,8 @@ export function MenuList({ as, children, onKeyDown, ref, ...props }: MenuListPro
         autocompleteInputRef?.current?.focus();
         return;
       }
-      const enabledItems = collection.enabledItems();
-      const target = position === "last" ? enabledItems.at(-1) : enabledItems[0];
+      const items = autocomplete ? collection.enabledItems() : collection.items();
+      const target = position === "last" ? items.at(-1) : items[0];
       target?.element?.focus();
     });
     return () => menu.setInitialFocus(null);
@@ -104,7 +104,15 @@ export function MenuList({ as, children, onKeyDown, ref, ...props }: MenuListPro
           const items = collection.items();
           const activeElement = event.currentTarget.ownerDocument.activeElement;
           const current = items.find((item) => item.element === activeElement)?.key;
-          const key = navigate(event.key, items, current, { orientation: "vertical", loop: true });
+          // Disabled commands must remain discoverable by arrow focus; a
+          // suggestion collection still skips disabled choices.
+          const navigable = autocomplete
+            ? items
+            : items.map(({ key, textValue }) => ({ key, textValue }));
+          const key = navigate(event.key, navigable, current, {
+            orientation: "vertical",
+            loop: true,
+          });
           if (!key) return;
           event.preventDefault();
           collection.get(key)?.element?.focus();

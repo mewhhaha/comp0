@@ -32,7 +32,19 @@ describe("component examples", () => {
     "$slug has no automated accessibility violations",
     async ({ slug, Example }) => {
       if (!Example) throw new Error(`Component example "${slug}" is not registered.`);
-      const { baseElement } = render(<Example />);
+      const { baseElement } = render(
+        <>
+          {slug === "password-field" && (
+            // jsdom does not load Tailwind. Mirror only the two reveal-label
+            // utilities here; the production-browser test checks the real CSS.
+            <style>{`
+              [data-visible] .group-data-visible\\:hidden,
+              :not([data-visible]) > .group-data-visible\\:flex { display: none; }
+            `}</style>
+          )}
+          <Example />
+        </>,
+      );
 
       const result = await axe.run(baseElement, {
         rules: {
