@@ -95,7 +95,7 @@ test("Carousel focus latches stop until focused Play, and pointer Pause stays pa
   await expect(carousel).not.toHaveAttribute("data-rotating");
 });
 
-test("ColorPicker's accessible name preserves the displayed hex after editing", async ({
+test("ColorPicker's name and error description follow Hex editing and recovery", async ({
   page,
 }) => {
   const example = await visitExample(page, "color-picker");
@@ -104,21 +104,86 @@ test("ColorPicker's accessible name preserves the displayed hex after editing", 
   await trigger.press("Enter");
   const picker = example.getByRole("dialog", { name: "Accent color picker" });
   const hex = picker.getByRole("textbox", { name: /^Hex/ });
+  const error = picker.getByText("Enter a 3- or 6-digit hex color, such as #0d9488.");
+  await expect(error).toBeHidden();
+  await expect(hex).toHaveAccessibleDescription("");
   await hex.fill("#112233");
   await hex.press("Enter");
   await expect(trigger).toHaveAccessibleName("Choose accent color: #112233");
   await hex.fill("not a color");
   await hex.press("Enter");
   await expect(hex).toHaveAttribute("aria-invalid", "true");
+  await expect(error).toBeVisible();
+  await expect(hex).toHaveAccessibleDescription(
+    "Enter a 3- or 6-digit hex color, such as #0d9488.",
+  );
+  await expect(trigger).toHaveAccessibleName("Choose accent color: #112233");
+  expect(await axeViolations(page, '[aria-label="Live example"]')).toEqual([]);
+  await page.keyboard.type("#ABC");
+  await hex.press("Enter");
+  await expect(error).toBeHidden();
+  await expect(hex).not.toHaveAttribute("aria-invalid");
+  await expect(hex).toHaveAccessibleDescription("");
+  await expect(trigger).toHaveAccessibleName("Choose accent color: #aabbcc");
+  await hex.fill("not a color");
+  await hex.press("Tab");
+  await expect(hex).toHaveValue("not a color");
+  await expect(hex).toHaveAttribute("aria-invalid", "true");
+  await expect(error).toBeVisible();
+  await expect(hex).toHaveAccessibleDescription(
+    "Enter a 3- or 6-digit hex color, such as #0d9488.",
+  );
   await hex.press("Escape");
   await expect(picker).toBeVisible();
-  await expect(hex).toHaveValue("#112233");
+  await expect(hex).toHaveValue("#aabbcc");
   await expect(hex).not.toHaveAttribute("aria-invalid");
+  await expect(error).toBeHidden();
+  await expect(hex).toHaveAccessibleDescription("");
   await page.keyboard.press("Escape");
   await expect(picker).toBeHidden();
   await expect(trigger).toBeFocused();
   const violations = await axeViolations(page, '[aria-label="Live example"]');
   expect(violations.filter(({ id }) => id === "label-content-name-mismatch")).toEqual([]);
+});
+
+test("Menubar visits a disabled trigger in LTR and RTL without opening it", async ({ page }) => {
+  const example = await visitExample(page, "menubar");
+  const bar = example.getByRole("menubar", { name: "Notes" });
+  const edit = bar.getByRole("menuitem", { name: "Edit", exact: true });
+  const format = bar.getByRole("menuitem", { name: "Format", exact: true });
+  const view = bar.getByRole("menuitem", { name: "View", exact: true });
+  await expect(format).toBeDisabled();
+  await expect(bar).toMatchAriaSnapshot(`
+    - menubar "Notes":
+      - menuitem "File"
+      - menuitem "Edit"
+      - menuitem "Format" [disabled]
+      - menuitem "View"
+  `);
+  for (const dir of ["ltr", "rtl"] as const) {
+    await bar.evaluate((element, direction) => element.setAttribute("dir", direction), dir);
+    const next = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const previous = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
+    await edit.press("ArrowDown");
+    await expect(bar.getByRole("menuitem", { name: "Undo", exact: true })).toBeFocused();
+    await page.keyboard.press(next);
+    await expect(format).toBeFocused();
+    await expect(edit).toHaveAttribute("aria-expanded", "false");
+    for (const key of ["Enter", "Space", "ArrowDown", "ArrowUp"]) {
+      await page.keyboard.press(key);
+      await expect(format).toBeFocused();
+      await expect(format).toHaveAttribute("aria-expanded", "false");
+      await expect(bar.getByRole("menu")).toHaveCount(0);
+    }
+    await page.keyboard.press(next);
+    await expect(view).toBeFocused();
+    await page.keyboard.press(previous);
+    await expect(format).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(bar.locator(":focus")).toHaveCount(0);
+    await page.keyboard.press("Shift+Tab");
+    await expect(format).toBeFocused();
+  }
 });
 
 test("styled PasswordField exposes matching Show and Hide labels", async ({ page }) => {

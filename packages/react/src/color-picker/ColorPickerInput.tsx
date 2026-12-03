@@ -40,8 +40,9 @@ export function ColorPickerInput({
 
   useEffect(() => {
     const valueChanged = previousValueRef.current !== colorPicker.value;
-    if (focused || (!valueChanged && invalid)) return;
+    // An accepted value from an earlier keystroke is not a new change on blur.
     previousValueRef.current = colorPicker.value;
+    if (focused || (!valueChanged && invalid)) return;
     setDraft(colorPicker.value);
     if (valueChanged) setInvalid(false);
   }, [colorPicker.value, focused, invalid]);

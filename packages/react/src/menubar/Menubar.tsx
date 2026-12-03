@@ -11,8 +11,8 @@ export type MenubarProps = ComponentProps<"div"> & AsProp;
 /**
  * APG menubar: a horizontal bar of Menu components whose triggers become the
  * bar's menu items. The bar shares one tab stop, ArrowLeft and ArrowRight
- * move between items with wrapping, and while a menu is open the openness
- * follows focus to its neighbors. Name it with aria-label (or
+ * move between items (including disabled ones) with wrapping, and while a
+ * menu is open the openness follows focus to enabled neighbors. Name it with aria-label (or
  * aria-labelledby) after the application area it commands.
  */
 export function Menubar({ as, onFocus, onKeyDown, ref, ...props }: MenubarProps) {
@@ -27,6 +27,11 @@ export function Menubar({ as, onFocus, onKeyDown, ref, ...props }: MenubarProps)
   // first enabled one already holds the stop in server HTML.
   const seed = useCollectionSeed();
   const tabStops = useTabStopStore(collection, seed);
+  const closeOthers = (key: string) => {
+    for (const item of collection.items()) {
+      if (item.key !== key && item.open) item.setOpen(false);
+    }
+  };
 
   const context: MenubarContextValue = {
     collection,
@@ -35,22 +40,29 @@ export function Menubar({ as, onFocus, onKeyDown, ref, ...props }: MenubarProps)
     isAnyOpen() {
       return collection.items().some((item) => item.open);
     },
-    closeOthers(key) {
-      for (const item of collection.items()) {
-        if (item.key !== key && item.open) item.setOpen(false);
-      }
-    },
+    closeOthers,
     moveFocus(currentKey, eventKey, options) {
-      const targetKey = navigate(eventKey, collection.items(), currentKey, {
+      const items = collection.items();
+      // Arrow focus discovers unavailable commands; Home and End still use enabled endpoints.
+      const navigable =
+        eventKey === "ArrowLeft" || eventKey === "ArrowRight"
+          ? items.map(({ key, textValue }) => ({ key, textValue }))
+          : items;
+      const targetKey = navigate(eventKey, navigable, currentKey, {
         orientation: "horizontal",
         dir: menubarRef.current ? writingDirection(menubarRef.current) : "ltr",
         loop: true,
         typeahead: false,
       });
       if (!targetKey || targetKey === currentKey) return false;
-      tabStops.focus(targetKey, NO_SELECTION);
-      collection.get(targetKey)?.element?.focus();
-      if (options?.open) collection.get(targetKey)?.setOpen(true);
+      const target = collection.get(targetKey);
+      if (!target?.element) return false;
+      tabStops.focus(targetKey, NO_SELECTION, { allowDisabled: Boolean(target.disabled) });
+      target.element.focus();
+      if (options?.open) {
+        if (target.disabled) closeOthers(targetKey);
+        else target.setOpen(true);
+      }
       return true;
     },
   };
@@ -74,7 +86,8 @@ export function Menubar({ as, onFocus, onKeyDown, ref, ...props }: MenubarProps)
             .find(
               (candidate) => candidate.element === target || candidate.element?.contains(target),
             );
-          if (item && !item.disabled) tabStops.focus(item.key, NO_SELECTION);
+          if (item)
+            tabStops.focus(item.key, NO_SELECTION, { allowDisabled: Boolean(item.disabled) });
         }}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event);

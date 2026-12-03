@@ -41,7 +41,8 @@ import { cleanupRoots, setup } from "../test/render.js";
  * which items are disabled) and a sequence of navigation keys, then checks invariants after
  * every key instead of the handful of paths an example-based test happens to cover:
  *
- * - focus never leaves the composite on a navigation key, and never lands on a disabled item;
+ * - focus never leaves the composite on a navigation key and only visits disabled items for
+ *   composites where the pattern requires it;
  * - the composite keeps exactly one tab stop, and it is the focused item;
  * - one Tab leaves the composite and one Shift+Tab returns to the item that was focused.
  *
@@ -62,6 +63,8 @@ type Composite = {
   role: string;
   /** Navigation keys this composite is driven with; defaults to every arrow, Home and End. */
   keys?: readonly string[];
+  /** Navigation keys that can visit disabled items. */
+  disabledFocusKeys?: readonly string[];
   /** Fixed part count, for a composite whose parts are set (SplitButton); defaults to 1–6 items. */
   size?: number;
   render: (labels: string[], disabled: boolean[]) => ReactElement;
@@ -164,6 +167,7 @@ const composites: Composite[] = [
     // ArrowDown, ArrowUp, Enter and Space open a menu, which moves focus into its popover by
     // design, so the bar is driven with its horizontal keys only.
     keys: ["{ArrowLeft}", "{ArrowRight}", "{Home}", "{End}"],
+    disabledFocusKeys: ["{ArrowLeft}", "{ArrowRight}"],
     render: (labels, disabled) => (
       <Menubar aria-label="Items">
         {labels.map((label, index) => (
@@ -268,9 +272,9 @@ const isDisabled = (element: Element) =>
 
 describe.each(composites)(
   "$name keyboard invariants",
-  ({ role, render, keys = navigationKeys, size }) => {
+  ({ role, render, keys = navigationKeys, disabledFocusKeys = [], size }) => {
     const examples = size === undefined ? hostileScenarios(keys) : partScenarios(keys, size);
-    it("keeps one tab stop on the focused enabled item and never traps focus", async () => {
+    it("keeps one tab stop on the focused item and never traps focus", async () => {
       await fc.assert(
         fc.asyncProperty(
           scenario(keys, size ?? 1, size ?? 6),
@@ -291,12 +295,17 @@ describe.each(composites)(
               await user.click(before!);
               await user.tab();
               expect(root.contains(document.activeElement), "Tab enters the composite").toBe(true);
+              expect(isDisabled(document.activeElement!), "Tab enters on an enabled item").toBe(
+                false,
+              );
 
               for (const key of sequence) {
                 await user.keyboard(key);
                 const active = document.activeElement!;
                 expect(root.contains(active), `${key} keeps focus inside`).toBe(true);
-                expect(isDisabled(active), `${key} skips disabled items`).toBe(false);
+                if (!disabledFocusKeys.includes(key)) {
+                  expect(isDisabled(active), `${key} skips disabled items`).toBe(false);
+                }
                 expect(stops(), `${key} leaves one tab stop, on the focused item`).toEqual([
                   active,
                 ]);
