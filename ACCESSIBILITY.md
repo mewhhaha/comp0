@@ -163,9 +163,11 @@ about page content a component library does not author.
   up to 12 per page): surfaces opened from inside a surface (a submenu, a nested dialog) and
   states reached by other keys are only checked where a browser test drives them. Reachability
   (`keyboard-unreachable`) is checked on the first render only, not inside opened surfaces.
-- 1.4.4 and 1.4.12 are checked for clipped text inside the live example only, as it first renders;
-  overlapping text and opened surfaces are manual. 1.3.3 matches docs entry and example copy by pattern, so
-  wording it does not anticipate still needs review.
+- The Chromium text sweep checks clipping in the live example as it first renders. For 1.4.4 it
+  verifies that the root font actually doubles and a rem breakpoint switches at the same
+  viewport. It measures 1.4.12 spacing on a separate load, without enlarged browser fonts.
+  Overlapping text and opened surfaces are manual. 1.3.3 matches docs entry and example copy
+  by pattern, so wording it does not anticipate still needs review.
 - Headings (2.4.6) are not swept: axe's heading rules are best-practice, not WCAG tags.
 - A real screen reader runs only in the "Screen readers" workflow (NVDA on Windows) and only
   for seven components. VoiceOver on macOS was dropped because on WebKit it reads an
