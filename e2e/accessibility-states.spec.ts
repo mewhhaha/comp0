@@ -10,23 +10,16 @@ test("Accordion swaps the exposed panels and excludes closed descendants from Ta
   const returns = example.getByRole("button", { name: "Returns", exact: true });
   const shippingPanel = example.getByRole("region", { name: "Shipping", exact: true });
   const returnsPanel = example.getByRole("region", { name: "Returns", exact: true });
-  // The shipped panels contain text. Add identical keyboard stops to both panels
-  // so this checks the actual closed-panel behavior even if the example gains links later.
-  await example.locator('[data-comp0="accordion-panel"]').evaluateAll((panels) => {
-    for (const panel of panels) {
-      const button = document.createElement("button");
-      button.textContent = panel.textContent?.includes("warehouse")
-        ? "Shipping details"
-        : "Return details";
-      panel.append(button);
-    }
-  });
+  // Native summaries in the shipped panels are real Tab stops. Their exposed role can
+  // differ by engine, so locate them by text inside the named accessible panels.
+  const shippingDetails = shippingPanel.getByText("Shipping details", { exact: true });
+  const returnDetails = returnsPanel.getByText("Return details", { exact: true });
   await expect(shipping).toHaveAttribute("aria-expanded", "true");
   await expect(returns).toHaveAttribute("aria-expanded", "false");
   await expect(returnsPanel).toHaveCount(0);
   expect(await example.ariaSnapshot()).not.toContain('region "Returns"');
   await shipping.press("Tab");
-  await expect(shippingPanel.getByRole("button", { name: "Shipping details" })).toBeFocused();
+  await expect(shippingDetails).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(returns).toBeFocused();
   await page.keyboard.press("Enter");
@@ -37,7 +30,7 @@ test("Accordion swaps the exposed panels and excludes closed descendants from Ta
   await page.keyboard.press("Shift+Tab");
   await expect(shipping).toBeFocused();
   await returns.press("Tab");
-  await expect(returnsPanel.getByRole("button", { name: "Return details" })).toBeFocused();
+  await expect(returnDetails).toBeFocused();
 });
 
 test("Carousel focus latches stop until focused Play, and pointer Pause stays paused", async ({

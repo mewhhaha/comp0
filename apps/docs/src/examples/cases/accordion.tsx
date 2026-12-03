@@ -26,6 +26,12 @@ export function Example() {
         </AccordionHeader>
         <AccordionPanel className="px-3 pb-3 text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
           Orders leave our warehouse in two business days.
+          <details className="mt-2">
+            <summary className="w-fit cursor-pointer underline underline-offset-2">
+              Shipping details
+            </summary>
+            <p>We email a tracking link when your order ships.</p>
+          </details>
         </AccordionPanel>
       </AccordionItem>
       <AccordionItem value="returns">
@@ -40,6 +46,12 @@ export function Example() {
         </AccordionHeader>
         <AccordionPanel className="px-3 pb-3 text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
           Returns are accepted within 30 days.
+          <details className="mt-2">
+            <summary className="w-fit cursor-pointer underline underline-offset-2">
+              Return details
+            </summary>
+            <p>Keep your order number handy when requesting a return.</p>
+          </details>
         </AccordionPanel>
       </AccordionItem>
     </Accordion>
