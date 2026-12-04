@@ -218,12 +218,6 @@
     display: none !important;
   }
 
-  /* Keep opted-in panels rendered for their grid-row exit motion; hidden still
-     removes the closed content from the accessibility tree. */
-  .docs-accordion-panel[hidden] {
-    display: grid !important;
-  }
-
   .docs-disclosure {
     interpolate-size: allow-keywords;
   }

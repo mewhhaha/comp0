@@ -1,4 +1,9 @@
-import { type ChangeEvent, type ComponentProps, type KeyboardEvent } from "react";
+import {
+  useSyncExternalStore,
+  type ChangeEvent,
+  type ComponentProps,
+  type KeyboardEvent,
+} from "react";
 import { dataAttr, useCollectionNavigation, useComposedRefs } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -25,11 +30,16 @@ export function ComboboxInput({
   const invalid =
     props["aria-invalid"] === true || props["aria-invalid"] === "true" || Boolean(combobox.invalid);
   const description = describedBy(field, props["aria-describedby"]);
-  let activeDescendant: string | undefined;
-  if (popover.open) {
-    activeDescendant =
-      (props["aria-activedescendant"] ?? collection.get(combobox.activeKey)?.id) || undefined;
-  }
+  const activeId = useSyncExternalStore(
+    collection.subscribe,
+    () => {
+      if (!popover.open) return undefined;
+      const active = collection.get(combobox.activeKey);
+      return active?.disabled ? undefined : active?.id;
+    },
+    () => undefined,
+  );
+  const activeDescendant = popover.open ? (props["aria-activedescendant"] ?? activeId) : undefined;
   const Part = partElement(as, "input");
   return (
     <Part
@@ -64,7 +74,12 @@ export function ComboboxInput({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+        if (event.key === "Tab") {
+          // Dismiss suggestions without committing an option or preventing native Tab traversal.
+          if (popover.open) popover.setOpen(false);
+          return;
+        }
         if (event.key === "Enter") {
           const active = collection.get(combobox.activeKey);
           if (!active || active.disabled) return;
@@ -79,7 +94,14 @@ export function ComboboxInput({
           popover.setOpen(false);
           return;
         }
-        // Printable keys edit the text, so typeahead stays off.
+        // Return virtual focus to the input without intercepting caret movement.
+        if (["Home", "End", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+          combobox.setActiveKey("");
+          return;
+        }
+        // Modified arrows belong to native text editing too.
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         const next = navigate(event.key, collection.items(), combobox.activeKey || undefined, {
           orientation: "vertical",
           typeahead: false,

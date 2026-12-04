@@ -199,7 +199,7 @@ describe("carousel composition", () => {
       expect(currentLabels(slides)).toEqual([false, true, false]);
     });
 
-    it("pauses while focus is inside the carousel", () => {
+    it("stays stopped after keyboard focus leaves and only restarts on Play", () => {
       const { container, slides, viewport } = renderCarousel({ autoplay: 500 });
       const next = container.querySelector<HTMLButtonElement>("[aria-label='Next slide']")!;
 
@@ -215,6 +215,13 @@ describe("carousel composition", () => {
       act(() => {
         next.blur();
       });
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(currentLabels(slides)).toEqual([true, false, false]);
+      const play = container.querySelector<HTMLButtonElement>("[aria-label='Play carousel']")!;
+      // oxlint-disable-next-line comp0/no-synthetic-events -- userEvent waits on timers that fake timers freeze
+      fireClick(play);
       act(() => {
         vi.advanceTimersByTime(500);
       });

@@ -29,9 +29,9 @@ export type CarouselProps = Omit<ComponentProps<"section">, "defaultValue" | "on
 /**
  * APG grouped carousel root. Needs an accessible name: pass aria-label (or
  * aria-labelledby) naming the content, such as "Featured articles". With
- * autoplay set, rotation advances cyclically but pauses while the pointer is
- * over the carousel or focus is inside it, and CarouselAutoplayToggle stops
- * it until pressed again (WCAG 2.2.2). Slides register in document order, so
+ * autoplay set, rotation advances cyclically but pauses on hover. Keyboard
+ * focus stops rotation until the user restarts it with CarouselAutoplayToggle.
+ * Slides register in document order, so
  * each announces its "N of M" position automatically.
  */
 export function Carousel({
@@ -41,7 +41,6 @@ export function Carousel({
   onChange,
   loop,
   autoplay,
-  onBlur,
   onFocus,
   onPointerEnter,
   onPointerLeave,
@@ -58,13 +57,12 @@ export function Carousel({
   const [slides] = useState(() => createOrderedCollection(seed, renderOrder));
   const [stopped, setStopped] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
 
   // The root renders ahead of its collection pass, so on the server and while hydrating it knows
   // no slides yet and does not rotate; the parts that render the count read it after the pass.
   const count = useSyncExternalStore(slides.subscribe, slides.size, () => 0);
   const resolvedLoop = Boolean(loop);
-  const rotating = Boolean(autoplay) && !stopped && !hovered && !focused && count > 1;
+  const rotating = Boolean(autoplay) && !stopped && !hovered && count > 1;
 
   useEffect(() => {
     if (!rotating || !autoplay) return;
@@ -108,7 +106,7 @@ export function Carousel({
         renderOrder,
         previous,
         next,
-        toggleStopped: () => setStopped((current) => !current),
+        setStopped,
       }}
     >
       {pass}
@@ -128,14 +126,11 @@ export function Carousel({
         }}
         onFocus={(event: FocusEvent<HTMLElement>) => {
           onFocus?.(event);
-          if (!event.defaultPrevented) setFocused(true);
-        }}
-        onBlur={(event: FocusEvent<HTMLElement>) => {
-          onBlur?.(event);
-          if (event.defaultPrevented) return;
-          const to = event.relatedTarget as Node | null;
-          if (to && event.currentTarget.contains(to)) return;
-          setFocused(false);
+          // Pointer activation can focus the rotation button before click.
+          // Do not turn its Pause action into Play on that focus event.
+          if (!event.defaultPrevented && autoplay && event.target.matches(":focus-visible")) {
+            setStopped(true);
+          }
         }}
       >
         {children}

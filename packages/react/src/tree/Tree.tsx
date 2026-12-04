@@ -1,6 +1,7 @@
 import { useState, type ComponentProps, type FocusEvent, type KeyboardEvent } from "react";
 import { useCollection, useCollectionNavigation, useControllableState } from "@comp0/core";
 import { useCollectionPass, useCollectionSeed } from "../internal/collection-pass.js";
+import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useTabStopSelection, useTabStopStore } from "../internal/tab-stop.js";
 import {
@@ -37,6 +38,7 @@ export function Tree({
   defaultOpen,
   onOpenChange,
   onFocus,
+  onBlur,
   onKeyDown,
   children,
   ...props
@@ -114,6 +116,7 @@ export function Tree({
     setFocusedKey(key);
     element.focus();
   };
+  const recovery = useCollectionFocusRecovery(collection, focusItem);
 
   const context: TreeContextValue = {
     seed,
@@ -139,9 +142,14 @@ export function Tree({
             role="tree"
             onFocus={(event: FocusEvent<HTMLDivElement>) => {
               onFocus?.(event);
+              recovery.onFocus(event);
               if (event.defaultPrevented) return;
               const item = itemAround(collection.items(), event.target);
               if (item && !item.disabled) setFocusedKey(item.key);
+            }}
+            onBlur={(event: FocusEvent<HTMLDivElement>) => {
+              onBlur?.(event);
+              recovery.onBlur(event);
             }}
             onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
               onKeyDown?.(event);

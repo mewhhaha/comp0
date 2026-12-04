@@ -76,7 +76,11 @@ export default component({
     p("MenuItem", "item", "Action item.", true, false, [
       prop("onClick", "(event) => void", "Runs the action; preventDefault keeps the menu open."),
       prop("value", "string", "Optional identity for typeahead and data-value."),
-      prop("disabled", "boolean", "Disables the action."),
+      prop(
+        "disabled",
+        "boolean",
+        "Prevents activation but keeps commands reachable with the arrow keys.",
+      ),
       prop(
         "textValue",
         "string",

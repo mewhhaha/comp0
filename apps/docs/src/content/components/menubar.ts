@@ -13,7 +13,7 @@ export default component({
     supporting:
       "Each Menu keeps its usual MenuTrigger, MenuPopover, and MenuList; the trigger becomes the bar's menuitem automatically.",
     behavior:
-      "Arrow keys rove the bar with one tab stop, and once a menu is open the openness follows focus to its neighbors.",
+      "Horizontal arrows rove the bar with one tab stop, including unavailable commands. Moving from an open menu to a disabled trigger closes the old menu without opening a new one.",
     code: '<Menubar aria-label="Notes">\n  <Menu>\n    <MenuTrigger>File</MenuTrigger>\n    <MenuPopover>\n      <MenuList>\n        <MenuItem>New note</MenuItem>\n      </MenuList>\n    </MenuPopover>\n  </Menu>\n</Menubar>;',
   },
   imports: [
@@ -65,7 +65,13 @@ export default component({
       "Inside a Menubar it renders as the bar's menuitem and joins the roving tab stop.",
       true,
       false,
-      [prop("disabled", "boolean", "Disables opening and skips the item when arrowing.")],
+      [
+        prop(
+          "disabled",
+          "boolean",
+          "Prevents opening but keeps the item reachable by horizontal arrows.",
+        ),
+      ],
     ),
     p("MenuPopover", "content", "Floating surface opened below its bar item.", true, false, [
       prop(
@@ -89,7 +95,11 @@ export default component({
     ]),
   ],
   keyboard: [
-    { keys: ["Tab"], action: "Moves into the bar to the last-used item; Tab again leaves." },
+    {
+      keys: ["Tab"],
+      action:
+        "Enters on the first enabled item or returns to the last focused item; Tab again leaves.",
+    },
     {
       keys: ["ArrowRight"],
       action: "Moves to the item on the visual right, wrapping; while open, switches menus.",
@@ -102,8 +112,8 @@ export default component({
     { keys: ["ArrowUp"], action: "Opens the focused item's menu and focuses the last item." },
     { keys: ["Enter"], action: "Opens the focused item's menu and focuses the first item." },
     { keys: ["Space"], action: "Opens the focused item's menu and focuses the first item." },
-    { keys: ["Home"], action: "Moves to the first item." },
-    { keys: ["End"], action: "Moves to the last item." },
+    { keys: ["Home"], action: "Moves to the first enabled item." },
+    { keys: ["End"], action: "Moves to the last enabled item." },
     {
       keys: ["Escape"],
       action: "Closes the open menu and returns focus to its bar item.",

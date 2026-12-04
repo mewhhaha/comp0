@@ -10,10 +10,29 @@ import {
   ColorPickerInput,
   ColorPickerPopover,
   ColorPickerTrigger,
+  ColorPickerValue,
   ColorSlider,
 } from "../index.js";
 
 describe("color picker browser interactions", () => {
+  it("includes the visible color in the default trigger name", async () => {
+    const { container, unmount } = render(
+      <ColorPicker defaultValue="#0d9488">
+        <ColorPickerTrigger>
+          <ColorPickerValue />
+        </ColorPickerTrigger>
+        <ColorPickerPopover>
+          <ColorPickerInput />
+        </ColorPickerPopover>
+      </ColorPicker>,
+    );
+    await expect
+      .element(page.getByRole("button", { name: /Choose color/ }))
+      .toHaveAccessibleName("Choose color: #0d9488");
+    await expectNoAxeViolations(container, "color picker default trigger name");
+    unmount();
+  });
+
   it("selects a point with one pointer action and restores trigger focus on Escape", async () => {
     const { unmount } = render(
       <ColorPicker defaultValue="#ff0000">

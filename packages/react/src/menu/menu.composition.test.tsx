@@ -63,7 +63,7 @@ describe("menu composition", () => {
     expect(surface.hidden).toBe(false);
     expect(document.activeElement).toBe(items[0]);
     await user.keyboard("{ArrowDown}");
-    expect(document.activeElement).toBe(items[2]);
+    expect(document.activeElement).toBe(items[1]);
     await user.keyboard("{End}");
     expect(document.activeElement).toBe(items[2]);
     await user.keyboard("c");
@@ -143,7 +143,7 @@ describe("menu composition", () => {
     expect(document.activeElement?.textContent).toBe("Copy");
   });
 
-  it("opens from the trigger with ArrowUp and focuses the last enabled item", async () => {
+  it("opens from the trigger with ArrowUp and focuses the last item even when disabled", async () => {
     const { container, user } = setup(
       <Menu>
         <MenuTrigger>Actions</MenuTrigger>
@@ -162,7 +162,7 @@ describe("menu composition", () => {
     trigger.focus();
     await user.keyboard("{ArrowUp}");
     expect(surface.hidden).toBe(false);
-    expect(document.activeElement?.textContent).toBe("Paste");
+    expect(document.activeElement?.textContent).toBe("Delete");
   });
 
   it("closes when focus moves outside the menu and its trigger", async () => {

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { visitExample } from "./wcag.js";
 
 test("docs runtime: server highlighting, hydration, lazy Select example, and selection", async ({
   page,
@@ -14,11 +15,8 @@ test("docs runtime: server highlighting, hydration, lazy Select example, and sel
     if (path.includes("/examples/cases/") && path.endsWith(".tsx")) requestedExamples.add(path);
   });
 
-  const response = await page.goto("/components/select");
-  expect(response?.ok(), `Select page failed: ${response?.status()}`).toBe(true);
-  await page.waitForLoadState("networkidle");
-
-  const example = page.getByRole("region", { name: "Live example", exact: true });
+  // Network idle can still precede hydration of the streamed example in WebKit.
+  const example = await visitExample(page, "select");
   await example.getByRole("button", { name: "Size Medium", exact: true }).click();
   await page.getByRole("option", { name: "Large", exact: true }).click();
   await expect(example.getByRole("button")).toHaveText("Large");
@@ -33,6 +31,24 @@ test("docs runtime: server highlighting, hydration, lazy Select example, and sel
   );
   expect(unrelated, "Select loaded unrelated examples").toEqual([]);
   expect(errors, "Docs hydration or interaction logged browser errors").toEqual([]);
+});
+
+test("docs Combobox dismisses typed results on Tab without choosing an option", async ({
+  page,
+}) => {
+  const example = await visitExample(page, "combobox");
+  const city = example.getByRole("combobox", { name: "City" });
+  const results = example.getByRole("listbox", { name: "City" });
+  await expect(city).toHaveAttribute("aria-expanded", "false");
+  await city.press("L");
+  await city.press("ArrowDown");
+  await expect(results.getByRole("option", { name: "Lisbon" })).toBeVisible();
+  await expect(city).toBeFocused();
+  await city.press("Tab");
+  await expect(city).not.toBeFocused();
+  await expect(city).toHaveAttribute("aria-expanded", "false");
+  await expect(results).toBeHidden();
+  await expect(city).toHaveValue("L");
 });
 
 test("docs search: the palette opens with its results listed and closes back to its button", async ({

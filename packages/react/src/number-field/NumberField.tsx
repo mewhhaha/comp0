@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { dataAttr, useControllableState } from "@comp0/core";
 import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
@@ -42,6 +42,7 @@ export function NumberField({
   const inputRef = useRef<HTMLInputElement>(null);
   const announcementTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [announcement, setAnnouncement] = useState("");
+  const [announcementRequest, setAnnouncementRequest] = useState(0);
   const [numberValue, setNumber, numberState] = useControllableState({
     value,
     defaultValue,
@@ -52,11 +53,16 @@ export function NumberField({
   const feedback = fieldFeedback(children, resolvedInvalid);
   const resolvedRequired = Boolean(required);
   const { controlId, descriptionId, errorId, labelId } = ids;
-  const announceValue = (nextAnnouncement: string) => {
+  const announceValue = () => setAnnouncementRequest((current) => current + 1);
+  useLayoutEffect(() => {
+    if (!announcementRequest) return;
+    const input = inputRef.current;
+    if (!input) return;
+    // Read the committed input, including a consumer's freshly rendered value text.
     clearTimeout(announcementTimerRef.current);
-    setAnnouncement(nextAnnouncement);
+    setAnnouncement(input.getAttribute("aria-valuetext") ?? input.value);
     announcementTimerRef.current = setTimeout(() => setAnnouncement(""), 2000);
-  };
+  }, [announcementRequest]);
 
   useEffect(() => () => clearTimeout(announcementTimerRef.current), []);
 

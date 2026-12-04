@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode 
 import { dataAttr, useControllableState } from "@comp0/core";
 import { Autocomplete, type AutocompleteProps } from "../autocomplete/Autocomplete.js";
 import { useFormReset } from "../internal/form-control-state.js";
+import { mayMoveFocus, useBusy } from "../internal/busy.js";
 import { FormValue } from "../internal/form-value.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { TagGroup } from "../tag-group/TagGroup.js";
@@ -73,8 +74,12 @@ export function TagPicker({
   const [optionLabels, setOptionLabels] = useState<Record<string, string>>({});
   const [announcement, setAnnouncement] = useState("");
   // Add/remove actions reach function children, so they must not touch the input ref themselves; they ask for focus here instead.
-  const [focusRequest, setFocusRequest] = useState(0);
-  const [finalRemovalRequest, setFinalRemovalRequest] = useState("");
+  const [pendingAction, setPendingAction] = useState<{
+    kind: "add" | "remove";
+    value: string;
+    label: string;
+    query: string;
+  } | null>(null);
   const [selectedValues, setSelected, selectedState] = useControllableState({
     value,
     defaultValue: initialValue,
@@ -86,6 +91,7 @@ export function TagPicker({
     onChange: onInputChange,
   });
   const resolvedDisabled = Boolean(disabled);
+  const busy = useBusy();
 
   const registerOptionLabel = (tagValue: string, label: string) => {
     setOptionLabels((current) =>
@@ -102,34 +108,52 @@ export function TagPicker({
       return;
     }
     registerOptionLabel(tagValue, label);
+    setPendingAction({
+      kind: "add",
+      value: tagValue,
+      label,
+      query: queryValue,
+    });
+    setAnnouncement("");
     setSelected([...selectedValues, tagValue]);
-    setQuery("");
-    setAnnouncement(`Added ${label}.`);
-    setFocusRequest((count) => count + 1);
   };
 
   const add = (tagValue: string) => addOption(tagValue, labelFor(tagValue));
 
   const remove = (tagValue: string) => {
     if (resolvedDisabled || !selectedValues.includes(tagValue)) return;
-    if (selectedValues.length === 1) setFinalRemovalRequest(tagValue);
+    setPendingAction({
+      kind: "remove",
+      value: tagValue,
+      label: labelFor(tagValue),
+      query: queryValue,
+    });
+    setAnnouncement("");
     setSelected(selectedValues.filter((value) => value !== tagValue));
-    setAnnouncement(`Removed ${labelFor(tagValue)}.`);
   };
 
   useLayoutEffect(() => {
-    if (focusRequest > 0) inputRef.current?.focus();
-  }, [focusRequest]);
-
-  useLayoutEffect(() => {
-    if (!finalRemovalRequest) return;
-    if (selectedValues.includes(finalRemovalRequest)) {
-      setFinalRemovalRequest("");
-      return;
+    if (!pendingAction) return;
+    const included = selectedValues.includes(pendingAction.value);
+    const input = inputRef.current;
+    const active = input?.ownerDocument.activeElement ?? null;
+    const mayRestore =
+      input &&
+      mayMoveFocus(busy) &&
+      (active === input.ownerDocument.body ||
+        input.closest('[data-comp0="tag-picker"]')?.contains(active));
+    if (pendingAction.kind === "add") {
+      if (!included) return;
+      if (queryValue === pendingAction.query) setQuery("");
+      setAnnouncement(`Added ${pendingAction.label}.`);
+      if (mayRestore) input.focus();
+    } else {
+      if (included) return;
+      setAnnouncement(`Removed ${pendingAction.label}.`);
+      if (selectedValues.length === 0 && mayRestore) input.focus();
     }
-    if (selectedValues.length === 0) inputRef.current?.focus();
-    setFinalRemovalRequest("");
-  }, [finalRemovalRequest, selectedValues]);
+    setPendingAction(null);
+  }, [pendingAction, selectedValues, setQuery, queryValue, busy]);
 
   useFormReset({
     controlRef: inputRef,

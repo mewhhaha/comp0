@@ -34,6 +34,7 @@ function findMentionMatch(
         if (!match || candidate.start > match.start) match = candidate;
         break;
       }
+      if (start === 0) break;
       start = value.lastIndexOf(trigger, start - 1);
     }
   }
@@ -131,7 +132,7 @@ export function MentionField({
   const id = useId().replace(/:/g, "");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const dismissedSelection = useRef("");
-  const pendingCaret = useRef<number | null>(null);
+  const pendingCaret = useRef<{ value: string; caret: number } | null>(null);
   const replacing = useRef(false);
   const [match, setMatch] = useState<MentionMatch | null>(null);
   const [caretRect, setCaretRect] = useState<MentionCaretRect | null>(null);
@@ -175,6 +176,12 @@ export function MentionField({
     `${input.value}\u0000${input.selectionStart}\u0000${input.selectionEnd}`;
 
   const syncInput = (input: HTMLTextAreaElement, inputChanged = false) => {
+    // A controlled owner can reject or defer the proposed replacement. A new
+    // edit supersedes that pending selection instead of locking the field.
+    if (inputChanged && replacing.current) {
+      pendingCaret.current = null;
+      replacing.current = false;
+    }
     const key = selectionKey(input);
     if (replacing.current || (!inputChanged && dismissedSelection.current === key)) return null;
     dismissedSelection.current = "";
@@ -198,7 +205,7 @@ export function MentionField({
     const separator = followingCharacter ? "" : " ";
     const replacement = `${currentMatch.trigger}${selectedValue}${separator}`;
     const nextValue = `${input.value.slice(0, currentMatch.start)}${replacement}${input.value.slice(currentMatch.end)}`;
-    pendingCaret.current = currentMatch.start + replacement.length;
+    pendingCaret.current = { value: nextValue, caret: currentMatch.start + replacement.length };
     replacing.current = true;
     setMatch(null);
     setCaretRect(null);
@@ -220,9 +227,9 @@ export function MentionField({
     replaceMatch,
     restoreSelection() {
       const input = inputRef.current;
-      const caret = pendingCaret.current;
-      if (!input || caret === null || caret > input.value.length) return;
-      input.setSelectionRange(caret, caret);
+      const pending = pendingCaret.current;
+      if (!input || !pending || input.value !== pending.value) return;
+      input.setSelectionRange(pending.caret, pending.caret);
       input.focus();
       pendingCaret.current = null;
       replacing.current = false;

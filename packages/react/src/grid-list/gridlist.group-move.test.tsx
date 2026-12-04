@@ -46,13 +46,31 @@ describe("grid list reorder group move controls", () => {
       "[data-comp0='grid-list-move-button']",
     )!;
 
-    expect(button.getAttribute("aria-label")).toBe("Move design to done");
+    expect(button.getAttribute("aria-label")).toBe("Move to done: design");
     expect(button.disabled).toBe(false);
     await user.click(button);
     expect(spy).toHaveBeenLastCalledWith(
       { todo: [], done: ["design"] },
       expect.objectContaining({ value: "design", to: { list: "done", index: 0 } }),
     );
+  });
+
+  it("keeps wrapped visible text in the name and ignores decorative text", () => {
+    const { getByRole } = render(
+      <GridListReorderGroup value={{ todo: ["review"], done: [] }} onChange={() => {}}>
+        <GridList name="todo" aria-label="To do">
+          <GridListItem value="review" textValue="Review changes">
+            Review changes
+            <GridListMoveButton to="done">
+              <span aria-hidden="true">→</span>
+              <span>Move to done</span>
+            </GridListMoveButton>
+          </GridListItem>
+        </GridList>
+        <GridList name="done" aria-label="Done" />
+      </GridListReorderGroup>,
+    );
+    expect(getByRole("button", { name: "Move to done: Review changes" })).toBeTruthy();
   });
 
   it("keeps a disabled row stationary through its move button", async () => {

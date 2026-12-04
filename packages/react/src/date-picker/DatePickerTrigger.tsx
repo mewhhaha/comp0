@@ -2,6 +2,7 @@ import { type ComponentProps } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
 import { type AsProp } from "../internal/polymorphic.js";
+import { staticItemText } from "../internal/item-label.js";
 import { Button } from "../button/Button.js";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
 import { useDatePickerContext } from "../internal/date-shared.js";
@@ -28,7 +29,11 @@ export function DatePickerTrigger({ as, ref, style, ...props }: DatePickerTrigge
     props: { ...props, disabled },
   });
   let ariaLabel = props["aria-label"];
-  if (ariaLabel === undefined && props["aria-labelledby"] === undefined) {
+  if (
+    ariaLabel === undefined &&
+    props["aria-labelledby"] === undefined &&
+    !staticItemText(props.children).trim()
+  ) {
     ariaLabel = "Choose date";
   }
 

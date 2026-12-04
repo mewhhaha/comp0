@@ -54,7 +54,7 @@ describe("color picker composition", () => {
     expect(container.querySelector("label")?.htmlFor).toBe("accent");
     expect(trigger.id).toBe("accent");
     expect(container.querySelectorAll("#accent")).toHaveLength(1);
-    expect(trigger.getAttribute("aria-label")).toBe("Choose color");
+    expect(trigger.getAttribute("aria-label")).toBe("Choose color: #ff0000");
     expect(trigger.getAttribute("aria-controls")).toBe(popover.id);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(swatch.style.backgroundColor).toBe("rgb(255, 0, 0)");
@@ -136,7 +136,7 @@ describe("color picker composition", () => {
     expect(input.getAttribute("aria-invalid")).toBeNull();
   });
 
-  it("replaces an invalid blurred draft when another control changes the color", async () => {
+  it("keeps an invalid blurred draft after a valid edit until another control changes the color", async () => {
     const { container, user } = renderPicker();
     await user.click(container.querySelector("button")!);
     const input = container.querySelector<HTMLInputElement>("input[type='text']")!;
@@ -144,8 +144,11 @@ describe("color picker composition", () => {
 
     await user.click(input);
     await user.clear(input);
+    await user.type(input, "#f30");
+    await user.clear(input);
     await user.type(input, "not-a-color");
     await user.tab();
+    expect(input.value).toBe("not-a-color");
     expect(input.getAttribute("aria-invalid")).toBe("true");
 
     fireInput(hue, "120");

@@ -310,26 +310,36 @@ test("a baseline file that is not valid JSON fails naming the file", () => {
   }
 });
 
-test("a listed finding that no longer occurs is reported as fixed", () => {
-  expect(compareWithBaseline("color-picker", "chromium", [])).toEqual({
-    added: [],
-    fixed: ['axe:label-content-name-mismatch: button "Choose accent color"'],
-  });
-});
-
-test("a finding missing from the baseline is reported as added", () => {
-  expect(
-    compareWithBaseline("color-picker", "chromium", [
-      'axe:label-content-name-mismatch: button "Choose accent color"',
-      'axe:button-name: button ""',
-    ]),
-  ).toEqual({ added: ['axe:button-name: button ""'], fixed: [] });
-});
-
 /** A baseline fixture slug of the running project's own, so the browser projects never share a file. */
 const fixtureSlug = (name: string) => `zz-wcag-${name}-${test.info().project.name}`;
 const baselineFile = (name: string) =>
   fileURLToPath(new URL(`./wcag-baseline/${name}.json`, import.meta.url));
+
+test("a listed finding that no longer occurs is reported as fixed", ({ browserName }) => {
+  const slug = fixtureSlug("fixed-finding");
+  const finding = 'axe:label: textbox "Fixture field"';
+  try {
+    writeBaseline(slug, [finding]);
+    expect(compareWithBaseline(slug, browserName, [])).toEqual({ added: [], fixed: [finding] });
+  } finally {
+    rmSync(baselineFile(slug), { force: true });
+  }
+});
+
+test("a finding missing from the baseline is reported as added", ({ browserName }) => {
+  const slug = fixtureSlug("added-finding");
+  const known = 'axe:label: textbox "Fixture field"';
+  const added = 'axe:button-name: button "Fixture action"';
+  try {
+    writeBaseline(slug, [known]);
+    expect(compareWithBaseline(slug, browserName, [known, added])).toEqual({
+      added: [added],
+      fixed: [],
+    });
+  } finally {
+    rmSync(baselineFile(slug), { force: true });
+  }
+});
 
 test("writeBaseline writes sorted unique findings and deletes an empty file", () => {
   const slug = fixtureSlug("helper-fixture");

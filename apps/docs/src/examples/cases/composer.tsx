@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Composer, ComposerInput, ComposerSend, ComposerStop } from "@comp0/react";
+import { Composer, ComposerInput, ComposerSend, ComposerStop, Status } from "@comp0/react";
 
 export function Example() {
   const [sent, setSent] = useState<string[]>([]);
@@ -29,8 +29,11 @@ export function Example() {
         </ComposerStop>
       </Composer>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Enter sends, Shift+Enter adds a line. Sent: {sent.length}
+        Enter sends, Shift+Enter adds a line.
       </p>
+      <Status className="text-sm text-zinc-600 dark:text-zinc-400">
+        Sent: {sent.length}. {generating ? "Generating reply." : "Ready to send."}
+      </Status>
     </div>
   );
 }
