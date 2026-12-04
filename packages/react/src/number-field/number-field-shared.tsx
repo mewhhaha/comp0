@@ -12,7 +12,7 @@ export type NumberFieldContextValue = {
   required: boolean;
   step: number | undefined;
   value: number;
-  announceValue: (value: string) => void;
+  announceValue: () => void;
   setValue: (value: number) => void;
   valueState: ControllableStateControls<number>;
 };

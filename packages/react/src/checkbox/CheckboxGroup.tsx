@@ -105,12 +105,13 @@ export function CheckboxGroup({
               <input
                 aria-hidden="true"
                 checked={selectedValues.length > 0}
+                disabled={disabled}
                 form={props.form}
+                onChange={() => undefined}
                 onInvalid={(event) => {
                   event.preventDefault();
-                  collection.items()[0]?.element?.focus();
+                  collection.enabledItems()[0]?.element?.focus();
                 }}
-                readOnly
                 required
                 style={visuallyHiddenInputStyle}
                 tabIndex={-1}

@@ -185,6 +185,7 @@
   "packages/react/dist/histogram-chart/HistogramChart.js",
   "packages/react/dist/histogram-chart/HistogramChartPlot.js",
   "packages/react/dist/internal/busy.js",
+  "packages/react/dist/internal/collection-focus-recovery.js",
   "packages/react/dist/internal/collection-pass.js",
   "packages/react/dist/internal/dev.js",
   "packages/react/dist/internal/form-control-state.js",

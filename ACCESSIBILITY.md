@@ -47,6 +47,14 @@ layered menus and alert dialogs. The component-browser Combobox test also
 replaces or disables a highlighted result and checks that the input retains focus without
 an invalid active-descendant reference.
 
+`accessibility-regressions-dynamic.browser.test.tsx` checks actual focus recovery when Tree,
+GridList and Tabs items become unavailable, Pagination reaches a boundary and Composer's
+focused Stop disappears. It also checks committed NumberField announcements, rejected
+MentionField insertions and recovery after unmatched mentions, visible date-trigger names,
+and native required CheckboxGroup validation and focus. TagPicker composition tests ensure
+rejected controlled edits do not announce a change. The production DateRangePicker and
+Composer examples exercise corrective guidance and a persistent live status respectively.
+
 | Fixture and pattern                                                                                                                 | Existing coverage                                                   | Added regression checks                                                                                                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)                                                              | Single-layer open-state axe, focus containment and restoration      | Closed, one modal, and two portaled modals; named modal, Tab and Shift+Tab with a disabled control, Escape one layer at a time and return to each opener                                                                     |
@@ -158,6 +166,10 @@ about page content a component library does not author.
 | 4.1.3 Status Messages   | AA    | partial  | alert and status role tests in `accessibility-primitives.composition.test.tsx`; Toast and BusyRegion tests |
 
 ## Known gaps
+
+- Replacing a nested Dialog's opener while the child modal is open can prevent focus
+  restoration on Escape. Consumers should keep the opener mounted through dismissal;
+  replacement and vanished-opener restoration remain follow-up browser coverage.
 
 - The sweep axe-checks opened states one level deep (each opener in an example's first render,
   up to 12 per page): surfaces opened from inside a surface (a submenu, a nested dialog) and

@@ -2,6 +2,36 @@ import { expect, test } from "@playwright/test";
 import { axeViolations } from "./axe.js";
 import { visitExample } from "./wcag.js";
 
+test("DateRangePicker explains a reversed range and clears the error after correction", async ({
+  page,
+}) => {
+  const example = await visitExample(page, "date-range-picker");
+  const end = example.getByLabel("Check-out", { exact: true });
+  const error = example.getByText("Check-out must be on or after check-in.");
+  await expect(error).toBeHidden();
+  await end.fill("2026-07-10");
+  await expect(end).toHaveAttribute("aria-invalid", "true");
+  await expect(error).toBeVisible();
+  await expect(end).toHaveAccessibleDescription("Check-out must be on or after check-in.");
+  await end.fill("2026-07-20");
+  await expect(error).toBeHidden();
+  await expect(end).not.toHaveAttribute("aria-invalid", "true");
+  await expect(end).toHaveAccessibleDescription("");
+});
+
+test("Composer exposes sent and generating state through a persistent status", async ({ page }) => {
+  const example = await visitExample(page, "composer");
+  const message = example.getByRole("textbox", { name: "Message" });
+  const status = example.getByRole("status");
+  await expect(status).toHaveText("Sent: 0. Ready to send.");
+  await message.fill("Hello");
+  await message.press("Enter");
+  await expect(status).toHaveText("Sent: 1. Generating reply.");
+  await example.getByRole("button", { name: "Stop" }).press("Enter");
+  await expect(status).toHaveText("Sent: 1. Ready to send.");
+  await expect(message).toBeFocused();
+});
+
 test("Accordion swaps the exposed panels and excludes closed descendants from Tab", async ({
   page,
 }) => {
