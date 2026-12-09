@@ -312,9 +312,10 @@ test.describe("text adaptations", () => {
   });
 
   test("spaceText applies the WCAG overrides over inline styles (1.4.12)", async ({ page }) => {
+    // Leave room for both lines at normal spacing across browser font metrics.
     await page.setContent(
       liveExample(
-        '<div style="width:300px;height:30px;overflow:hidden;font:16px/14px sans-serif">Due today<br> and tomorrow</div><p id="para" style="margin:0">Paragraph</p>',
+        '<div style="width:300px;height:40px;overflow:hidden;font:16px/14px sans-serif">Due today<br> and tomorrow</div><p id="para" style="margin:0">Paragraph</p>',
       ),
     );
     const region = page.getByRole("region", { name: "Live example", exact: true });
