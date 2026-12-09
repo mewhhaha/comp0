@@ -108,8 +108,8 @@ settings:
 catalogs:
   default:
     '@playwright/test':
-      specifier: 1.65.1
-      version: 1.65.1
+      specifier: 1.66.0-alpha-2026-12-07
+      version: 1.66.0-alpha-2026-12-07
     '@types/react':
       specifier: 19.3.3
       version: 19.3.3
@@ -123,8 +123,8 @@ catalogs:
       specifier: 0.158.0
       version: 0.158.0
     playwright:
-      specifier: 1.65.1
-      version: 1.65.1
+      specifier: 1.66.0-alpha-2026-12-07
+      version: 1.66.0-alpha-2026-12-07
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -150,7 +150,7 @@ importers:
         version: 0.40.0(supports-color@10.2.2)
       '@guidepup/playwright':
         specifier: 0.21.0
-        version: 0.21.0(@guidepup/guidepup@0.40.0(supports-color@10.2.2))(@playwright/test@1.65.1)
+        version: 0.21.0(@guidepup/guidepup@0.40.0(supports-color@10.2.2))(@playwright/test@1.66.0-alpha-2026-12-07)
       '@guidepup/setup':
         specifier: 0.29.3
         version: 0.29.3(supports-color@10.2.2)
@@ -159,7 +159,7 @@ importers:
         version: 0.33.0
       '@playwright/test':
         specifier: 'catalog:'
-        version: 1.65.1
+        version: 1.66.0-alpha-2026-12-07
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -186,7 +186,7 @@ importers:
         version: 6.3.0(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.158.0)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))
       '@vitest/browser-playwright':
         specifier: 5.1.2
-        version: 5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))(vitest@5.1.2)
+        version: 5.1.2(playwright@1.66.0-alpha-2026-12-07)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))(vitest@5.1.2)
       axe-core:
         specifier: 4.14.1
         version: 4.14.1
@@ -213,7 +213,7 @@ importers:
         version: 1.95.0
       playwright:
         specifier: 'catalog:'
-        version: 1.65.1
+        version: 1.66.0-alpha-2026-12-07
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1537,8 +1537,8 @@ packages:
     resolution: {integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
-  '@playwright/test@1.65.1':
-    resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
+  '@playwright/test@1.66.0-alpha-2026-12-07':
+    resolution: {integrity: sha512-e7r7KNN2DxXY6i3gKQwWZEotdnKoxlZLtMpoUAHXxqkdDUvsMnFI7zgxkZ8NLjjXoTth3TTECCCTSRP+lS1jMg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -2649,13 +2649,13 @@ packages:
   pkg-types@2.3.2:
     resolution: {integrity: sha512-v0sVXzj7oPGysr543YYZLYbcJNJsKikSsp/fFzoxQ12ewY3ZZr7oCPC8y7OlmxfYB3QPvriXmuPD8KZggE1vqg==}
 
-  playwright-core@1.65.1:
-    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+  playwright-core@1.66.0-alpha-2026-12-07:
+    resolution: {integrity: sha512-S5OUrKuiifzujrw6+rw1BN8G0/MS6AmZXSlD5aCtB++q5da0XCU9ZRRsNIqifSxMEcGkTpzG5Aj/+C7zHA89rQ==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.1:
-    resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
+  playwright@1.66.0-alpha-2026-12-07:
+    resolution: {integrity: sha512-bJTAavX7HNLZpvM0Qn1zMGm6cCsWQ6Mw2uKUx0fOx1mkbPKs2sKs3JyRmeqUOSswohse/B0ywznNehXEiJuiLg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3702,10 +3702,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@guidepup/playwright@0.21.0(@guidepup/guidepup@0.40.0(supports-color@10.2.2))(@playwright/test@1.65.1)':
+  '@guidepup/playwright@0.21.0(@guidepup/guidepup@0.40.0(supports-color@10.2.2))(@playwright/test@1.66.0-alpha-2026-12-07)':
     dependencies:
       '@guidepup/guidepup': 0.40.0(supports-color@10.2.2)
-      '@playwright/test': 1.65.1
+      '@playwright/test': 1.66.0-alpha-2026-12-07
 
   '@guidepup/record@0.3.0(supports-color@10.2.2)':
     dependencies:
@@ -4049,9 +4049,9 @@ snapshots:
 
   '@pkgr/core@0.3.6': {}
 
-  '@playwright/test@1.65.1':
+  '@playwright/test@1.66.0-alpha-2026-12-07':
     dependencies:
-      playwright: 1.65.1
+      playwright: 1.66.0-alpha-2026-12-07
 
   '@polka/url@1.0.0-next.29': {}
 
@@ -4404,11 +4404,11 @@ snapshots:
       vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)
       vitefu: 1.1.3(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))
 
-  '@vitest/browser-playwright@5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))(vitest@5.1.2)':
+  '@vitest/browser-playwright@5.1.2(playwright@1.66.0-alpha-2026-12-07)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))(vitest@5.1.2)':
     dependencies:
       '@vitest/browser': 5.1.2(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))(vitest@5.1.2)
       '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))
-      playwright: 1.65.1
+      playwright: 1.66.0-alpha-2026-12-07
       tinyrainbow: 3.2.0
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))
     transitivePeerDependencies:
@@ -5156,11 +5156,11 @@ snapshots:
       exsolve: 1.1.1
       pathe: 2.0.3
 
-  playwright-core@1.65.1: {}
+  playwright-core@1.66.0-alpha-2026-12-07: {}
 
-  playwright@1.65.1:
+  playwright@1.66.0-alpha-2026-12-07:
     dependencies:
-      playwright-core: 1.65.1
+      playwright-core: 1.66.0-alpha-2026-12-07
 
   plist@4.0.0:
     dependencies:
@@ -5546,7 +5546,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@types/node': 26.6.11
-      '@vitest/browser-playwright': 5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(playwright@1.66.0-alpha-2026-12-07)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0))(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       jsdom: 31.0.1
     transitivePeerDependencies:

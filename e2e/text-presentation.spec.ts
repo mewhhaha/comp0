@@ -82,8 +82,9 @@ test.describe("1.4.4 and 1.4.12 text", () => {
       const errors = collectPageErrors(page);
 
       const resized = await visitExample(page, slug);
-      await enlargeText(page);
+      const fontOverride = await enlargeText(page);
       const findings = await clippedTextFindings(page, resized, "1.4.4");
+      await fontOverride.detach();
 
       const spaced = await visitExample(page, slug);
       await spaceText(page);

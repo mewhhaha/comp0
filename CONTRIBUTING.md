@@ -28,9 +28,15 @@ Guards that read the docs and sources: `apps/docs/src/content/props.test.ts` typ
 
 ## Releases
 
-Pushing a change to either library's `package.json` on `main` runs `pnpm -r publish --tag next`, publishing every workspace version that is not already in the registry to the prerelease channel. Push an exact version tag such as `v0.2.0` to publish the current unpublished versions under `latest` instead. Keep `@comp0/core` and `@comp0/react` on the same version and bump every prerelease version before publishing because npm versions are immutable.
+Keep `@comp0/core` and `@comp0/react` on the same version. A package manifest change on `main` publishes a new prerelease version under `next`. To publish a stable version, push a matching version tag such as `v0.2.0` on a commit already on `main`. Stable versions only publish from tags. npm versions are immutable, so the workflow skips versions already in the registry.
 
-Publishing uses npm trusted publishing: both packages authorize the GitHub Actions workflow `release.yml`, and the workflow exchanges its OIDC identity for a short-lived registry credential. No npm token is stored in GitHub. npm records provenance automatically; the explicit publish flag keeps that requirement visible in the workflow. The workspace root and documentation app are private, so recursive publishing considers only `@comp0/core` and `@comp0/react`.
+The release workflow verifies both public tarballs with `pnpm test:package`, then publishes those same tarballs with provenance from a separate job. The publish job uses npm trusted publishing without a stored npm token. Configure both npm packages to trust `release.yml` in the GitHub `npm` environment.
+
+### Maintainer settings
+
+- Protect `main` with pull requests and require the GitHub Actions check named `CI passed`. Review dependency updates manually, including changes to the lockfiles and workflow files.
+- Under Settings → Actions → General, keep the default token read-only and require approval for all external contributors' fork workflows.
+- Restrict who can create, move, or delete `v*` tags. Configure the `npm` environment to allow deployments only from `main` and `v*` tags. Require a release reviewer if another maintainer is available.
 
 ## React Compiler
 

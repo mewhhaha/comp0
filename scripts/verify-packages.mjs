@@ -1,5 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -374,6 +381,13 @@ export function Consumer() {
 run("pnpm", ["install", "--ignore-scripts", "--store-dir", storeDirectory], consumerDirectory);
 run(resolve(root, "node_modules/.bin/tsgo"), ["-p", "tsconfig.json"], consumerDirectory);
 run(process.execPath, ["runtime.mjs"], consumerDirectory);
+
+const releaseDirectory = process.env.COMP0_RELEASE_PACKAGE_DIR;
+if (releaseDirectory) {
+  mkdirSync(releaseDirectory, { recursive: true });
+  copyFileSync(coreArchivePath, join(releaseDirectory, "core.tgz"));
+  copyFileSync(reactArchivePath, join(releaseDirectory, "react.tgz"));
+}
 
 console.log(
   "Packed @comp0/core, @comp0/react, and @comp0/genui passed artifact and consumer checks.",

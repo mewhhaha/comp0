@@ -36,8 +36,9 @@ async function settle(page: Page) {
 export async function enlargeText(page: Page) {
   const session = await page.context().newCDPSession(page);
   await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
-  await session.detach();
   await settle(page);
+  // The font override lasts until the caller detaches or the page closes.
+  return session;
 }
 
 /** 1.4.12: the text spacing a person may set, from the success criterion. */
