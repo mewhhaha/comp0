@@ -47,8 +47,10 @@ describe("menu browser accessibility", () => {
     const share = page.getByRole("menuitem", { name: "Share" });
     await expect.element(share).toHaveFocus();
     await expect.element(share).toHaveAttribute("aria-disabled", "true");
+    await expectNoAxeViolations(document.body, "menu with disabled commands");
     await userEvent.keyboard("{ArrowRight}{Enter}");
     await expect.element(share).toHaveAttribute("aria-expanded", "false");
+    await expectNoAxeViolations(document.body, "disabled submenu trigger after activation");
     await userEvent.keyboard("{Escape}");
     await expect.element(opener).toHaveFocus();
     unmount();

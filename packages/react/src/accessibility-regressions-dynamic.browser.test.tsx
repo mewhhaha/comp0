@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { expectNoAxeViolations } from "../test/axe.js";
 import { cleanupRoots, render } from "../test/render.js";
 import {
   Checkbox,
@@ -106,6 +107,7 @@ describe("dynamic accessibility regressions", () => {
     await expect.element(input).toHaveValue("@a");
     await userEvent.keyboard("{Control>}a{/Control}@b");
     await expect.element(page.getByRole("option", { name: "Bravo" })).toBeVisible();
+    await expectNoAxeViolations(document.body, "recovered mention suggestions");
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect.element(input).toHaveValue("@Bravo ");
   });
@@ -131,6 +133,7 @@ describe("dynamic accessibility regressions", () => {
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByRole("status")).toHaveTextContent("3 tickets");
+    await expectNoAxeViolations(document.body, "committed number text");
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByRole("status")).toHaveTextContent("2 tickets");
@@ -150,14 +153,15 @@ describe("dynamic accessibility regressions", () => {
     await expect.element(page.getByRole("button", { name: "Next page" })).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByRole("button", { name: "Page 2" })).toHaveFocus();
+    await expectNoAxeViolations(document.body, "last page after Next");
   });
 
   it("restores focus to a surviving tree ancestor after external collapse", async () => {
     const tree = (open: boolean) => (
       <>
         <Tree aria-label="Files" open={open ? ["folder"] : []}>
-          <TreeItem value="folder" aria-label="Folder">
-            Folder
+          <TreeItem value="folder" textValue="Folder">
+            <span>Folder</span>
             <TreeGroup>
               <TreeItem value="child">Child</TreeItem>
             </TreeGroup>
@@ -168,11 +172,18 @@ describe("dynamic accessibility regressions", () => {
       </>
     );
     const { rerender } = render(tree(true));
-    await page.getByRole("treeitem", { name: "Folder", exact: true }).click();
+    const folder = page.getByRole("treeitem", { name: "Folder", exact: true });
+    const child = page.getByRole("treeitem", { name: "Child", exact: true });
+    await userEvent.tab();
+    await expect.element(folder).toHaveFocus();
+    await expect.element(folder).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard("{ArrowRight}");
-    await expect.element(page.getByRole("treeitem", { name: "Child" })).toHaveFocus();
+    await expect.element(child).toHaveFocus();
+    await expectNoAxeViolations(document.body, "expanded tree");
     rerender(tree(false));
-    await expect.element(page.getByRole("treeitem", { name: "Folder", exact: true })).toHaveFocus();
+    await expect.element(folder).toHaveFocus();
+    await expect.element(folder).toHaveAttribute("aria-expanded", "false");
+    await expect.element(child).not.toBeInTheDocument();
     await userEvent.keyboard("{ArrowDown}");
     await expect.element(page.getByRole("treeitem", { name: "Other" })).toHaveFocus();
     await page.getByRole("button", { name: "Outside" }).click();
@@ -239,6 +250,7 @@ describe("dynamic accessibility regressions", () => {
     await page.getByRole("textbox", { name: "Message" }).click();
     await userEvent.tab();
     await expect.element(page.getByRole("button", { name: "Stop" })).toHaveFocus();
+    await expectNoAxeViolations(document.body, "generating composer");
     rerender(composer(false));
     await expect.element(page.getByRole("textbox", { name: "Message" })).toHaveFocus();
     await page.getByRole("button", { name: "Outside" }).click();

@@ -73,6 +73,30 @@ describe("grid list reorder group move controls", () => {
     expect(getByRole("button", { name: "Move to done: Review changes" })).toBeTruthy();
   });
 
+  it("names each destination even when the button text is generic or contains only a substring", () => {
+    const { getByRole } = render(
+      <GridListReorderGroup
+        value={{ todo: ["review"], done: [], archive: [], move: [] }}
+        onChange={() => {}}
+      >
+        <GridList name="todo" aria-label="To do">
+          <GridListItem value="review" textValue="Review changes">
+            Review changes
+            <GridListMoveButton to="done">Move</GridListMoveButton>
+            <GridListMoveButton to="archive">Move</GridListMoveButton>
+            <GridListMoveButton to="move">Remove</GridListMoveButton>
+          </GridListItem>
+        </GridList>
+        <GridList name="done" aria-label="Done" />
+        <GridList name="archive" aria-label="Archive" />
+        <GridList name="move" aria-label="Move" />
+      </GridListReorderGroup>,
+    );
+    expect(getByRole("button", { name: "Move: Review changes to Done" })).toBeTruthy();
+    expect(getByRole("button", { name: "Move: Review changes to Archive" })).toBeTruthy();
+    expect(getByRole("button", { name: "Remove: Review changes to Move" })).toBeTruthy();
+  });
+
   it("keeps a disabled row stationary through its move button", async () => {
     const spy = vi.fn();
     const { container, user } = setup(

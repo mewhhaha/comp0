@@ -56,7 +56,10 @@ export function GridListMoveButton({
   let label = props["aria-label"];
   if (label === undefined && props["aria-labelledby"] === undefined) {
     const text = staticItemText(props.children).replace(/\s+/g, " ").trim();
-    label = text ? `${text}: ${row.label}` : `Move ${row.label} to ${group.getListLabel(to)}`;
+    const destination = group.getListLabel(to).replace(/\s+/g, " ").trim();
+    if (!text) label = `Move ${row.label} to ${destination}`;
+    else if (includesDestination(text, destination)) label = `${text}: ${row.label}`;
+    else label = `${text}: ${row.label} to ${destination}`;
   }
   return (
     <Part
@@ -66,5 +69,13 @@ export function GridListMoveButton({
       aria-label={label}
       {...disabledAttributes}
     />
+  );
+}
+
+function includesDestination(text: string, destination: string) {
+  // Require the whole destination phrase so e.g. “Remove” does not stand for “Move”.
+  const literal = destination.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(String.raw`(?:^|[^\p{L}\p{M}\p{N}])${literal}(?![\p{L}\p{M}\p{N}])`, "iu").test(
+    text,
   );
 }
