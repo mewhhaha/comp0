@@ -2,13 +2,15 @@ packages:
   - "packages/*"
   - "apps/*"
 # Versions shared by several package.json files. Playwright Test and playwright move together.
+# The Firefox build in Playwright 1.65 crashes during axe scans (microsoft/playwright#43967).
+# Use the preview with the Firefox fix until Playwright 1.66 is stable.
 catalog:
-  "@playwright/test": 1.65.1
+  "@playwright/test": 1.66.0-alpha-2026-12-07
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
   "@vitejs/plugin-react": 6.3.0
   oxc-transform-react: 0.158.0
-  playwright: 1.65.1
+  playwright: 1.66.0-alpha-2026-12-07
   react: 19.3.1
   react-dom: 19.3.1
   vite: 8.4.0
