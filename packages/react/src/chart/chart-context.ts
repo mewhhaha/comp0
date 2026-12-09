@@ -672,14 +672,12 @@ export function boxPlotChartContext(
       );
       continue;
     }
-    if (
-      !(
-        value.min <= value.q1 &&
-        value.q1 <= value.median &&
-        value.median <= value.q3 &&
-        value.q3 <= value.max
-      )
-    ) {
+    if (!(
+      value.min <= value.q1 &&
+      value.q1 <= value.median &&
+      value.median <= value.q3 &&
+      value.q3 <= value.max
+    )) {
       skipped(
         warn,
         "BoxPlotChart",
