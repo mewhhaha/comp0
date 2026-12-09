@@ -22,15 +22,23 @@ pnpm test:e2e          # Playwright Test against `vite preview` of the docs buil
 
 `pnpm test:e2e` serves `apps/docs/build` on port 4318; run it after a build. It runs in Chromium, Firefox and WebKit (`pnpm exec playwright install chromium firefox webkit` once); add `--project chromium` for a quick run in one engine. Set `DOCS_URL` to test an already-running server instead. CI also runs a scheduled weekly `pnpm audit --prod`; run it locally when changing dependencies.
 
+Run `pnpm test:a11y` for the [interactive accessibility regressions](./ACCESSIBILITY.md#interactive-regression-fixtures) only. They also run as part of `pnpm test:browser` in CI and do not need the docs build.
+
 Guards that read the docs and sources: `apps/docs/src/content/props.test.ts` typechecks every prop table against the real component types (`DOCS_PROPS_SLUGS=select,menu` limits it to some pages), and `apps/docs/src/content/data-attributes.test.ts` checks emitted `data-*` attributes against `packages/react/data-attributes.json` and each page's `stateHooks` (`DATA_ATTR_FAMILIES=select,menu` limits it to some families).
 
 `test:package` runs each library's prepack build, inspects both tarballs, installs them in a temporary consumer, typechecks current composition and polymorphic-link examples, executes both library root exports, and verifies that undeclared subpaths are rejected.
 
 ## Releases
 
-Pushing a change to either library's `package.json` on `main` runs `pnpm -r publish --tag next`, publishing every workspace version that is not already in the registry to the prerelease channel. Push an exact version tag such as `v0.2.0` to publish the current unpublished versions under `latest` instead. Keep `@comp0/core` and `@comp0/react` on the same version and bump every prerelease version before publishing because npm versions are immutable.
+Keep `@comp0/core` and `@comp0/react` on the same version. A package manifest change on `main` publishes a new prerelease version under `next`. To publish a stable version, push a matching version tag such as `v0.2.0` on a commit already on `main`. Stable versions only publish from tags. npm versions are immutable, so the workflow skips versions already in the registry.
 
-Publishing uses npm trusted publishing: both packages authorize the GitHub Actions workflow `release.yml`, and the workflow exchanges its OIDC identity for a short-lived registry credential. No npm token is stored in GitHub. npm records provenance automatically; the explicit publish flag keeps that requirement visible in the workflow. The workspace root and documentation app are private, so recursive publishing considers only `@comp0/core` and `@comp0/react`.
+The release workflow verifies both public tarballs with `pnpm test:package`, then publishes those same tarballs with provenance from a separate job. The publish job uses npm trusted publishing without a stored npm token. Configure both npm packages to trust `release.yml` in the GitHub `npm` environment.
+
+### Maintainer settings
+
+- Protect `main` with pull requests and require the GitHub Actions check named `CI passed`. Review dependency updates manually, including changes to the lockfiles and workflow files.
+- Under Settings → Actions → General, keep the default token read-only and require approval for all external contributors' fork workflows.
+- Restrict who can create, move, or delete `v*` tags. Configure the `npm` environment to allow deployments only from `main` and `v*` tags. Require a release reviewer if another maintainer is available.
 
 ## React Compiler
 

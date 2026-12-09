@@ -6,10 +6,10 @@ import {
   clippedTextFindings,
   collectPageErrors,
   diffBaseline,
-  enlargeText,
   orientationLocks,
   spaceText,
   textBaselineFile,
+  withEnlargedText,
   writeFindings,
 } from "./text-presentation.js";
 
@@ -76,18 +76,38 @@ test.describe("1.4.4 and 1.4.12 text", () => {
 
   for (const slug of componentSlugs) {
     test(`1.4.4 and 1.4.12 text: ${slug}`, async ({ page, browserName }) => {
-      // enlargeText changes the browser's default font size through the Chromium DevTools
+      // Resize changes the browser's default font size through the Chromium DevTools
       // protocol; other engines have no equivalent Playwright API.
-      test.skip(browserName !== "chromium", "enlargeText needs the Chromium DevTools protocol");
+      test.skip(browserName !== "chromium", "Text resize needs the Chromium DevTools protocol");
       const errors = collectPageErrors(page);
 
-      const resized = await visitExample(page, slug);
-      await enlargeText(page);
-      const findings = await clippedTextFindings(page, resized, "1.4.4");
-
+      // Measure spacing before changing browser font settings; reload to discard its stylesheet.
       const spaced = await visitExample(page, slug);
       await spaceText(page);
-      findings.push(...(await clippedTextFindings(page, spaced, "1.4.12")));
+      const findings = await clippedTextFindings(page, spaced, "1.4.12");
+
+      const resized = await visitExample(page, slug);
+      const fontProbe = () =>
+        page.evaluate(() => ({
+          rootSize: getComputedStyle(document.documentElement).fontSize,
+          remBreakpoint: matchMedia("(min-width: 64rem)").matches,
+          width: innerWidth,
+        }));
+      const beforeResize = await fontProbe();
+      expect(beforeResize, `${slug}: normal font and layout before resize`).toEqual({
+        rootSize: "16px",
+        remBreakpoint: true,
+        width: 1280,
+      });
+      findings.push(
+        ...(await withEnlargedText(page, async () => {
+          expect(
+            await fontProbe(),
+            `${slug}: 200% text and responsive layout at the same viewport`,
+          ).toEqual({ rootSize: "32px", remBreakpoint: false, width: 1280 });
+          return clippedTextFindings(page, resized, "1.4.4");
+        })),
+      );
 
       const file = textBaselineFile(slug);
       if (process.env.TEXT_BASELINE === "update") {

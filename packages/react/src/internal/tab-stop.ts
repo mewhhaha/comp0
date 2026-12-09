@@ -70,9 +70,10 @@ export type TabStopStore = {
   /**
    * Records the item that holds focus or was chosen, under the selection current at the time.
    * The stop follows it while it stays enabled and the selection does not change; clearing the
-   * selection keeps it.
+   * selection keeps it. A composite with arrow-focusable disabled items can opt in for that
+   * focus record; the default entry stop still comes from the first enabled item.
    */
-  focus: (key: string, selection: TabStopSelection) => void;
+  focus: (key: string, selection: TabStopSelection, options?: { allowDisabled: boolean }) => void;
   /**
    * Drops the record when it names `key`, for an owner whose record never expires with a
    * selection (TagGroup): a removed item that comes back later must not take the stop back.
@@ -86,7 +87,7 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
   parentOf: ParentOf | undefined,
 ): TabStopStore {
   const listeners = new Set<() => void>();
-  let focused = { key: "", epoch: 0 };
+  let focused = { key: "", epoch: 0, allowDisabled: false };
   // Valid only while subscribed to the collection, which is what invalidates it.
   let cached: { selection: TabStopSelection; key: string } | null = null;
   let unsubscribeCollection: (() => void) | null = null;
@@ -98,12 +99,16 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
     // Selecting the item that holds the record keeps the record current, so clearing that
     // selection afterwards leaves the stop on it. Idempotent, like the seed writes below.
     if (focused.key && focused.key === selection.value && focused.epoch < selection.epoch) {
-      focused = { key: focused.key, epoch: selection.epoch };
+      focused = { ...focused, epoch: selection.epoch };
     }
     let key = "";
     if (focused.epoch === selection.epoch) key = focused.key;
     // A record survives one change of selection, and only when that change cleared it.
     else if (!selection.value && focused.epoch === selection.epoch - 1) key = focused.key;
+    if (key && focused.allowDisabled && collection.get(key)) {
+      seed.clear();
+      return key;
+    }
     return resolveTabStop(collection, [...lineage(key), ...lineage(selection.value)], seed);
   };
   // The key followed by the items that contain it, nearest first, so a preferred item that is out
@@ -133,14 +138,19 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
       if (cached?.selection !== selection) cached = { selection, key: resolve(selection) };
       return cached.key;
     },
-    focus(key, selection) {
-      if (focused.key === key && focused.epoch === selection.epoch) return;
-      focused = { key, epoch: selection.epoch };
+    focus(key, selection, { allowDisabled } = { allowDisabled: false }) {
+      if (
+        focused.key === key &&
+        focused.epoch === selection.epoch &&
+        focused.allowDisabled === allowDisabled
+      )
+        return;
+      focused = { key, epoch: selection.epoch, allowDisabled };
       notify();
     },
     forget(key) {
       if (!key || focused.key !== key) return;
-      focused = { key: "", epoch: focused.epoch };
+      focused = { ...focused, key: "" };
       notify();
     },
   };

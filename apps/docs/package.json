@@ -24,7 +24,7 @@
     "shiki": "4.6.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.0-rc.5",
+    "@cloudflare/vite-plugin": "2.0.0-rc.9",
     "@react-router/dev": "8.5.3",
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "catalog:",

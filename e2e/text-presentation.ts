@@ -30,14 +30,18 @@ async function settle(page: Page) {
  * rule would scale the text too, but not the rem in media queries, which would keep a desktop
  * layout's rem-sized rails while squeezing its content column.
  *
- * Chromium only: the setting is reached through a DevTools protocol session, which Firefox and
- * WebKit do not offer, so callers skip on other browsers.
+ * Chromium only: keep the DevTools session attached while measuring. Chromium can restore
+ * its default font sizes as soon as the session detaches.
  */
-export async function enlargeText(page: Page) {
+export async function withEnlargedText<T>(page: Page, measure: () => Promise<T>) {
   const session = await page.context().newCDPSession(page);
-  await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
-  await session.detach();
-  await settle(page);
+  try {
+    await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
+    await settle(page);
+    return await measure();
+  } finally {
+    await session.detach();
+  }
 }
 
 /** 1.4.12: the text spacing a person may set, from the success criterion. */

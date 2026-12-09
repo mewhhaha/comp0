@@ -421,20 +421,21 @@ describe("validateResponse", () => {
 });
 
 describe("schema library rules", () => {
+  const email = type("string.email").describe("Where to write.");
   const Contact = defineEntry(
     {
       name: "Contact",
       group: "Layout",
       description: "An email address. Requires email.",
       props: {
-        email: type("string.email").describe("Where to write."),
+        email,
         "tags?": z.array(z.string().min(2)).describe("Short labels."),
       },
     },
     () => null,
   );
 
-  it("apply once a value is finished, with the library's message", () => {
+  it("apply once a value is finished, with the library's message", async () => {
     const result = validate(
       { type: "Contact", email: "not an email", tags: ["ok", "x"] },
       { catalog: [Contact] },
@@ -445,7 +446,10 @@ describe("schema library rules", () => {
       ["/email", "invalid-prop"],
       ["/tags/1", "invalid-prop"],
     ]);
-    expect(result.errors[0]?.message).toContain("email");
+    const checkedEmail = await email["~standard"].validate("not an email");
+    const libraryIssue = checkedEmail.issues?.[0];
+    expect(libraryIssue?.message).toBeTruthy();
+    expect(result.errors[0]?.message).toBe(libraryIssue?.message);
   });
 
   it("wait while the value is still being written", () => {

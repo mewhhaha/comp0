@@ -56,7 +56,7 @@ export function MenubarTrigger({
   const tabIndex = isTabStop ? 0 : -1;
   // The stop depends on the whole bar, which the server can see in another order.
   useHydrationRepair(elementRef, { tabindex: String(tabIndex) }, () => {
-    if (!resolvedDisabled) menubar.tabStops.focus(key, NO_SELECTION);
+    menubar.tabStops.focus(key, NO_SELECTION, { allowDisabled: resolvedDisabled });
   });
   const registration = (element: HTMLElement | null) => {
     if (!element) return;
@@ -93,7 +93,8 @@ export function MenubarTrigger({
     });
   });
   const trigger = useDisclosureTrigger({
-    as: tag,
+    // A bar item needs to remain focusable even when rendered as a native button.
+    as: tag === "button" ? "div" : tag,
     open: menu.open,
     onOpenChange(next) {
       if (next) menubar.closeOthers(menu.triggerId);
@@ -111,7 +112,7 @@ export function MenubarTrigger({
       },
       onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
         onKeyDown?.(event);
-        if (event.defaultPrevented || resolvedDisabled) return;
+        if (event.defaultPrevented) return;
         if (
           event.key === "ArrowDown" ||
           event.key === "ArrowUp" ||
@@ -119,6 +120,7 @@ export function MenubarTrigger({
           event.key === " "
         ) {
           event.preventDefault();
+          if (resolvedDisabled) return;
           menubar.closeOthers(menu.triggerId);
           menu.requestInitialFocus(event.key === "ArrowUp" ? "last" : "first");
           menu.setOpen(true);
@@ -136,9 +138,10 @@ export function MenubarTrigger({
       tabIndex={tabIndex}
       style={triggerAnchorStyle(menu.triggerId, style)}
       {...trigger}
+      type={tag === "button" ? (props.type ?? "button") : undefined}
       onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
         onPointerDown?.(event);
-        pointerPressed.current = true;
+        if (!resolvedDisabled) pointerPressed.current = true;
       }}
       onPointerEnter={(event: PointerEvent<HTMLButtonElement>) => {
         onPointerEnter?.(event);

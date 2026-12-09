@@ -124,7 +124,7 @@ export function MenuItem({
       ref={itemRef}
       id={id}
       role={props.role ?? "menuitem"}
-      tabIndex={resolvedDisabled ? undefined : -1}
+      tabIndex={autocomplete && resolvedDisabled ? undefined : -1}
       data-active={dataAttr(active)}
       data-value={value}
       onPointerEnter={(event: PointerEvent<HTMLDivElement>) => {

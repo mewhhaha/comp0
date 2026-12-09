@@ -15,7 +15,7 @@ hooks (`data-focus-visible`, `data-disabled`, ...) that let a consumer style the
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Docs WCAG sweep (Playwright)         | `e2e/wcag.spec.ts`, `e2e/wcag.ts`                                                                        | Every `/components/<slug>` page in the production build, in Chromium, Firefox and WebKit: axe with the WCAG 2.2 A/AA tags (visual rules off) on the live example; a Tab walk that flags keyboard traps, focus obscured by content outside the example (pointer-events:none overlays included), and interactive elements Tab never reaches; then each opener in the example (aria-expanded, aria-haspopup, `<summary>`, tooltip triggers; up to 12 per page) is opened with the keyboard and axe runs again over the example plus the surface it opened. `e2e/wcag-helpers.spec.ts` regression-tests the helpers in all three engines. |
 | Known findings                       | `e2e/wcag-baseline/<slug>.json`                                                                          | The remediation backlog, from Chromium; `<slug>.<browser>.json` replaces it for a browser whose own behavior finds something else. New findings fail; findings that no longer occur also fail until the file is shrunk with `pnpm test:wcag:baseline`, which updates every browser.                                                                                                                                                                                                                                                                                                                                                   |
-| Keyboard property tests              | `packages/react/src/keyboard.property.test.tsx`                                                          | For generated collections and key sequences, ListBox, GridList, TagGroup, Tabs, Tree, TreeGrid, Menubar, Toolbar, SplitButton, and Inventory keep one tab stop on the focused enabled item, never lose focus, and never trap Tab. Table is excluded: its cells cannot be disabled.                                                                                                                                                                                                                                                                                                                                                    |
+| Keyboard property tests              | `packages/react/src/keyboard.property.test.tsx`                                                          | For generated collections and key sequences, ListBox, GridList, TagGroup, Tabs, Tree, TreeGrid, Menubar, Toolbar, SplitButton, and Inventory keep one tab stop on the focused item (including disabled Menubar items reached by horizontal arrows), never lose focus, and never trap Tab. Table is excluded: its cells cannot be disabled.                                                                                                                                                                                                                                                                                            |
 | Browser tests (Vitest, Chromium)     | `**/*.browser.test.tsx`                                                                                  | Real focus, top-layer overlays, modal focus return and containment (`overlay-focus.browser.test.tsx`), and axe in opened states via `expectNoAxeViolations`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Screen reader model                  | `**/*.screen-reader.test.tsx`                                                                            | What `@guidepup/virtual-screen-reader` announces: roles, names, states, positions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Real screen readers                  | `e2e-screen-reader/*.spec.ts`                                                                            | NVDA (Windows, Chromium) announces role, name and state for Select, Combobox, Checkbox, Tabs, Tree, Dialog and Menu in the production build. "Screen readers" workflow: weekly, on changes to its files, or by hand; not a required check.                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -27,6 +27,66 @@ hooks (`data-focus-visible`, `data-disabled`, ...) that let a consumer style the
 Run `pnpm --filter @comp0/docs build && pnpm test:wcag && pnpm test:text` for the sweeps in all
 three engines (`--project chromium` for a quick run); `.claude/skills/verify` is the full
 checklist.
+
+## Interactive regression fixtures
+
+Run `pnpm test:a11y` after installing the workspace and Playwright Chromium (see
+[Contributing](./CONTRIBUTING.md)). The fixtures use public React exports, real browser keyboard
+and pointer input, and the same axe helper as the rest of the browser project. They run in the
+normal CI Browser tests job and in `pnpm verify`; the focused command requires no docs build.
+Failures name the exercised state and, for axe violations, the rule and target. A nameless button
+test must fail that same axe assertion with `button-name` (WCAG 4.1.2); the positive fixtures do
+not inherit any docs sweep baseline exceptions.
+The Combobox Tab regression is also exercised against the built `/components/combobox`
+example in `e2e/docs-runtime.spec.ts`.
+The production-state checks in `e2e/accessibility-states.spec.ts` exercise actual role exposure
+and Tab order for Accordion; keyboard Play, pointer Pause and live-region state for Carousel;
+caret ownership for Combobox; names, invalid Hex guidance, and recovery for ColorPicker;
+styled password labels; disabled Menubar navigation in LTR and RTL; and focus return from
+layered menus and alert dialogs. The component-browser Combobox test also
+replaces or disables a highlighted result and checks that the input retains focus without
+an invalid active-descendant reference.
+
+`accessibility-regressions-dynamic.browser.test.tsx` checks actual focus recovery when Tree,
+GridList and Tabs items become unavailable, Pagination reaches a boundary and Composer's
+focused Stop disappears. It also checks committed NumberField announcements, rejected
+MentionField insertions and recovery after unmatched mentions, visible date-trigger names,
+and native required CheckboxGroup validation and focus. TagPicker composition tests ensure
+rejected controlled edits do not announce a change. The production DateRangePicker and
+Composer examples exercise corrective guidance and a persistent live status respectively.
+
+| Fixture and pattern                                                                                                                 | Existing coverage                                                   | Added regression checks                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)                                                              | Single-layer open-state axe, focus containment and restoration      | Closed, one modal, and two portaled modals; named modal, Tab and Shift+Tab with a disabled control, Escape one layer at a time and return to each opener                                                                     |
+| [Listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) popup (Select)                                                         | Open-state axe, clicked-open selection, native form and focus tests | Keyboard opener and popup linkage, selected versus focused options, disabled option skipped, Escape cancels, Enter commits, and Tab proceeds after close. Select is a button with a listbox popup, not an editable combobox. |
+| [Editable combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)                                                             | Open-state axe, active descendant, unit filtering and form tests    | Invalid field and its error description, typed filtering with disabled results, live active-descendant target with DOM focus still on the input, Escape then commit, clearing the error, and Tab dismissing the open list    |
+| [Menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) / [submenu](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/) | Open menu/submenu axe and jsdom keyboard navigation                 | Browser focus transfers into the keyboard-opened submenu, Escape closes only that layer and returns to its opener, and Tab closes the remaining menu without invoking a command                                              |
+| [Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/)                                                                      | Composition, form and screen-reader tests                           | Pointer versus keyboard focus styling hook, reverse Tab, Space toggling, and disabled control skipped                                                                                                                        |
+
+These are regression checks for parts of WCAG 2.2 A/AA (notably 1.3.1, 2.1.1, 2.1.2, 2.4.3,
+3.3.1–3.3.2 and 4.1.2), not a conformance audit or certification. The [ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/)
+informs keyboard expectations; it is not the WCAG standard. Browser role and name assertions
+are not screen-reader speech assertions. The new fixtures check that a focus styling hook
+changes at the right time, not that a consumer's ring is visible or unobscured. The docs sweep
+checks for overlays obscuring focus in the docs shell only. Consumer CSS and content still
+determine text and non-text contrast, focus ring appearance and obscuration under sticky or
+overlapping UI, target size and spacing, meaningful labels, and actionable error copy.
+
+Manual spot check on the shipped examples (`/components/dialog`, `/components/select`,
+`/components/combobox`, `/components/menu`, `/components/checkbox`) and again in the consuming UI:
+
+1. With no mouse, Tab and Shift+Tab through the page. Check the ring remains visible and is not
+   hidden under sticky or overlapping content. Open the dialog; Tab both ways, Escape, and
+   confirm focus returns to the opener and can continue.
+2. Use arrows, Enter, Escape and Tab on Select, Combobox, and Menu. Verify disabled choices
+   cannot be committed, cancellation does not commit, and focus lands somewhere useful. Use
+   Space on Checkbox; check the new state is visually distinguishable without color alone.
+3. With NVDA and Chromium on Windows or VoiceOver and Safari on macOS, repeat those steps.
+   Listen for the label, role, expanded/collapsed and selected/checked states, active option,
+   dialog name, and any error text. Confirm closed surfaces are absent from navigation and
+   errors stop being announced once resolved. Record the browser, reader and versions.
+4. Check the consumer's contrast and target sizes, including at narrow widths and in forced
+   colors where supported. Test with the final labels, help and error copy.
 
 ## Success criteria
 
@@ -71,7 +131,7 @@ about page content a component library does not author.
 | 2.4.4 Link Purpose (In Context)     | A     | partial  | sweep axe `link-name`                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | 2.4.5 Multiple Ways                 | AA    | n/a      |                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 2.4.6 Headings and Labels           | AA    | partial  | sweep axe `label` for form controls; headings are manual (axe `empty-heading` is best-practice, outside the WCAG tags the sweep runs); GenUI schemas require names                                                                                                                                                                                                                                                                      |
-| 2.4.7 Focus Visible                 | AA    | consumer | styling is the consumer's; the library exposes `data-focus-visible` as a state hook, and no test asserts it yet                                                                                                                                                                                                                                                                                                                         |
+| 2.4.7 Focus Visible                 | AA    | consumer | styling is the consumer's; the interactive Checkbox fixture asserts the `data-focus-visible` state hook                                                                                                                                                                                                                                                                                                                                 |
 | 2.4.11 Focus Not Obscured (Minimum) | AA    | auto     | sweep Tab walk (`focus-obscured`: content outside the example, including pointer-events:none overlays and docs-shell popovers or dialogs the example did not open, covers the focused element; overlays that paint nothing, such as transparent or opacity:0 layers, are ignored)                                                                                                                                                       |
 | 2.5.1 Pointer Gestures              | A     | partial  | `connect-touch.spec.ts`; other families manual                                                                                                                                                                                                                                                                                                                                                                                          |
 | 2.5.2 Pointer Cancellation          | A     | auto     | `pointer-cancellation.browser.test.tsx`: controls activate on release and abort when released elsewhere; drag-start controls are exempt                                                                                                                                                                                                                                                                                                 |
@@ -107,13 +167,19 @@ about page content a component library does not author.
 
 ## Known gaps
 
+- Replacing a nested Dialog's opener while the child modal is open can prevent focus
+  restoration on Escape. Consumers should keep the opener mounted through dismissal;
+  replacement and vanished-opener restoration remain follow-up browser coverage.
+
 - The sweep axe-checks opened states one level deep (each opener in an example's first render,
   up to 12 per page): surfaces opened from inside a surface (a submenu, a nested dialog) and
   states reached by other keys are only checked where a browser test drives them. Reachability
   (`keyboard-unreachable`) is checked on the first render only, not inside opened surfaces.
-- 1.4.4 and 1.4.12 are checked for clipped text inside the live example only, as it first renders;
-  overlapping text and opened surfaces are manual. 1.3.3 matches docs entry and example copy by pattern, so
-  wording it does not anticipate still needs review.
+- The Chromium text sweep checks clipping in the live example as it first renders. For 1.4.4 it
+  verifies that the root font actually doubles and a rem breakpoint switches at the same
+  viewport. It measures 1.4.12 spacing on a separate load, without enlarged browser fonts.
+  Overlapping text and opened surfaces are manual. 1.3.3 matches docs entry and example copy
+  by pattern, so wording it does not anticipate still needs review.
 - Headings (2.4.6) are not swept: axe's heading rules are best-practice, not WCAG tags.
 - A real screen reader runs only in the "Screen readers" workflow (NVDA on Windows) and only
   for seven components. VoiceOver on macOS was dropped because on WebKit it reads an

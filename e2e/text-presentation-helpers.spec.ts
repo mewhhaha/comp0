@@ -6,7 +6,7 @@ import {
   clippedTextFindings,
   collectPageErrors,
   diffBaseline,
-  enlargeText,
+  withEnlargedText,
   orientationLocks,
   spaceText,
   writeFindings,
@@ -273,7 +273,7 @@ test.describe("clipped text detector, nested", () => {
 });
 
 const enlargeTextSkip =
-  "enlargeText sets the default font size through the Chromium DevTools protocol";
+  "Text resize sets the default font size through the Chromium DevTools protocol";
 
 test.describe("text adaptations", () => {
   test("enlargeText doubles rem-sized text, which a fixed-height box then clips (1.4.4)", async ({
@@ -288,13 +288,14 @@ test.describe("text adaptations", () => {
     );
     const region = page.getByRole("region", { name: "Live example", exact: true });
     expect(await clippedTextFindings(page, region, "1.4.4")).toEqual([]);
-    await enlargeText(page);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
-      "32px",
-    );
-    expect(await clippedTextFindings(page, region, "1.4.4")).toEqual([
-      '1.4.4 text-clipped: div "Due today"',
-    ]);
+    await withEnlargedText(page, async () => {
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
+        "32px",
+      );
+      expect(await clippedTextFindings(page, region, "1.4.4")).toEqual([
+        '1.4.4 text-clipped: div "Due today"',
+      ]);
+    });
   });
 
   test("enlargeText scales rem in media queries too, like the browser setting", async ({
@@ -307,14 +308,16 @@ test.describe("text adaptations", () => {
       '<style>#rail { display: none } @media (min-width: 64rem) { #rail { display: block } }</style><div id="rail">Rail</div>',
     );
     await expect(page.locator("#rail")).toBeVisible();
-    await enlargeText(page);
-    await expect(page.locator("#rail")).toBeHidden();
+    await withEnlargedText(page, async () => {
+      await expect(page.locator("#rail")).toBeHidden();
+    });
   });
 
   test("spaceText applies the WCAG overrides over inline styles (1.4.12)", async ({ page }) => {
+    // Leave room for both lines at normal spacing across browser font metrics.
     await page.setContent(
       liveExample(
-        '<div style="width:300px;height:30px;overflow:hidden;font:16px/14px sans-serif">Due today<br> and tomorrow</div><p id="para" style="margin:0">Paragraph</p>',
+        '<div style="width:300px;height:40px;overflow:hidden;font:16px/14px sans-serif">Due today<br> and tomorrow</div><p id="para" style="margin:0">Paragraph</p>',
       ),
     );
     const region = page.getByRole("region", { name: "Live example", exact: true });

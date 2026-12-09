@@ -72,7 +72,7 @@ export function ComboboxOption({
   const composedRef = useComposedRefs(element, ref);
   if (!visible) return null;
   const selected = combo.selectedKey === value;
-  const active = activeKey === value;
+  const active = activeKey === value && !resolvedDisabled;
 
   const Part = partElement(as, "div");
   return (

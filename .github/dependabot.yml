@@ -1,5 +1,4 @@
-# Weekly grouped updates. Patch and minor groups are merged automatically once CI passes
-# (see .github/workflows/dependabot-auto-merge.yml). Major updates get one PR each for review.
+# Weekly grouped updates. A maintainer reviews dependency changes before merging.
 version: 2
 
 updates:
@@ -11,7 +10,7 @@ updates:
       day: monday
       time: "06:00"
     # Skip versions published in the last few days, so a compromised or yanked release
-    # has time to be pulled before it can merge without a person looking.
+    # has time to be pulled before review.
     cooldown:
       default-days: 3
     open-pull-requests-limit: 10

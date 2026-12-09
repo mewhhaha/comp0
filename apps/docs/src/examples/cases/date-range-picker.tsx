@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   CalendarHeader,
   CalendarNextButton,
@@ -7,6 +8,7 @@ import {
   DateRangePickerPopover,
   DateRangePickerStartField,
   DateRangePickerTrigger,
+  FieldError,
   Label,
   RangeCalendar,
   RangeCalendarGrid,
@@ -14,8 +16,10 @@ import {
 import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/20/solid";
 
 export function Example() {
+  const [value, setValue] = useState<[string, string]>(["2026-07-14", "2026-07-18"]);
+  const invalid = Boolean(value[0] && value[1] && value[0] > value[1]);
   return (
-    <DateRangePicker name="stay" defaultValue={["2026-07-14", "2026-07-18"]}>
+    <DateRangePicker name="stay" value={value} onChange={setValue} invalid={invalid}>
       <Label className="mb-2 block text-sm font-medium">Stay dates</Label>
       <div className="flex flex-wrap items-end gap-2">
         <span className="grid w-36 gap-1 text-xs text-zinc-600 dark:text-zinc-400">
@@ -40,6 +44,9 @@ export function Example() {
           <CalendarDaysIcon className="size-4" aria-hidden="true" />
         </DateRangePickerTrigger>
       </div>
+      <FieldError className="mt-1 text-sm text-red-700 dark:text-red-300">
+        Check-out must be on or after check-in.
+      </FieldError>
       <DateRangePickerPopover
         placement="bottom end"
         offset={4}

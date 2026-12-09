@@ -53,10 +53,16 @@ export function Composer({
     onStop?.();
     inputRef.current?.focus();
   };
+  const restoreInputFocus = () => {
+    const input = inputRef.current;
+    if (input && input.ownerDocument.activeElement === input.ownerDocument.body) input.focus();
+  };
 
   const Part = partElement(as, "form");
   return (
-    <ComposerContext value={{ value, setValue, generating, disabled, inputRef, submit, stop }}>
+    <ComposerContext
+      value={{ value, setValue, generating, disabled, inputRef, submit, stop, restoreInputFocus }}
+    >
       <Part
         data-comp0="composer"
         {...props}

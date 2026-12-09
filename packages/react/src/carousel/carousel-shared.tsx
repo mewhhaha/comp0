@@ -9,9 +9,9 @@ export type CarouselContextValue = {
   loop: boolean;
   /** Milliseconds between automatic advances; undefined when rotation is manual only. */
   autoplay: number | undefined;
-  /** Whether auto-rotation is advancing right now (autoplay set, not stopped, hovered, or focused). */
+  /** Whether auto-rotation is advancing right now (autoplay set, not stopped or hovered). */
   rotating: boolean;
-  /** Whether the explicit autoplay toggle has stopped rotation until toggled back on. */
+  /** Whether rotation was stopped by keyboard focus or the toggle, until explicitly started. */
   stopped: boolean;
   /** Registered slides; parts read their position and count with `useSyncExternalStore`. */
   slides: OrderedCollection;
@@ -21,7 +21,7 @@ export type CarouselContextValue = {
   renderOrder: OrderedCollectionSeed;
   previous: () => void;
   next: () => void;
-  toggleStopped: () => void;
+  setStopped: (stopped: boolean) => void;
 };
 
 export const [CarouselContext, useCarouselContext] =

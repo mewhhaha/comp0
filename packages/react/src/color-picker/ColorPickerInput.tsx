@@ -35,16 +35,29 @@ export function ColorPickerInput({
   const [focused, setFocused] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const previousValueRef = useRef(colorPicker.value);
+  const requestedValueRef = useRef<string | null>(null);
+  const pendingExternalValueRef = useRef(false);
   const resolvedDisabled = Boolean(disabled || colorPicker.disabled);
   const normalizedDraft = normalizeHexColor(draft);
 
   useEffect(() => {
-    const valueChanged = previousValueRef.current !== colorPicker.value;
-    if (focused || (!valueChanged && invalid)) return;
-    previousValueRef.current = colorPicker.value;
+    if (previousValueRef.current !== colorPicker.value) {
+      // Keep external changes pending until blur. Accepting an earlier edit
+      // should leave any newer invalid draft available for correction.
+      pendingExternalValueRef.current = requestedValueRef.current !== colorPicker.value;
+      previousValueRef.current = colorPicker.value;
+      requestedValueRef.current = null;
+    }
+    if (focused || (invalid && !pendingExternalValueRef.current)) return;
+    pendingExternalValueRef.current = false;
     setDraft(colorPicker.value);
-    if (valueChanged) setInvalid(false);
+    setInvalid(false);
   }, [colorPicker.value, focused, invalid]);
+
+  const requestValue = (value: string) => {
+    if (value !== colorPicker.value) requestedValueRef.current = value;
+    colorPicker.setValue(value);
+  };
 
   const commit = () => {
     if (!normalizedDraft) {
@@ -52,7 +65,7 @@ export function ColorPickerInput({
       return;
     }
     setInvalid(false);
-    colorPicker.setValue(normalizedDraft);
+    requestValue(normalizedDraft);
   };
 
   const Part = partElement(as, "input");
@@ -82,7 +95,7 @@ export function ColorPickerInput({
         setDraft(nextDraft);
         setInvalid(false);
         const normalized = normalizeHexColor(nextDraft);
-        if (normalized) colorPicker.setValue(normalized);
+        if (normalized) requestValue(normalized);
       }}
       onBlur={(event: FocusEvent<HTMLInputElement>) => {
         onBlur?.(event);

@@ -34,7 +34,7 @@ export function NumberFieldDecrement({
       if (!input) return;
       input.stepDown();
       input.dispatchEvent(new Event("input", { bubbles: true, cancelable: true }));
-      numberField.announceValue(input.getAttribute("aria-valuetext") ?? input.value);
+      numberField.announceValue();
     },
   });
 
