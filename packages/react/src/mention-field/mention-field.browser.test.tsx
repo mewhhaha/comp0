@@ -1,7 +1,8 @@
 import { act } from "react";
 import { page, userEvent } from "vitest/browser";
-import { describe, expect, it, vi } from "vitest";
-import { render } from "../../test/render.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { expectNoAxeViolations } from "../../test/axe.js";
+import { cleanupRoots, render } from "../../test/render.js";
 import {
   Label,
   ListBox,
@@ -10,6 +11,8 @@ import {
   MentionFieldInput,
   MentionFieldPopover,
 } from "../index.js";
+
+afterEach(cleanupRoots);
 
 describe("MentionField browser interactions", () => {
   it("keeps the first filtered mention active after the query changes", async () => {
@@ -86,4 +89,57 @@ describe("MentionField browser interactions", () => {
     expect(popover.matches(":popover-open")).toBe(false);
     unmount();
   });
+
+  it.each(["Tab", "click", "stay"] as const)(
+    "honors focus after %s while a controlled replacement is pending",
+    async (action) => {
+      const accept = vi.fn();
+      function Field({ value }: { value: string }) {
+        return (
+          <>
+            <MentionField value={value} onChange={accept}>
+              <MentionFieldInput aria-label="Message" />
+              <MentionFieldPopover>
+                <ListBox aria-label="Teammates">
+                  <ListBoxOption value="Mina">Mina</ListBoxOption>
+                </ListBox>
+              </MentionFieldPopover>
+            </MentionField>
+            <button>Next control</button>
+          </>
+        );
+      }
+      const initial = "Ask @Mi, then review the draft";
+      const replacement = "Ask @Mina, then review the draft";
+      const { rerender, unmount } = render(<Field value={initial} />);
+      const input = page.getByRole("textbox", { name: "Message" });
+      const next = page.getByRole("button", { name: "Next control" });
+      await userEvent.tab();
+      await expect.element(input).toHaveFocus();
+      await userEvent.keyboard("{Home}" + "{ArrowRight}".repeat(7));
+      await expect.element(page.getByRole("option", { name: "Mina" })).toBeVisible();
+      await expectNoAxeViolations(document.body, "mention suggestions before deferred acceptance");
+      await userEvent.keyboard("{Enter}");
+      expect(accept).toHaveBeenCalledWith(replacement);
+      await expect.element(input).toHaveValue(initial);
+      await expect.element(input).toHaveFocus();
+
+      if (action === "Tab") await userEvent.tab();
+      if (action === "click") await next.click();
+      if (action !== "stay") await expect.element(next).toHaveFocus();
+
+      rerender(<Field value={replacement} />);
+      await expect.element(input).toHaveValue(replacement);
+      if (action === "stay") {
+        await expect.element(input).toHaveFocus();
+        expect((input.element() as HTMLTextAreaElement).selectionStart).toBe(9);
+      } else {
+        expect(document.activeElement).toBe(next.element());
+      }
+      await expect
+        .element(page.getByRole("listbox", { name: "Teammates" }))
+        .not.toBeInTheDocument();
+      unmount();
+    },
+  );
 });

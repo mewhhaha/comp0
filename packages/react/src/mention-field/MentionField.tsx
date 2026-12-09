@@ -133,7 +133,6 @@ export function MentionField({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const dismissedSelection = useRef("");
   const pendingCaret = useRef<{ value: string; caret: number } | null>(null);
-  const replacing = useRef(false);
   const [match, setMatch] = useState<MentionMatch | null>(null);
   const [caretRect, setCaretRect] = useState<MentionCaretRect | null>(null);
   const [fieldValue, setField, fieldState] = useControllableState({
@@ -178,12 +177,9 @@ export function MentionField({
   const syncInput = (input: HTMLTextAreaElement, inputChanged = false) => {
     // A controlled owner can reject or defer the proposed replacement. A new
     // edit supersedes that pending selection instead of locking the field.
-    if (inputChanged && replacing.current) {
-      pendingCaret.current = null;
-      replacing.current = false;
-    }
+    if (inputChanged) pendingCaret.current = null;
     const key = selectionKey(input);
-    if (replacing.current || (!inputChanged && dismissedSelection.current === key)) return null;
+    if (pendingCaret.current || (!inputChanged && dismissedSelection.current === key)) return null;
     dismissedSelection.current = "";
     const nextMatch = findMentionMatch(input.value, input.selectionStart, validTriggers);
     setMatch(nextMatch);
@@ -206,7 +202,6 @@ export function MentionField({
     const replacement = `${currentMatch.trigger}${selectedValue}${separator}`;
     const nextValue = `${input.value.slice(0, currentMatch.start)}${replacement}${input.value.slice(currentMatch.end)}`;
     pendingCaret.current = { value: nextValue, caret: currentMatch.start + replacement.length };
-    replacing.current = true;
     setMatch(null);
     setCaretRect(null);
 
@@ -219,6 +214,7 @@ export function MentionField({
     match,
     dismiss() {
       const input = inputRef.current;
+      pendingCaret.current = null;
       dismissedSelection.current = input ? selectionKey(input) : "";
       setMatch(null);
       setCaretRect(null);
@@ -229,10 +225,9 @@ export function MentionField({
       const input = inputRef.current;
       const pending = pendingCaret.current;
       if (!input || !pending || input.value !== pending.value) return;
-      input.setSelectionRange(pending.caret, pending.caret);
-      input.focus();
       pendingCaret.current = null;
-      replacing.current = false;
+      if (!input.matches(":focus")) return;
+      input.setSelectionRange(pending.caret, pending.caret);
       dismissedSelection.current = selectionKey(input);
     },
     syncInput,
