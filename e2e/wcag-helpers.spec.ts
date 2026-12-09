@@ -896,6 +896,8 @@ test("tooltips found by the Tab walk open on focus; a running close timer does n
     </script>`,
   );
   expect(await keyboardFindings(page, scope)).toEqual([]);
+  // The Tab walk can leave a tooltip closing. Start the opened-state sweep with both closed.
+  await expect(scope.locator("[role='tooltip']:popover-open")).toHaveCount(0);
   expect(await openedStateFindings(page, "opener-tooltip", scope)).toEqual([
     'open(button "Alpha") axe:image-alt: img ""',
   ]);

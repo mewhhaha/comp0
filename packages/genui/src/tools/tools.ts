@@ -62,7 +62,13 @@ export async function runTool(tools: Tools, name: unknown, args: unknown): Promi
   const tool = tools[name]!;
   const checked = await tool.input["~standard"].validate(args);
   if (checked.issues !== undefined) {
-    return { ok: false, error: checked.issues.map((issue) => issue.message).join("; ") };
+    const messages = checked.issues.map(({ message, path }) => {
+      const field = path
+        ?.map((part) => String(typeof part === "object" ? part.key : part))
+        .join(".");
+      return field ? `${field}: ${message}` : message;
+    });
+    return { ok: false, error: messages.join("; ") };
   }
   let value: unknown;
   try {
