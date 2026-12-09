@@ -1,6 +1,7 @@
-import { type ComponentProps, type ReactNode } from "react";
-import { dataAttr, useControllableState } from "@comp0/core";
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { dataAttr, useComposedRefs, useControllableState } from "@comp0/core";
 import { useWarnOnce, type Warn } from "../internal/dev.js";
+import { mayMoveFocus, useBusy } from "../internal/busy.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { PaginationContext } from "./pagination-shared.js";
 
@@ -40,6 +41,9 @@ export function Pagination({
   value,
   siblingCount: siblingCountProp = 1,
   totalPages: totalPagesProp,
+  ref,
+  onFocus,
+  onBlur,
   ...props
 }: PaginationProps) {
   const warn = useWarnOnce();
@@ -53,6 +57,23 @@ export function Pagination({
     onChange,
   });
   const page = Math.min(totalPages, Math.max(1, Math.trunc(unclampedPage)));
+  const rootRef = useRef<HTMLElement | null>(null);
+  const lastFocused = useRef<HTMLElement | null>(null);
+  const composedRef = useComposedRefs(ref, rootRef);
+  const busy = useBusy();
+  useLayoutEffect(() => {
+    const previous = lastFocused.current;
+    const root = rootRef.current;
+    if (!previous || !root || !mayMoveFocus(busy)) return;
+    const active = root.ownerDocument.activeElement;
+    if (active !== previous && active !== root.ownerDocument.body) return;
+    if (root.contains(previous) && !previous.matches(":disabled, [aria-disabled='true']")) return;
+    root
+      .querySelector<HTMLElement>(
+        '[aria-current="page"]:not(:disabled):not([aria-disabled="true"])',
+      )
+      ?.focus();
+  }, [page, busy]);
   const visibleSlots = boundaryCount * 2 + siblingCount * 2 + 3;
   const pages: PaginationRangeEntry[] = [];
 
@@ -95,6 +116,33 @@ export function Pagination({
     >
       <Part
         {...props}
+        ref={composedRef}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (event.target instanceof HTMLElement) lastFocused.current = event.target;
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          const next = event.relatedTarget;
+          if (
+            next &&
+            next !== event.currentTarget.ownerDocument.body &&
+            !event.currentTarget.contains(next)
+          ) {
+            lastFocused.current = null;
+          }
+          const previous = lastFocused.current;
+          queueMicrotask(() => {
+            if (
+              previous &&
+              lastFocused.current === previous &&
+              previous.isConnected &&
+              !previous.matches(":disabled, [aria-disabled='true']") &&
+              previous.ownerDocument.activeElement !== previous
+            )
+              lastFocused.current = null;
+          });
+        }}
         aria-label={ariaLabel}
         data-page={page}
         data-first={dataAttr(page === 1)}

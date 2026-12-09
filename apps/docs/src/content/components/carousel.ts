@@ -14,7 +14,7 @@ export default component({
     supporting:
       "Add CarouselPrevious and CarouselNext, plus CarouselAutoplayToggle when autoplay is set.",
     behavior:
-      "Pass autoplay in milliseconds only with the toggle present; rotation pauses on hover or focus and the toggle stops it for good.",
+      "Pass autoplay in milliseconds only with the toggle present. Hover pauses rotation temporarily; keyboard focus stops it until Play is pressed.",
     code: '<Carousel aria-label="Featured recipes" autoplay={5000}>\n  <CarouselAutoplayToggle />\n  <CarouselPrevious />\n  <CarouselNext />\n  <CarouselViewport>\n    <CarouselSlide>Soup</CarouselSlide>\n  </CarouselViewport>\n</Carousel>;',
   },
   imports: [
@@ -42,7 +42,7 @@ export default component({
         prop(
           "autoplay",
           "number",
-          "Milliseconds between automatic advances; rotation pauses on hover or focus and stops via the toggle.",
+          "Milliseconds between automatic advances; hover pauses and keyboard focus stops rotation.",
         ),
         prop(
           "as",
@@ -126,7 +126,7 @@ export default component({
   form: "A carousel does not create form values.",
   accessibility: [
     "Give the carousel an aria-label naming the content, such as Featured recipes.",
-    "Keep CarouselAutoplayToggle first in the tab order whenever autoplay is set; hover and focus pauses are temporary, the toggle is the guaranteed stop (WCAG 2.2.2).",
+    "Keep CarouselAutoplayToggle first in the tab order whenever autoplay is set. Keyboard focus stops rotation until the user restarts it; hover only pauses it temporarily.",
     "Slide changes announce politely only while rotation is paused or stopped; name slides after their content with aria-label when N of M is too vague.",
   ],
   related: ["tabs"],

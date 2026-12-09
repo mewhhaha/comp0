@@ -10,6 +10,7 @@ export type ComposerContextValue = {
   /** Submits the form through `requestSubmit`, so validation and `onSubmit` run. */
   submit: () => void;
   stop: () => void;
+  restoreInputFocus: () => void;
 };
 
 export const [ComposerContext, useComposerContext] =

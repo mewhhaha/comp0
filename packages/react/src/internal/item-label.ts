@@ -1,4 +1,24 @@
-import { type ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
+
+/** Text authored in JSX, excluding decorative branches; custom components can supply an explicit label. */
+export function staticItemText(children: ReactNode): string {
+  let text = "";
+  Children.forEach(children, (child) => {
+    if (typeof child === "string" || typeof child === "number" || typeof child === "bigint") {
+      text += String(child);
+    } else if (
+      isValidElement<{ children?: ReactNode; hidden?: boolean; "aria-hidden"?: boolean | string }>(
+        child,
+      )
+    ) {
+      const hidden = child.props["aria-hidden"];
+      if (!child.props.hidden && hidden !== true && hidden !== "true") {
+        text += staticItemText(child.props.children);
+      }
+    }
+  });
+  return text;
+}
 
 /**
  * The text a collection item is known by: an explicit textValue, plain string

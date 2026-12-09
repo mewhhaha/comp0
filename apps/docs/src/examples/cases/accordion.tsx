@@ -24,12 +24,14 @@ export function Example() {
             />
           </AccordionTrigger>
         </AccordionHeader>
-        <AccordionPanel className="docs-accordion-panel grid grid-rows-[1fr] overflow-hidden transition-[grid-template-rows] duration-150 ease-out motion-reduce:transition-none [&[hidden]]:grid-rows-[0fr]">
-          <div className="min-h-0 overflow-hidden">
-            <div className="px-3 pb-3 text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
-              Orders leave our warehouse in two business days.
-            </div>
-          </div>
+        <AccordionPanel className="px-3 pb-3 text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
+          Orders leave our warehouse in two business days.
+          <details className="mt-2">
+            <summary className="w-fit cursor-pointer underline underline-offset-2">
+              Shipping details
+            </summary>
+            <p>We email a tracking link when your order ships.</p>
+          </details>
         </AccordionPanel>
       </AccordionItem>
       <AccordionItem value="returns">
@@ -42,12 +44,14 @@ export function Example() {
             />
           </AccordionTrigger>
         </AccordionHeader>
-        <AccordionPanel className="docs-accordion-panel grid grid-rows-[1fr] overflow-hidden transition-[grid-template-rows] duration-150 ease-out motion-reduce:transition-none [&[hidden]]:grid-rows-[0fr]">
-          <div className="min-h-0 overflow-hidden">
-            <div className="px-3 pb-3 text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
-              Returns are accepted within 30 days.
-            </div>
-          </div>
+        <AccordionPanel className="px-3 pb-3 text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
+          Returns are accepted within 30 days.
+          <details className="mt-2">
+            <summary className="w-fit cursor-pointer underline underline-offset-2">
+              Return details
+            </summary>
+            <p>Keep your order number handy when requesting a return.</p>
+          </details>
         </AccordionPanel>
       </AccordionItem>
     </Accordion>

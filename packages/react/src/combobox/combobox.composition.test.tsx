@@ -76,7 +76,7 @@ describe("Combobox", () => {
     expect(nativeChanged.mock.calls[0]?.[0].nativeEvent).toBeInstanceOf(Event);
     expect(inputChanged).toHaveBeenLastCalledWith("r");
     await user.clear(input);
-    await user.keyboard("{ArrowDown}{ArrowDown}{Home}{End}{Enter}");
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}");
 
     expect(input.value).toBe("Vue");
     expect(changed).toHaveBeenLastCalledWith("vue");

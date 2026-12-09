@@ -170,12 +170,18 @@ export default component({
       on: "ColorPickerTrigger",
       meaning: "The picker is disabled.",
     },
+    {
+      attribute: "[data-invalid]",
+      on: "ColorPickerInput",
+      meaning: "The Hex draft was rejected on Enter or blur.",
+    },
   ],
   form: "ColorPicker submits one hidden input under name with its lowercase #rrggbb value. It represents opaque sRGB only: alpha and wide-gamut colors are not supported.",
   accessibility: [
     "Give the trigger an accessible name when its visible swatch and hex value do not say what the color controls.",
     "ColorArea exposes two hidden native range inputs, one each for saturation and brightness, with two-dimensional slider descriptions; keep the visual thumb and value visible.",
     "Keep the hex input available for precise entry, and do not use color alone to convey the selected value or its meaning.",
+    "Use the Hex input's invalid state to show a correction with an example. Associate that text with aria-describedby and clear it when editing resumes or Escape restores the previous value.",
     "Keep controlled picker updates urgent so its native ranges and announced value stay synchronized. Use useDeferredValue for expensive page, canvas, or theme previews instead.",
   ],
   related: ["color-field", "slider", "popover", "text-field"],

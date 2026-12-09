@@ -1,6 +1,7 @@
 import { type ComponentProps, type FocusEvent, type KeyboardEvent } from "react";
 import { useCollectionNavigation } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
+import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { writingDirection } from "../internal/writing-direction.js";
 import { useTabsContext } from "./tabs-shared.js";
@@ -24,6 +25,10 @@ export function TabList({
   const { collection } = tabs;
   const navigate = useCollectionNavigation();
   const pass = useCollectionPass(tabs.seed, children);
+  const recovery = useCollectionFocusRecovery(collection, (key) => {
+    tabs.setFocusedKey(key);
+    collection.get(key)?.element?.focus();
+  });
 
   const Part = partElement(as, "div");
   return (
@@ -37,6 +42,7 @@ export function TabList({
         data-orientation={orientation}
         onFocus={(event: FocusEvent<HTMLElement>) => {
           onFocus?.(event as FocusEvent<HTMLDivElement>);
+          recovery.onFocus(event);
           if (event.defaultPrevented) return;
           const focusedTab = collection
             .items()
@@ -45,6 +51,7 @@ export function TabList({
         }}
         onBlur={(event: FocusEvent<HTMLElement>) => {
           onBlur?.(event as FocusEvent<HTMLDivElement>);
+          recovery.onBlur(event);
           if (event.defaultPrevented) return;
           // Focus moving to another tab in the list keeps the stop on that tab; leaving the list
           // hands the stop back to the selected tab, so re-entry lands there.

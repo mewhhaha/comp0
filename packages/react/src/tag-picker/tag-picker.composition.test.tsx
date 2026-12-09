@@ -166,6 +166,12 @@ describe("tag picker composition", () => {
     expect(changed).toHaveBeenLastCalledWith(["react", "vue"]);
     expect(container.querySelectorAll("[role='row']")).toHaveLength(1);
     expect(container.querySelector("[role='option'][data-value='vue']")).not.toBeNull();
+    expect(container.querySelector("[aria-live]")?.textContent).not.toContain("Added Vue.");
+    await user.click(container.querySelector<HTMLElement>("[role='row']")!);
+    await user.keyboard("{Delete}");
+    expect(changed).toHaveBeenLastCalledWith([]);
+    expect(container.querySelectorAll("[role='row']")).toHaveLength(1);
+    expect(container.querySelector("[aria-live]")?.textContent).not.toContain("Removed React.");
   });
 
   it("disables additions, removals, and successful form controls as one contract", async () => {

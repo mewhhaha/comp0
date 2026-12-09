@@ -1,6 +1,7 @@
 import { type ComponentProps } from "react";
 import { disabledProps } from "../internal/disabled.js";
 import { useWarnOnce } from "../internal/dev.js";
+import { staticItemText } from "../internal/item-label.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
   useOptionalGridListItemContext,
@@ -52,13 +53,29 @@ export function GridListMoveButton({
   });
 
   const Part = partElement(as, "button");
+  let label = props["aria-label"];
+  if (label === undefined && props["aria-labelledby"] === undefined) {
+    const text = staticItemText(props.children).replace(/\s+/g, " ").trim();
+    const destination = group.getListLabel(to).replace(/\s+/g, " ").trim();
+    if (!text) label = `Move ${row.label} to ${destination}`;
+    else if (includesDestination(text, destination)) label = `${text}: ${row.label}`;
+    else label = `${text}: ${row.label} to ${destination}`;
+  }
   return (
     <Part
       type={nativeButton ? "button" : undefined}
-      aria-label={props["aria-label"] ?? `Move ${row.label} to ${group.getListLabel(to)}`}
       data-comp0="grid-list-move-button"
       {...props}
+      aria-label={label}
       {...disabledAttributes}
     />
+  );
+}
+
+function includesDestination(text: string, destination: string) {
+  // Require the whole destination phrase so e.g. “Remove” does not stand for “Move”.
+  const literal = destination.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(String.raw`(?:^|[^\p{L}\p{M}\p{N}])${literal}(?![\p{L}\p{M}\p{N}])`, "iu").test(
+    text,
   );
 }

@@ -196,7 +196,7 @@ describe("menubar composition", () => {
     expect(surfaces[1]!.hidden).toBe(true);
   });
 
-  it("skips disabled items when roving and ignores their activation", async () => {
+  it("lets disabled items hold roving focus but ignores their activation", async () => {
     const { container, user } = setup(
       <Menubar aria-label="Notes">
         <Menu id="file">
@@ -231,9 +231,12 @@ describe("menubar composition", () => {
     expect(edit.getAttribute("aria-disabled")).toBe("true");
     act(() => container.querySelector<HTMLElement>("#file-trigger")!.focus());
     await user.keyboard("{ArrowRight}");
-    expect(document.activeElement).toBe(container.querySelector("#view-trigger"));
+    expect(document.activeElement).toBe(edit);
+    expect(edit.tabIndex).toBe(0);
     await user.click(edit);
     expect(surfaces[1]!.hidden).toBe(true);
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(container.querySelector("#view-trigger"));
   });
 
   it("keeps the last focused trigger as the stop after focus leaves the bar", async () => {

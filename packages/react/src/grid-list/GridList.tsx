@@ -1,6 +1,7 @@
 import { type ComponentProps, type DragEvent, type KeyboardEvent } from "react";
 import { dataAttr, useComposedRefs, useControllableState } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
+import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
 import { groupDndContext, groupDropPreviewLabel } from "./grid-list-group-dnd.js";
@@ -38,6 +39,8 @@ export function GridList({
   onDragOver,
   onDrop,
   onKeyDown,
+  onFocus,
+  onBlur,
   onReorder,
   children,
   ref,
@@ -69,6 +72,7 @@ export function GridList({
     },
   );
   const pass = useCollectionPass(seed, children);
+  const recovery = useCollectionFocusRecovery(collection, focusRow);
   const listRef = useGridListMembership(name, reorderGroup);
   const composedRef = useComposedRefs(listRef, ref);
   const local = useGridListReorder({ collection, onReorder, canReorder, refocusAfterReorder });
@@ -96,6 +100,14 @@ export function GridList({
           {...props}
           ref={composedRef}
           role="grid"
+          onFocus={(event) => {
+            onFocus?.(event);
+            recovery.onFocus(event);
+          }}
+          onBlur={(event) => {
+            onBlur?.(event);
+            recovery.onBlur(event);
+          }}
           data-drop-target={dataAttr(dnd?.listDropTarget)}
           data-drop-preview={dropPreviewLabel || undefined}
           onDragLeave={(event: DragEvent<HTMLDivElement>) => {

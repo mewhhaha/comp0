@@ -5,6 +5,7 @@ import { type AsProp } from "../internal/polymorphic.js";
 import { Button } from "../button/Button.js";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
 import { useColorPickerContext } from "./color-picker-shared.js";
+import { staticItemText } from "../internal/item-label.js";
 import { triggerAnchorStyle, usePopoverContext } from "../internal/overlay/index.js";
 
 export type ColorPickerTriggerProps = ComponentProps<"button"> & AsProp;
@@ -29,6 +30,12 @@ export function ColorPickerTrigger({ as, ref, style, ...props }: ColorPickerTrig
   let ariaLabel = props["aria-label"];
   if (ariaLabel === undefined && props["aria-labelledby"] === undefined) {
     ariaLabel = "Choose color";
+    if (props.children != null) {
+      const text = staticItemText(props.children).replace(/\s+/g, " ").trim();
+      // ColorPickerValue renders the current hex even without explicit children.
+      if (!text) ariaLabel = `Choose color: ${picker.value}`;
+      else ariaLabel = text.includes(picker.value) ? text : `${text} ${picker.value}`;
+    }
   }
 
   return (
