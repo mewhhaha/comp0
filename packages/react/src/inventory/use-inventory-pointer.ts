@@ -27,6 +27,14 @@ type PointerTransaction = {
   layout: InventoryLayout;
   latestEntry: InventoryLayoutEntry;
   previewInvalid: boolean;
+  /** The last proposal that was resolved, with everything its outcome depends on. */
+  proposed?: {
+    column: number;
+    row: number;
+    columns: number;
+    rows: number;
+    canChange: InventoryGestureOptions["canChange"];
+  };
 };
 
 function numberStyle(element: HTMLElement, property: string) {
@@ -102,6 +110,19 @@ export function useInventoryPointer(
       { x: event.clientX - current.startX, y: event.clientY - current.startY },
       current,
     );
+    // The transaction's layout is fixed, so the same snapped step against the same grid and veto
+    // resolves to the same outcome that the last move already applied.
+    const previous = current.proposed;
+    if (
+      previous?.column === delta.column &&
+      previous.row === delta.row &&
+      previous.columns === columns &&
+      previous.rows === rows &&
+      previous.canChange === canChange
+    ) {
+      return;
+    }
+    current.proposed = { column: delta.column, row: delta.row, columns, rows, canChange };
     const update = proposeInventoryChange({
       layout: current.layout,
       value: current.value,

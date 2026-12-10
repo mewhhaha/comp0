@@ -205,6 +205,22 @@ When a ListBox owner unmounts, its options unregister in layout-effect cleanup w
 |     300 |    55.9 ms | 1.5 ms |                                44,551 → 0 |
 |   1,000 | 1,595.1 ms | 5.6 ms |                               498,501 → 0 |
 
+### Inventory drag
+
+`packages/react/bench/inventory-drag.bench.tsx` drags the last item of a dense 20-column Inventory through the public API (pointer events on its move handle) and reports the medians of 5 runs per pointer move, with before and after in one session. "Within one cell" sends moves that stay in the cell the item already resolved to; "between cells" moves into a different cell each time.
+
+| Scenario             | Items | Before: commits / render ms / wall ms | After: commits / render ms / wall ms |
+| -------------------- | ----: | ------------------------------------- | ------------------------------------ |
+| drag within one cell | 1,000 | 0.1 / 0.0 / 4.3                       | 0 / 0.0 / 0.02                       |
+| drag within one cell | 2,000 | 0.1 / 0.0 / 5.4                       | 0 / 0.0 / 0.02                       |
+| drag within one cell | 4,000 | 0.1 / 0.0 / 21.2                      | 0 / 0.0 / 0.02                       |
+| drag between cells   | 1,000 | 1 / 30.3 / 35.2                       | 1 / 32.6 / 38.7                      |
+| drag between cells   | 2,000 | 1 / 73.9 / 88.5                       | 1 / 79.9 / 95.1                      |
+| drag between cells   | 4,000 | 1 / 167.7 / 208.1                     | 1 / 210.7 / 259.1                    |
+
+- **A move inside one cell no longer resolves the layout.** The pointer handler returned a new proposal for every event and ran the resolver (and `canChange`) each time; it now skips a step that equals the last resolved one while the grid and `canChange` are unchanged. "resolves each snapped proposal once and again when the veto changes" in `inventory.pointer.test.tsx` keeps it that way.
+- **A move between cells is dominated by React, not by collision work.** The resolver alone takes about 2.2, 9 and 39 ms in Node for 1,000, 2,000 and 4,000 items, but one commit re-renders every item (31, 68 and 168-258 ms of render time), and repeated sessions vary by more than the resolver's share. An occupancy grid in `resolveInventoryLayout` cut the resolver to 0.3, 0.2 and 0.7 ms and matched the pairwise resolver on 300 random layouts, but the per-move wall time stayed within that noise, so it was not kept. The "after" column for between cells is the same resolver and shows the run-to-run spread.
+
 ### Measuring the development build
 
 React's development build captures an owner stack (an `Error` plus `console.createTask`) for every JSX element, but only for the first 10,000 elements after a render that starts more than a second after the last reset. A 1000-row GridList mount creates about 3,000 elements, so whether a sample paid for stacks depended on how long the previous samples took: the same code measured 16 ms or 56 ms wall depending on what ran before it, which first looked like a 3× regression from the tab stop subscription. `measure.tsx` now resets that counter before every measurement, so each sample costs what one fresh interaction would. Absolute numbers recorded before this change (the Tabs table above) may include samples that skipped stack capture; compare rows measured in the same session.
