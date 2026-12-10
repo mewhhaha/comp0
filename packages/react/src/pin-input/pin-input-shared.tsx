@@ -10,7 +10,7 @@ export type PinInputContextValue = {
   disabled: boolean;
   form: string | undefined;
   collection: Collection;
-  /** Field keys in document order; a field's position in it is its character index. */
+  /** Enabled field keys in document order; a field's position in it is its character index. */
   order: string[];
   setCharacter: (index: number, character: string) => void;
   clearCharacter: (index: number) => void;

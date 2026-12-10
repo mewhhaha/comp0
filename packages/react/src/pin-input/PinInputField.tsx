@@ -43,15 +43,16 @@ export function PinInputField({
   const navigate = useCollectionNavigation();
   const [element, setElement] = useState<HTMLInputElement | null>(null);
   const { collection } = context;
-  const resolvedDisabled = context.disabled || Boolean(disabled);
+  const fieldDisabled = Boolean(disabled);
+  const resolvedDisabled = context.disabled || fieldDisabled;
 
   useLayoutEffect(() => {
     if (!element) return;
-    collection.register({ key, textValue: "", disabled: resolvedDisabled, element });
+    collection.register({ key, textValue: "", disabled: fieldDisabled, element });
     return () => {
       collection.unregister(key, element);
     };
-  }, [collection, element, key, resolvedDisabled]);
+  }, [collection, element, key, fieldDisabled]);
 
   const index = context.order.indexOf(key);
   const character = index >= 0 ? context.value.charAt(index) : "";
