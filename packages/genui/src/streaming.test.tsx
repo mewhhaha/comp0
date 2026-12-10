@@ -66,7 +66,13 @@ describe("busy region", () => {
 });
 
 describe("streaming a response", () => {
-  it("renders the interface top-down as the response grows, without errors", () => {
+  function nextFrame() {
+    return act(async () => {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    });
+  }
+
+  it("renders the interface top-down as the response grows, without errors", async () => {
     const source = asJson(kitchenSink);
     const step = 23;
     const { container, rerender } = renderResponse("", { streaming: true });
@@ -74,6 +80,7 @@ describe("streaming a response", () => {
     for (let end = step; end < source.length; end += step) {
       rerender(<GenUI response={source.slice(0, end)} streaming />);
     }
+    await nextFrame();
     expect(container.querySelector("form")).not.toBeNull();
     rerender(<GenUI response={source} streaming={false} />);
 
@@ -81,6 +88,28 @@ describe("streaming a response", () => {
     expect(container.querySelectorAll("figure").length).toBeGreaterThanOrEqual(5);
     expect(reported()).toEqual([]);
   }, 60_000);
+
+  it("publishes the latest prefix of a burst and immediately validates the final response", async () => {
+    const first = '{"type":"Stack","children":[{"type":"Text","text":"First"}';
+    const partial = `${first},{"type":"Text","text":"Sec`;
+    const latest = `${partial}ond"}`;
+    const errors = vi.fn();
+    const { container, rerender } = renderResponse(first, { streaming: true, onError: errors });
+    expect(container.textContent).toBe("First");
+    rerender(<GenUI response={partial} streaming onError={errors} />);
+    rerender(<GenUI response={latest} streaming onError={errors} />);
+    expect(container.textContent).toBe("First");
+    await nextFrame();
+    expect(container.textContent).toBe("FirstSecond");
+
+    const invalid = `${latest},{"type":"Unknown"}]}`;
+    rerender(<GenUI response={invalid} streaming onError={errors} />);
+    expect(errors).not.toHaveBeenCalled();
+    rerender(<GenUI response={invalid} onError={errors} />);
+    expect(errors).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ code: "unknown-type" }),
+    ]);
+  });
 
   it("renders a response cut at any point without errors", () => {
     const source = asJson(kitchenSink);
@@ -278,6 +307,7 @@ describe("streaming a response", () => {
         />,
       );
     });
+    await nextFrame();
 
     expect(getByRole("textbox", { name: "Name" })).toBe(input);
     expect(container.querySelector("form")).toBe(form);

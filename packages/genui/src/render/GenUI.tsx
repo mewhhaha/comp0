@@ -47,9 +47,35 @@ const emptyResponse: ValidatedResponse = {
 };
 
 /**
+ * Publishes a growing JSON string at most once per frame after its first chunk. Frames pause in
+ * a background tab, so a hidden stream catches up when the tab is shown again.
+ */
+function useStreamingResponse(response: unknown, streaming: boolean) {
+  const text = streaming && typeof response === "string" ? response : null;
+  const [shown, setShown] = useState(text);
+  const pending =
+    shown !== null &&
+    shown !== "" &&
+    text !== null &&
+    text.length > shown.length &&
+    text.startsWith(shown);
+  const publish = useEffectEvent(() => setShown(text));
+
+  useEffect(() => {
+    if (!pending) return;
+    const frame = requestAnimationFrame(() => publish());
+    return () => cancelAnimationFrame(frame);
+  }, [pending, shown]);
+
+  // A new response, a parsed object, or the end of the stream takes effect immediately.
+  if (!pending && shown !== text) setShown(text);
+  return pending ? shown : response;
+}
+
+/**
  * Renders a model's JSON response with comp0 components. The response may be a prefix of the
- * final document: every prefix renders, nodes keep their identity as the stream grows, and
- * nothing is reported as an error until `streaming` is false. Output sits in a `BusyRegion`.
+ * final document: growing prefixes render progressively, nodes keep their identity, and errors
+ * are reported once `streaming` is false. Output sits in a `BusyRegion`.
  */
 export function GenUI({
   response,
@@ -67,11 +93,12 @@ export function GenUI({
   // Semantic identity: queries rerun when the caller changes, so a URL keeps one caller.
   const caller = useMemo(() => toolCaller(call), [call]);
   const store = provided ?? ownStore;
+  const shown = useStreamingResponse(response, streaming);
   const known = Object.keys(initialState ?? {});
-  const blank = response === null || response === undefined || response === "";
+  const blank = shown === null || shown === undefined || shown === "";
   const validated = blank
     ? emptyResponse
-    : validateResponse(response, { catalog, complete: !streaming, known });
+    : validateResponse(shown, { catalog, complete: !streaming, known });
 
   // A new inline callback each render neither resubscribes nor reports the same problems again.
   const reportState = useEffectEvent((state: GenUIState) => onStateChange?.(state));
