@@ -1,6 +1,7 @@
 import { act, useRef, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { setup } from "../../test/render.js";
+import { BusyRegion } from "../busy-region/index.js";
 import { Toast } from "./Toast.js";
 import { ToastClose } from "./ToastClose.js";
 import { ToastProvider } from "./ToastProvider.js";
@@ -151,6 +152,47 @@ describe("toast dismissal", () => {
     expect(queryByRole("button", { name: "Close Third" })).toBeNull();
     expect(document.activeElement).toBe(getByRole("button", { name: "Close First" }));
   });
+
+  it.each([
+    { busy: true, restored: false },
+    { busy: false, restored: true },
+  ])(
+    "hands focus off after a later dismiss (busy: $busy, restored: $restored)",
+    async ({ busy, restored }) => {
+      function LaterDismiss({ id }: { id: string }) {
+        const { dismiss } = useToast();
+        return (
+          <button type="button" onClick={() => setTimeout(() => dismiss(id), 50)}>
+            Dismiss later
+          </button>
+        );
+      }
+      const { getByRole, user } = setup(
+        <BusyRegion busy={busy}>
+          <ToastProvider>
+            <NotifyButton content="Saved" />
+            <ToastRegion>
+              {(toast) => (
+                <Toast toast={toast}>
+                  <LaterDismiss id={toast.id} />
+                </Toast>
+              )}
+            </ToastRegion>
+          </ToastProvider>
+        </BusyRegion>,
+      );
+      const notify = getByRole("button", { name: "Notify" });
+      await user.click(notify);
+      const action = getByRole("button", { name: "Dismiss later" });
+      act(() => action.focus());
+      await user.click(action);
+      // The dismissal arrives after the click's event-loop turn, so it is not a response to input.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+
+      expect(action.isConnected).toBe(false);
+      expect(document.activeElement === notify).toBe(restored);
+    },
+  );
 
   it("dismissing an unfocused toast leaves focus alone", async () => {
     const { getByRole, user } = setup(<App />);
