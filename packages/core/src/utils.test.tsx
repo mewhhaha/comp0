@@ -248,6 +248,29 @@ describe("state utilities", () => {
     expect(changed.mock.calls).toEqual([[1], [2]]);
   });
 
+  it("lets a controlled owner reject a value and receive the same proposal again", async () => {
+    const changed = vi.fn();
+    function Counter() {
+      const [value, setValue] = useControllableState({
+        value: false,
+        defaultValue: false,
+        onChange: changed,
+      });
+      return (
+        <button type="button" onClick={() => setValue(true)}>
+          {String(value)}
+        </button>
+      );
+    }
+
+    const { container } = render(<Counter />);
+    const button = container.querySelector("button");
+    await act(async () => button?.click());
+    await act(async () => button?.click());
+    expect(button?.textContent).toBe("false");
+    expect(changed.mock.calls).toEqual([[true], [true]]);
+  });
+
   it("keeps controlled state external", () => {
     const changed = vi.fn();
 
