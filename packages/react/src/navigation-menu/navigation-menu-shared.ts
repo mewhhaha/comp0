@@ -36,3 +36,16 @@ export const [NavigationMenuItemContext, useNavigationMenuItemContext] =
 /** Provided by NavigationMenuPanel so links know which panel they belong to. */
 export const [NavigationMenuPanelContext, , useOptionalNavigationMenuPanelContext] =
   createRequiredContext<{ value: string }>("NavigationMenuPanel");
+
+/**
+ * Whether keyboard focus sits inside an open panel of the navigation `from`
+ * belongs to (the nav itself or any descendant). Hover handlers use it so a
+ * pointer never swaps or dismisses a panel someone is working in.
+ */
+export function focusIsInOpenPanel(from: Element) {
+  const menu = from.closest('[data-comp0="navigation-menu"]');
+  const focused = (from.getRootNode() as Document | ShadowRoot).activeElement;
+  if (!menu || !focused) return false;
+  const panels = menu.querySelectorAll('[data-comp0="navigation-menu-panel"][data-open]');
+  return [...panels].some((panel) => panel.contains(focused));
+}
