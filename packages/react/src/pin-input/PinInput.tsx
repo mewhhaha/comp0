@@ -51,7 +51,8 @@ export function PinInput({
   const resolvedDisabled = Boolean(disabled);
   // Form resets are anchored on the first field, so an unnamed code still resets.
   const [firstField, setFirstField] = useState<HTMLInputElement | null>(null);
-  // Bind the reset listener when the first field registers, and rebind if it is replaced.
+  // Fields register after the first commit, and useFormReset only rebinds when its controlRef
+  // changes, so the ref object's identity must follow the first field or the listener never binds.
   const controlRef = useMemo(() => ({ current: firstField }), [firstField]);
   useFormReset({
     controlRef,
