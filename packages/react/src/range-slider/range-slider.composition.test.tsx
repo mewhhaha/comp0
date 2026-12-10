@@ -198,4 +198,19 @@ describe("range slider composition", () => {
     expect(startThumb.getAttribute("aria-disabled")).toBe("true");
     expect(startThumb.hasAttribute("data-disabled")).toBe(true);
   });
+
+  it("moves the nearest thumb for a primary click but not a right-click on the track", async () => {
+    const onChange = vi.fn();
+    const { group, startThumb, user } = renderRange({ onChange });
+    const track = group.querySelector<HTMLElement>('[data-comp0="range-slider-track"]')!;
+    vi.spyOn(track, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 200, 24));
+
+    await user.pointer({ target: track, keys: "[MouseRight]", coords: { clientX: 50 } });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(startThumb.getAttribute("aria-valuenow")).toBe("20");
+
+    await user.pointer({ target: track, keys: "[MouseLeft]", coords: { clientX: 50 } });
+    expect(onChange).toHaveBeenLastCalledWith([25, 60]);
+    expect(document.activeElement).toBe(startThumb);
+  });
 });
