@@ -83,6 +83,7 @@ export function DatePicker({
   const pickerContext = {
     value: dateValue,
     setValue: setDate,
+    form,
     disabled: resolvedDisabled,
   };
 
@@ -116,7 +117,10 @@ export function DatePicker({
                 onChange={() => undefined}
                 onInvalid={(event) => {
                   event.preventDefault();
-                  event.currentTarget.ownerDocument.getElementById(popover.triggerId)?.focus();
+                  const document = event.currentTarget.ownerDocument;
+                  const field = document.getElementById(controlId);
+                  if (field instanceof HTMLInputElement && !field.disabled) field.focus();
+                  else document.getElementById(popover.triggerId)?.focus();
                 }}
               />
             </>
