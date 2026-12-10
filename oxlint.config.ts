@@ -12,7 +12,6 @@ export default defineConfig({
     ".agents",
     ".claude",
     ".playwright",
-    ".playwright-browsers",
     ".todo",
     ".vitest",
     ".vitest-attachments",
