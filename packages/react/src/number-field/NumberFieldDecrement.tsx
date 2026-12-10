@@ -31,7 +31,7 @@ export function NumberFieldDecrement({
       onClick?.(event);
       if (event.defaultPrevented) return;
       const input = numberField.inputRef.current;
-      if (!input) return;
+      if (!input || input.readOnly) return;
       input.stepDown();
       input.dispatchEvent(new Event("input", { bubbles: true, cancelable: true }));
       numberField.announceValue();
