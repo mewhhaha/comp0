@@ -81,11 +81,14 @@ export type TabStopStore = {
   forget: (key: string) => void;
 };
 
+/** The store as its owner sees it: `activate` is the layout effect that pauses it during teardown. */
+type OwnedTabStopStore = TabStopStore & { activate: () => () => void };
+
 function createTabStopStore<TItem extends CollectionItem<Element>>(
   collection: Collection<TItem>,
   seed: CollectionSeed,
   parentOf: ParentOf | undefined,
-): TabStopStore & { activate: () => () => void } {
+): OwnedTabStopStore {
   const listeners = new Set<() => void>();
   let active = true;
   let focused = { key: "", epoch: 0, allowDisabled: false };
