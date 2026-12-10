@@ -46,10 +46,33 @@ const emptyResponse: ValidatedResponse = {
   bindings: new Map(),
 };
 
+/** Publishes a growing JSON string at most once per frame after its first chunk. */
+function useStreamingResponse(response: unknown, streaming: boolean) {
+  const text = streaming && typeof response === "string" ? response : null;
+  const [shown, setShown] = useState(text);
+  const pending =
+    shown !== null &&
+    shown !== "" &&
+    text !== null &&
+    text.length > shown.length &&
+    text.startsWith(shown);
+  const publish = useEffectEvent(() => setShown(text));
+
+  useEffect(() => {
+    if (!pending) return;
+    const frame = requestAnimationFrame(() => publish());
+    return () => cancelAnimationFrame(frame);
+  }, [pending, shown]);
+
+  // A new response, a parsed object, or the end of the stream takes effect immediately.
+  if (!pending && shown !== text) setShown(text);
+  return pending ? shown : response;
+}
+
 /**
  * Renders a model's JSON response with comp0 components. The response may be a prefix of the
- * final document: every prefix renders, nodes keep their identity as the stream grows, and
- * nothing is reported as an error until `streaming` is false. Output sits in a `BusyRegion`.
+ * final document: growing prefixes render progressively, nodes keep their identity, and errors
+ * are reported once `streaming` is false. Output sits in a `BusyRegion`.
  */
 export function GenUI({
   response,
@@ -67,11 +90,21 @@ export function GenUI({
   // Semantic identity: queries rerun when the caller changes, so a URL keeps one caller.
   const caller = useMemo(() => toolCaller(call), [call]);
   const store = provided ?? ownStore;
-  const known = Object.keys(initialState ?? {});
-  const blank = response === null || response === undefined || response === "";
-  const validated = blank
-    ? emptyResponse
-    : validateResponse(response, { catalog, complete: !streaming, known });
+  const shown = useStreamingResponse(response, streaming);
+  // Several input chunks can render with the same published prefix before the frame arrives.
+  const prefix = useMemo(() => {
+    if (!streaming || typeof shown !== "string" || shown === "") return undefined;
+    return validateResponse(shown, { catalog, complete: false });
+  }, [streaming, shown, catalog]);
+  const blank = shown === null || shown === undefined || shown === "";
+  let validated = prefix ?? emptyResponse;
+  if (!prefix && !blank) {
+    validated = validateResponse(shown, {
+      catalog,
+      complete: !streaming,
+      known: Object.keys(initialState ?? {}),
+    });
+  }
 
   // A new inline callback each render neither resubscribes nor reports the same problems again.
   const reportState = useEffectEvent((state: GenUIState) => onStateChange?.(state));

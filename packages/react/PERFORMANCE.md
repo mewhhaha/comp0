@@ -196,3 +196,20 @@ With nothing selected, no item can hold the stop until one registers, which leav
 ### Measuring the development build
 
 React's development build captures an owner stack (an `Error` plus `console.createTask`) for every JSX element, but only for the first 10,000 elements after a render that starts more than a second after the last reset. A 1000-row GridList mount creates about 3,000 elements, so whether a sample paid for stacks depended on how long the previous samples took: the same code measured 16 ms or 56 ms wall depending on what ran before it, which first looked like a 3× regression from the tab stop subscription. `measure.tsx` now resets that counter before every measurement, so each sample costs what one fresh interaction would. Absolute numbers recorded before this change (the Tabs table above) may include samples that skipped stack capture; compare rows measured in the same session.
+
+### GenUI JSON streaming
+
+`pnpm bench packages/react/bench/genui-streaming.bench.tsx` validates 128-byte prefixes of a JSON Stack of Text components, with one, four, or eight chunks per frame. It reports cumulative prefix validation, final validation separately, and the first prefix with renderable text.
+
+In a separate production Chromium run through `GenUI`, each chunk was committed to React. Once per frame, the renderer published the latest available prefix. The first chunk was published immediately. Median cumulative validation over three runs was:
+
+| Text nodes | Chunks per burst | Calls before → after | Prefix validation before → after |
+| ---------: | ---------------: | -------------------: | -------------------------------: |
+|        400 |                4 |             105 → 27 |                   60.6 → 11.9 ms |
+|        400 |                8 |             105 → 14 |                    36.5 → 5.3 ms |
+|        800 |                4 |             211 → 54 |                  151.4 → 35.3 ms |
+|        800 |                8 |             211 → 28 |                  132.4 → 20.1 ms |
+
+Text appeared on the first 128-byte chunk in both versions. If the first chunk lacks renderable text, content first available in a later burst is published at the next frame. Final validation ran immediately and took about 1 ms for 800 nodes after coalescing.
+
+Coalescing reduces the number of validations during bursts. A stream delivering one prefix per frame still reparses the accumulated string on each frame. A stateful reader could retain closed subtrees, and incremental validation could reuse them once it can also replay their node-budget, binding, and expression contributions in document order. This would benefit slower streams as well, at the cost of more parser and validator state and coverage for incomplete tokens, duplicate keys, and replacement responses.
