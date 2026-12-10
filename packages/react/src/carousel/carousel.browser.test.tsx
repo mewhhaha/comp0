@@ -27,7 +27,7 @@ describe("Carousel browser accessibility", () => {
         </Carousel>
       </>
     );
-    const { rerender } = render(carousel());
+    const { container, rerender } = render(carousel());
     const next = page.getByRole("button", { name: "Next slide" });
     const previous = page.getByRole("button", { name: "Previous slide" });
     const outside = page.getByRole("button", { name: "Outside" });
@@ -36,15 +36,37 @@ describe("Carousel browser accessibility", () => {
     await userEvent.keyboard("{Enter}");
     await expect.element(next).toBeDisabled();
     await expect.element(previous).toHaveFocus();
+    await expectNoAxeViolations(container);
 
     await userEvent.keyboard("{Enter}");
     await expect.element(previous).toBeDisabled();
     await expect.element(next).toHaveFocus();
+    await expectNoAxeViolations(container);
 
     await act(async () => (outside.element() as HTMLElement).focus());
     rerender(carousel(1));
     await expect.element(next).toBeDisabled();
     await expect.element(outside).toHaveFocus();
+  });
+
+  it("falls back to another control when no navigation button is left enabled", async () => {
+    const { container } = render(
+      <Carousel aria-label="Single control carousel">
+        <CarouselNext />
+        <button type="button">Details</button>
+        <CarouselViewport>
+          <CarouselSlide>One</CarouselSlide>
+          <CarouselSlide>Two</CarouselSlide>
+        </CarouselViewport>
+      </Carousel>,
+    );
+    const next = page.getByRole("button", { name: "Next slide" });
+
+    await act(async () => (next.element() as HTMLElement).focus());
+    await userEvent.keyboard("{Enter}");
+    await expect.element(next).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Details" })).toHaveFocus();
+    await expectNoAxeViolations(container);
   });
 
   it("has no axe violations while autoplay is rotating onto a later slide", async () => {

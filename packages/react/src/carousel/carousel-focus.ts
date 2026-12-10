@@ -5,9 +5,17 @@ import { focusableWithin } from "../internal/focusable.js";
 const navigationSelector = '[data-comp0="carousel-next"], [data-comp0="carousel-previous"]';
 const carouselSelector = '[aria-roledescription="carousel"]';
 
+/**
+ * Keeps keyboard focus inside a carousel when Previous or Next disables at a boundary.
+ * `onFocus` remembers which navigation button holds focus, `onBlur` forgets it unless the
+ * blur came from the commit that disables the button, and the layout effect then hands focus
+ * to the other navigation button, or to the next focusable control in the same carousel.
+ */
 export function useCarouselNavigationFocus() {
   const focused = useRef<HTMLElement | null>(null);
   const busy = useBusy();
+  // No dependency array on purpose: the commit that disables the focused button is the trigger,
+  // and `focused` is a ref, so there is no value to list. Adding deps would skip that commit.
   useLayoutEffect(() => {
     const button = focused.current;
     if (!button?.matches(":disabled") || !mayMoveFocus(busy)) return;
