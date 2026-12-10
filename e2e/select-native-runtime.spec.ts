@@ -46,6 +46,7 @@ async function expectKeyboardSaveSubmits({ form, save }: Awaited<ReturnType<type
 test("native select validates and saves a keyboard selection", async ({ page }) => {
   const example = await openExample(page);
   const { customizable, errors, form, select } = example;
+  if (customizable) await expect(select.locator("selectedcontent")).toHaveText("Choose delivery");
   await expectRequiredBlocksSubmit(example);
 
   await select.focus();

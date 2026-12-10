@@ -1,6 +1,17 @@
-import { createElement, useState } from "react";
+import { createElement, useState, useSyncExternalStore } from "react";
+
+const subscribeNever = () => () => {};
+const supportsCustomizableSelect = () =>
+  CSS.supports("appearance", "base-select") && "HTMLSelectedContentElement" in window;
 
 export function Example() {
+  // Browsers without customizable select drop the button when parsing the server HTML, so render
+  // it only once the client knows it is supported; the server snapshot keeps hydration identical.
+  const customizable = useSyncExternalStore(
+    subscribeNever,
+    supportsCustomizableSelect,
+    () => false,
+  );
   const [submitted, setSubmitted] = useState("");
 
   return (
@@ -19,7 +30,7 @@ export function Example() {
           name="delivery"
           required
         >
-          <button type="button">{createElement("selectedcontent")}</button>
+          {customizable && <button type="button">{createElement("selectedcontent")}</button>}
           <option value="">Choose delivery</option>
           <option value="standard">Standard</option>
           <option value="express">Express</option>
