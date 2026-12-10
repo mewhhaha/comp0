@@ -1,14 +1,26 @@
-import { useEffect, useRef, type Ref, type SyntheticEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type Ref, type SyntheticEvent } from "react";
+import { flushSync } from "react-dom";
 import { useComposedRefs } from "@comp0/core";
 import { mayMoveFocus, useBusy } from "../busy.js";
 
 type ModalDialogOptions = {
+  nativeCommands?: boolean | undefined;
   open: boolean;
   setOpen: (open: boolean) => void;
   ref?: Ref<HTMLDialogElement> | undefined;
   onCancel?: ((event: SyntheticEvent<HTMLDialogElement>) => void) | undefined;
   onClose?: ((event: SyntheticEvent<HTMLDialogElement>) => void) | undefined;
 };
+
+function invokeDialogCommand(request: () => void, closeValue: { current: string | undefined }) {
+  try {
+    // Match the native command's synchronous activation, while giving a
+    // controlled owner the chance to decide whether to accept the request.
+    flushSync(request);
+  } finally {
+    closeValue.current = undefined;
+  }
+}
 
 /**
  * Keeps a native `<dialog>` in sync with an owner's open state (Dialog, Drawer, Tour):
@@ -20,13 +32,43 @@ type ModalDialogOptions = {
  * until the region settles, then opens and takes focus as usual.
  * Spread the returned `ref`, `onCancel` and `onClose` on the dialog element.
  */
-export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalDialogOptions) {
+export function useModalDialog({
+  nativeCommands,
+  onCancel,
+  onClose,
+  open,
+  ref,
+  setOpen,
+}: ModalDialogOptions) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const dismissingRef = useRef(false);
   const wasOpenRef = useRef(false);
+  const commandCloseValue = useRef<string | undefined>(undefined);
   const composedRef = useComposedRefs(dialogRef, ref);
   const busy = useBusy();
+
+  useLayoutEffect(() => {
+    const element = dialogRef.current;
+    if (!nativeCommands || element?.localName !== "dialog") return;
+    const onCommand = (event: Event) => {
+      const { command, source } = event as CommandEvent;
+      if (event.target !== element || event.defaultPrevented || !event.cancelable) return;
+      // The browser turns request-close into a cancel event, which already uses
+      // the owner's dismissal contract. Intercept the commands that bypass it.
+      if (command !== "show-modal" && command !== "close") return;
+      event.preventDefault();
+      const nextOpen = command === "show-modal";
+      if (element.open === nextOpen || open === nextOpen) return;
+
+      commandCloseValue.current = nextOpen
+        ? undefined
+        : (source?.getAttribute("value") ?? undefined);
+      invokeDialogCommand(() => setOpen(nextOpen), commandCloseValue);
+    };
+    element.addEventListener("command", onCommand);
+    return () => element.removeEventListener("command", onCommand);
+  });
 
   useEffect(() => {
     const element = dialogRef.current;
@@ -46,7 +88,8 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
     }
     if (!wasOpenRef.current) return;
     wasOpenRef.current = false;
-    if (element.open && typeof element.close === "function") element.close();
+    if (element.open && typeof element.close === "function")
+      element.close(commandCloseValue.current);
     else element.removeAttribute("open");
     restoreFocusRef.current?.focus();
   }, [open, busy]);
