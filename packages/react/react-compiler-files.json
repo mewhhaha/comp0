@@ -379,6 +379,12 @@
   "packages/react/dist/tree/Tree.js",
   "packages/react/dist/tree/TreeGroup.js",
   "packages/react/dist/tree/TreeItem.js",
+  "packages/react/dist/video-review/VideoReview.js",
+  "packages/react/dist/video-review/VideoReviewCapture.js",
+  "packages/react/dist/video-review/VideoReviewMarker.js",
+  "packages/react/dist/video-review/VideoReviewMedia.js",
+  "packages/react/dist/video-review/VideoReviewPreview.js",
+  "packages/react/dist/video-review/VideoReviewScrubber.js",
   "packages/react/dist/visually-hidden/VisuallyHidden.js",
   "packages/react/dist/visually-hidden/visually-hidden-shared.js"
 ]
