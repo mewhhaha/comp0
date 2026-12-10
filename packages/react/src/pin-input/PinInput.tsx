@@ -46,7 +46,7 @@ export function PinInput({
 }: PinInputProps) {
   const [pinValue, setPin, pinState] = useControllableState({ value, defaultValue, onChange });
   const collection = useCollection();
-  const [order, setOrder] = useState<string[]>([]);
+  const [order, setOrder] = useState<string[] | null>(null);
   const resolvedDisabled = Boolean(disabled);
   // Form resets are anchored on the first field, so an unnamed code still resets.
   const [firstField, setFirstField] = useState<HTMLInputElement | null>(null);
@@ -73,6 +73,7 @@ export function PinInput({
       setOrder((previous) => {
         const next = collection.enabledItems().map((item) => item.key);
         if (
+          previous &&
           next.length === previous.length &&
           next.every((entry, index) => entry === previous[index])
         ) {
@@ -132,7 +133,7 @@ export function PinInput({
         mask: Boolean(mask),
         disabled: resolvedDisabled,
         collection,
-        order,
+        order: order ?? [],
         setCharacter,
         clearCharacter,
         pasteCode,
@@ -142,7 +143,12 @@ export function PinInput({
       <Part {...props} role="group" data-disabled={dataAttr(resolvedDisabled)}>
         <>
           {children}
-          <FormValue name={name} form={form} value={pinValue} disabled={resolvedDisabled} />
+          <FormValue
+            name={name}
+            form={form}
+            value={order === null ? pinValue : pinValue.slice(0, order.length)}
+            disabled={resolvedDisabled}
+          />
         </>
       </Part>
     </PinInputContext>

@@ -32,3 +32,25 @@ it("skips individually disabled fields when typing, pasting, and moving back", a
   expect(last).toHaveProperty("value", "6");
   expect(onComplete).toHaveBeenLastCalledWith("56");
 });
+
+it("submits only displayed digits while retaining a caller-controlled code", () => {
+  const demo = (disabled: boolean) => (
+    <PinInput aria-label="Verification code" name="otp" value="123">
+      <PinInputField aria-label="Digit 1" />
+      <PinInputField aria-label="Digit 2" disabled={disabled} />
+      <PinInputField aria-label="Digit 3" />
+    </PinInput>
+  );
+  const { getByRole, container, rerender } = setup(demo(true));
+  const second = getByRole("textbox", { name: "Digit 2" });
+  const last = getByRole("textbox", { name: "Digit 3" });
+  const value = container.querySelector('input[name="otp"]');
+  expect(second).toHaveProperty("value", "");
+  expect(last).toHaveProperty("value", "2");
+  expect(value).toHaveProperty("value", "12");
+
+  rerender(demo(false));
+  expect(second).toHaveProperty("value", "2");
+  expect(last).toHaveProperty("value", "3");
+  expect(value).toHaveProperty("value", "123");
+});
