@@ -39,6 +39,42 @@ const triggerNamed = (container: Element, text: string) =>
   )!;
 
 describe("navigation menu composition", () => {
+  it("keeps a panel open on pointer leave while focus is inside it", async () => {
+    const { container, user } = setup(<SiteNavigation />);
+    const products = triggerNamed(container, "Products");
+    const analytics = container.querySelector<HTMLAnchorElement>("a[href='#analytics']")!;
+    const navigation = container.querySelector("nav")!;
+    // The pointer-leave close waits 300ms.
+    const closeDelay = () => act(() => new Promise((resolve) => setTimeout(resolve, 350)));
+
+    act(() => products.focus());
+    await user.keyboard("{Enter}{ArrowDown}");
+    expect(document.activeElement).toBe(analytics);
+
+    await user.hover(navigation);
+    await user.unhover(navigation);
+    await closeDelay();
+    expect(products.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(analytics);
+
+    await user.keyboard("{Escape}");
+    expect(products.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(products);
+  });
+
+  it("still closes a hover-opened panel on pointer leave", async () => {
+    const { container, user } = setup(<SiteNavigation />);
+    const products = triggerNamed(container, "Products");
+
+    await user.hover(products);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 350)));
+    expect(products.getAttribute("aria-expanded")).toBe("true");
+
+    await user.unhover(products);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 350)));
+    expect(products.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("wires each trigger to its hidden panel with aria-expanded and aria-controls", async () => {
     const { container, user } = setup(<SiteNavigation />);
 
