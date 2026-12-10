@@ -58,7 +58,14 @@ export function Rating({
   });
   useFormReset({
     controlRef: anchorRef,
-    state: selectedState,
+    state: {
+      ...selectedState,
+      reset() {
+        selectedState.reset();
+        // The pointer may still rest on an item, and its preview would hide the reset value.
+        setHighlight(null);
+      },
+    },
     readValue: () =>
       Number(rootRef.current?.querySelector<HTMLInputElement>("input:checked")?.value ?? 0),
   });

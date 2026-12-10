@@ -122,6 +122,21 @@ describe("rating composition", () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith(4);
   });
 
+  it("clears the hover preview when the form resets under a resting pointer", async () => {
+    const { container, user } = setup(
+      <form>
+        <Stars name="stay" defaultValue={2} />
+      </form>,
+    );
+    await user.click(container.querySelector<HTMLInputElement>('input[value="4"]')!);
+    expect(activeStars(container)).toBe(4);
+
+    await act(async () => container.querySelector("form")!.reset());
+
+    expect(container.querySelector<HTMLInputElement>("input:checked")?.value).toBe("2");
+    expect(activeStars(container)).toBe(2);
+  });
+
   it("preserves a standalone selection when the page is restored", async () => {
     const { container, user } = setup(<Stars defaultValue={2} />);
     const selected = container.querySelector<HTMLInputElement>('input[value="4"]')!;
