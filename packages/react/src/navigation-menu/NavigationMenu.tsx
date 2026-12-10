@@ -16,6 +16,7 @@ import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
   NavigationMenuContext,
   type NavigationMenuContextValue,
+  focusIsInOpenPanel,
   type NavigationStop,
 } from "./navigation-menu-shared.js";
 import { writingDirection } from "../internal/writing-direction.js";
@@ -132,9 +133,12 @@ export function NavigationMenu({
       // Hover intent: switching from an already-open panel is quick, while a
       // cold hover waits longer so a passing pointer opens nothing.
       const delay = value === "" ? 300 : 150;
-      // Checked when the delay ends, since the trigger can be disabled meanwhile.
+      // Checked when the delay ends: the trigger can be disabled, or focus can
+      // move into an open panel, meanwhile.
       openTimer.current = window.setTimeout(() => {
-        if (!trigger.matches(':disabled, [aria-disabled="true"]')) setValue(next);
+        if (trigger.matches(':disabled, [aria-disabled="true"]')) return;
+        if (focusIsInOpenPanel(trigger)) return;
+        setValue(next);
       }, delay);
     },
     cancelOpen() {
