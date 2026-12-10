@@ -2,8 +2,8 @@ import { useId, useState, type FormEvent } from "react";
 import {
   TextReview,
   TextReviewAdd,
-  TextReviewContent,
-  TextReviewHighlight,
+  TextReviewPassage,
+  TextReviewComment,
   TextReviewSelection,
   type TextReviewAnnotation,
 } from "@comp0/react";
@@ -14,7 +14,7 @@ const passage =
   "The first field reports arrived in spring. The team recorded water levels and compared them with the previous season.";
 const startingNotes: Note[] = [
   {
-    id: "water",
+    value: "water",
     anchor: {
       start: passage.indexOf("water levels"),
       end: passage.indexOf("water levels") + "water levels".length,
@@ -33,8 +33,8 @@ const button =
 export function Example() {
   const id = useId();
   const [annotations, setAnnotations] = useState(startingNotes);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const active = annotations.find((item) => item.id === activeId);
+  const [selected, setSelected] = useState<string | null>(null);
+  const active = annotations.find((item) => item.value === selected);
 
   function addComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +43,9 @@ export function Example() {
     if (typeof comment !== "string" || !comment.trim() || !active) return;
     setAnnotations((items) =>
       items.map((item) =>
-        item.id === active.id ? { ...item, comments: [...item.comments, comment.trim()] } : item,
+        item.value === active.value
+          ? { ...item, comments: [...item.comments, comment.trim()] }
+          : item,
       ),
     );
     form.reset();
@@ -54,12 +56,12 @@ export function Example() {
       as="div"
       className="grid w-full max-w-xl gap-4"
       annotations={annotations}
-      activeId={activeId}
-      onActiveChange={setActiveId}
-      onHighlight={(anchor) => {
-        const annotationId = crypto.randomUUID();
-        setAnnotations((items) => [...items, { id: annotationId, anchor, comments: [] }]);
-        setActiveId(annotationId);
+      value={selected}
+      onChange={setSelected}
+      onCreate={(anchor) => {
+        const value = crypto.randomUUID();
+        setAnnotations((items) => [...items, { value, anchor, comments: [] }]);
+        setSelected(value);
       }}
     >
       <style>
@@ -69,10 +71,10 @@ export function Example() {
           "@media (forced-colors: active) { ::highlight(comp0-text-review), ::highlight(comp0-text-review-active) { background-color: Highlight; color: HighlightText; } }",
         ].join("\n")}
       </style>
-      <TextReviewContent as="p" className="leading-relaxed">
+      <TextReviewPassage as="p" className="leading-relaxed">
         The first field reports arrived in spring. The team recorded <strong>water levels</strong>{" "}
         and compared them with the previous season.
-      </TextReviewContent>
+      </TextReviewPassage>
       <label className="grid gap-1" htmlFor={`${id}-selection`}>
         Select text with the keyboard
         <TextReviewSelection id={`${id}-selection`} rows={3} className={border} />
@@ -80,10 +82,14 @@ export function Example() {
       <TextReviewAdd className={button}>Add highlight</TextReviewAdd>
       <ul className="grid list-none gap-2 p-0" aria-label="Highlights and comments">
         {annotations.map((item) => (
-          <li key={item.id}>
-            <TextReviewHighlight annotationId={item.id} className={button} aria-controls={id}>
+          <li key={item.value}>
+            <TextReviewComment
+              value={item.value}
+              className={`${button} data-selected:bg-amber-100 dark:data-selected:bg-amber-950`}
+              aria-controls={id}
+            >
               {item.anchor.exact} ({item.comments.length})
-            </TextReviewHighlight>
+            </TextReviewComment>
           </li>
         ))}
       </ul>

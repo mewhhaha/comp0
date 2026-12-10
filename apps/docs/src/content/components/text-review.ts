@@ -10,20 +10,20 @@ export default component({
   steps: {
     main: "Wrap the passage and its review controls in TextReview. Pass the annotations your app stores.",
     supporting:
-      "Use TextReviewContent for formatted text and TextReviewSelection for keyboard selection. TextReviewAdd sends the selection to your app.",
+      "Use TextReviewPassage for formatted text and TextReviewSelection for keyboard selection. TextReviewAdd sends the selection to your app.",
     behavior:
-      "Use TextReviewHighlight for each note or thread. Style the document ranges with ::highlight(comp0-text-review) and ::highlight(comp0-text-review-active).",
-    code: '<TextReview annotations={annotations} onHighlight={addHighlight}>\n  <TextReviewContent>\n    Review the <strong>field report</strong>.\n  </TextReviewContent>\n  <TextReviewSelection aria-label="Select text with the keyboard" />\n  <TextReviewAdd>Add highlight</TextReviewAdd>\n  <TextReviewHighlight annotationId="report">Field report comments</TextReviewHighlight>\n</TextReview>;',
+      "Use TextReviewComment for each note or thread. Style the document ranges with ::highlight(comp0-text-review) and ::highlight(comp0-text-review-active).",
+    code: '<TextReview annotations={annotations} onCreate={addAnnotation}>\n  <TextReviewPassage>\n    Review the <strong>field report</strong>.\n  </TextReviewPassage>\n  <TextReviewSelection aria-label="Select text with the keyboard" />\n  <TextReviewAdd>Add highlight</TextReviewAdd>\n  <TextReviewComment value="report">Field report comments</TextReviewComment>\n</TextReview>;',
   },
   imports: [
     "TextReview",
-    "TextReviewContent",
+    "TextReviewPassage",
     "TextReviewSelection",
     "TextReviewAdd",
-    "TextReviewHighlight",
+    "TextReviewComment",
   ],
   snippet:
-    '<TextReview annotations={annotations} onHighlight={addHighlight}><TextReviewContent>Review the field report.</TextReviewContent><TextReviewSelection aria-label="Select text with the keyboard" /><TextReviewAdd>Add highlight</TextReviewAdd><TextReviewHighlight annotationId="report">Field report comments</TextReviewHighlight></TextReview>',
+    '<TextReview annotations={annotations} onCreate={addAnnotation}><TextReviewPassage>Review the field report.</TextReviewPassage><TextReviewSelection aria-label="Select text with the keyboard" /><TextReviewAdd>Add highlight</TextReviewAdd><TextReviewComment value="report">Field report comments</TextReviewComment></TextReview>',
   parts: [
     p(
       "TextReview",
@@ -36,27 +36,27 @@ export default component({
         prop(
           "annotations",
           "readonly TextReviewAnnotation[]",
-          "Host-owned ids and serialized text anchors.",
+          "Host-owned values and serialized text anchors. Anchors are compared by content.",
         ),
         prop(
-          "activeId / defaultActiveId",
+          "value / defaultValue",
           "string | null",
-          "Controlled or initial active annotation.",
+          "Selected or initially selected annotation value, or null for none.",
         ),
         prop(
-          "onActiveChange",
-          "(id: string | null) => void",
-          "Reports which highlight or thread was selected.",
+          "onChange",
+          "(value: string | null) => void",
+          "Reports which annotation was selected.",
         ),
         prop(
-          "onHighlight",
+          "onCreate",
           "(anchor: TextReviewAnchor) => void",
           "Receives UTF-16 offsets and the quoted text with its surrounding context.",
         ),
       ],
     ),
     p(
-      "TextReviewContent",
+      "TextReviewPassage",
       "region",
       "Selectable document text and the target for saved highlight ranges.",
       true,
@@ -69,14 +69,20 @@ export default component({
       true,
       false,
     ),
-    p("TextReviewAdd", "trigger", "Sends the selected anchor to the host app.", true, false),
     p(
-      "TextReviewHighlight",
+      "TextReviewAdd",
       "trigger",
-      "Activates an annotation and brings its passage into view.",
+      "Sends the selected anchor to the host app through onCreate.",
       true,
       false,
-      [prop("annotationId", "string", "The host annotation id to activate.")],
+    ),
+    p(
+      "TextReviewComment",
+      "trigger",
+      "Selects an annotation and brings its passage into view.",
+      true,
+      false,
+      [prop("value", "string", "The value of the annotation to select.")],
     ),
   ],
   keyboard: [
@@ -88,9 +94,14 @@ export default component({
   ],
   stateHooks: [
     {
-      attribute: "[data-active]",
-      on: "TextReviewHighlight",
+      attribute: "[data-selected]",
+      on: "TextReviewComment",
       meaning: "The linked annotation is selected.",
+    },
+    {
+      attribute: "[data-value]",
+      on: "TextReviewComment",
+      meaning: "The annotation value.",
     },
   ],
   form: "The selection field is read-only. Comment submission and storage belong to the host application.",

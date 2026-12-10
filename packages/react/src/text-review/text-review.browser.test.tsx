@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
+import { expectNoAxeViolations } from "../../test/axe.js";
 import { cleanupRoots, render } from "../../test/render.js";
 import {
   TextReview,
   TextReviewAdd,
-  TextReviewContent,
-  TextReviewHighlight,
+  TextReviewPassage,
+  TextReviewComment,
   TextReviewSelection,
   type TextReviewAnchor,
 } from "./index.js";
@@ -23,10 +24,10 @@ describe("TextReview", () => {
   it("captures a native pointer selection that spans inline markup", async () => {
     const add = vi.fn();
     const { container } = render(
-      <TextReview annotations={[]} onHighlight={add}>
-        <TextReviewContent id="passage" style={{ font: "20px monospace" }}>
+      <TextReview annotations={[]} onCreate={add}>
+        <TextReviewPassage id="passage" style={{ font: "20px monospace" }}>
           Alpha <strong>bravo</strong> charlie
-        </TextReviewContent>
+        </TextReviewPassage>
         <TextReviewAdd>Add highlight</TextReviewAdd>
       </TextReview>,
     );
@@ -77,19 +78,19 @@ describe("TextReview", () => {
       if (narrow) passage = <em>{text}</em>;
       return (
         <TextReview
-          annotations={anchor ? [{ id: "annotation", anchor }] : []}
-          onHighlight={add}
-          onActiveChange={selected}
+          annotations={anchor ? [{ value: "annotation", anchor }] : []}
+          onCreate={add}
+          onChange={selected}
         >
-          <TextReviewContent
+          <TextReviewPassage
             id="passage"
             style={{ width: narrow ? 78 : 400, font: "20px monospace" }}
           >
             {passage}
-          </TextReviewContent>
+          </TextReviewPassage>
           <TextReviewSelection aria-label="Select text" />
           <TextReviewAdd>Add highlight</TextReviewAdd>
-          <TextReviewHighlight annotationId="annotation">Open comments</TextReviewHighlight>
+          <TextReviewComment value="annotation">Open comments</TextReviewComment>
         </TextReview>
       );
     };
@@ -124,6 +125,10 @@ describe("TextReview", () => {
     await expect
       .element(page.getByRole("button", { name: "Open comments" }))
       .toHaveAttribute("aria-pressed", "true");
+    await expect
+      .element(page.getByRole("button", { name: "Open comments" }))
+      .toHaveAttribute("data-selected");
+    await expectNoAxeViolations(document.body, "text review with a selected annotation");
     expect([...CSS.highlights.get("comp0-text-review-active")!][0]!.toString()).toBe(text);
   });
 
@@ -138,16 +143,16 @@ describe("TextReview", () => {
       suffix: "",
     };
     const { container } = render(
-      <TextReview annotations={[{ id: "lower", anchor: selection }]}>
-        <TextReviewContent
+      <TextReview annotations={[{ value: "lower", anchor: selection }]}>
+        <TextReviewPassage
           id="scrollport"
           tabIndex={-1}
           style={{ maxHeight: 80, overflowY: "auto" }}
         >
           <p style={{ minHeight: 300 }}>{before}</p>
           <p>{quote}</p>
-        </TextReviewContent>
-        <TextReviewHighlight annotationId="lower">Open review comment</TextReviewHighlight>
+        </TextReviewPassage>
+        <TextReviewComment value="lower">Open review comment</TextReviewComment>
       </TextReview>,
     );
     const scrollport = container.querySelector("#scrollport")!;
@@ -162,8 +167,8 @@ describe("TextReview", () => {
     const add = vi.fn();
     const text = "Alpha\r\nBeta";
     render(
-      <TextReview annotations={[]} onHighlight={add}>
-        <TextReviewContent>{text}</TextReviewContent>
+      <TextReview annotations={[]} onCreate={add}>
+        <TextReviewPassage>{text}</TextReviewPassage>
         <TextReviewSelection aria-label="Select text" />
         <TextReviewAdd>Add highlight</TextReviewAdd>
         <button type="button">Next control</button>
@@ -204,13 +209,13 @@ describe("TextReview", () => {
       suffix: "",
     };
     const { container } = render(
-      <TextReview annotations={[{ id: "annotation", anchor }]}>
+      <TextReview annotations={[{ value: "annotation", anchor }]}>
         <div id="horizontal" tabIndex={-1} style={{ width: 300, overflowX: "auto" }}>
-          <TextReviewContent style={{ whiteSpace: "pre", fontFamily: "monospace" }}>
+          <TextReviewPassage style={{ whiteSpace: "pre", fontFamily: "monospace" }}>
             {before + quote}
-          </TextReviewContent>
+          </TextReviewPassage>
         </div>
-        <TextReviewHighlight annotationId="annotation">Open comment</TextReviewHighlight>
+        <TextReviewComment value="annotation">Open comment</TextReviewComment>
       </TextReview>,
     );
     const scrollport = container.querySelector("#horizontal")!;

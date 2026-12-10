@@ -16,72 +16,58 @@ import {
 } from "./text-review-shared.js";
 
 export type TextReviewProps = RootProps<{
+  /** Annotations the host stores. Anchors are compared by content, so an inline array is fine. */
   annotations: readonly TextReviewAnnotation[];
-  activeId?: string | null | undefined;
-  defaultActiveId?: string | null | undefined;
-  onActiveChange?: ((id: string | null) => void) | undefined;
+  /** Selected or initially selected annotation value. */
+  value?: string | null | undefined;
+  defaultValue?: string | null | undefined;
+  onChange?: ((value: string | null) => void) | undefined;
   /** Receives a serializable anchor. The host chooses how to store or annotate it. */
-  onHighlight?: ((anchor: TextReviewAnchor) => void) | undefined;
+  onCreate?: ((anchor: TextReviewAnchor) => void) | undefined;
   children?: ReactNode | undefined;
 }>;
 
 export function TextReview({
-  activeId: activeProp,
-  defaultActiveId = null,
-  onActiveChange,
-  onHighlight,
+  value: valueProp,
+  defaultValue = null,
+  onChange,
+  onCreate,
   annotations,
   children,
   as,
   ...props
 }: TextReviewProps) {
-  const [activeId, setActive] = useControllableState({
-    value: activeProp,
-    defaultValue: defaultActiveId,
-    onChange: onActiveChange,
+  const [value, setValue] = useControllableState({
+    value: valueProp,
+    defaultValue,
+    onChange,
   });
   const [content, setContent] = useState<HTMLElement | null>(null);
   const [text, setText] = useState("");
+  const [revision, setRevision] = useState(0);
   const [selection, setSelection] = useState<TextReviewAnchor | null>(null);
   const ranges = useRef(new Map<string, Range>());
+  // The annotations as a string so a new array with the same anchors does not repaint.
+  const anchors = JSON.stringify(annotations);
 
+  // Follow the passage: its text, markup replacements, and the user's selection.
   useLayoutEffect(() => {
     if (!content) return;
     const document = content.ownerDocument;
-    let erase: (() => void) | undefined;
 
-    function reconcile() {
+    function refresh() {
       if (!content) return;
-      erase?.();
-      const text = content.textContent ?? "";
-      setText(text);
+      const next = content.textContent ?? "";
+      setText(next);
+      setRevision((current) => current + 1);
       setSelection((current) => {
-        if (current && text.slice(current.start, current.end) !== current.exact) return null;
+        if (current && next.slice(current.start, current.end) !== current.exact) return null;
         return current;
       });
-
-      const resolve = textRangeResolver(content, text);
-      const next = new Map<string, Range>();
-      for (const { id, anchor } of annotations) {
-        const range = resolve(anchor);
-        if (range) next.set(id, range);
-      }
-      ranges.current = next;
-      const normal: Range[] = [];
-      const active: Range[] = [];
-      for (const [id, range] of next) {
-        (id === activeId ? active : normal).push(range);
-      }
-      const clearNormal = paintRanges(document, "comp0-text-review", normal, 0);
-      const clearActive = paintRanges(document, "comp0-text-review-active", active, 1);
-      erase = () => {
-        clearNormal?.();
-        clearActive?.();
-      };
     }
 
-    reconcile();
-    const observer = new MutationObserver(reconcile);
+    refresh();
+    const observer = new MutationObserver(refresh);
     observer.observe(content, { subtree: true, childList: true, characterData: true });
 
     function onSelectionChange() {
@@ -95,26 +81,53 @@ export function TextReview({
     return () => {
       observer.disconnect();
       document.removeEventListener("selectionchange", onSelectionChange);
-      erase?.();
-      ranges.current.clear();
     };
-  }, [activeId, annotations, content]);
+  }, [content]);
+
+  // Resolve each anchor to a DOM range. Selecting an annotation does not walk the text again.
+  useLayoutEffect(() => {
+    if (!content) return;
+    const resolve = textRangeResolver(content, content.textContent ?? "");
+    const next = new Map<string, Range>();
+    for (const { value: id, anchor } of JSON.parse(anchors) as TextReviewAnnotation[]) {
+      const range = resolve(anchor);
+      if (range) next.set(id, range);
+    }
+    ranges.current = next;
+    return () => ranges.current.clear();
+  }, [content, anchors, revision]);
+
+  // Paint the resolved ranges, with the selected annotation in its own highlight.
+  useLayoutEffect(() => {
+    if (!content) return;
+    const normal: Range[] = [];
+    const active: Range[] = [];
+    for (const [id, range] of ranges.current) {
+      (id === value ? active : normal).push(range);
+    }
+    const clearNormal = paintRanges(content.ownerDocument, "comp0-text-review", normal, 0);
+    const clearActive = paintRanges(content.ownerDocument, "comp0-text-review-active", active, 1);
+    return () => {
+      clearNormal?.();
+      clearActive?.();
+    };
+  }, [content, anchors, revision, value]);
 
   const activate = (id: string, reveal: boolean) => {
     const range = ranges.current.get(id);
     if (reveal && range) revealRange(range);
-    setActive(id);
+    setValue(id);
   };
 
   const Root = rootElement(as);
   return (
     <TextReviewContext
       value={{
-        activeId,
+        value,
         text: content ? text : "",
-        canHighlight: Boolean(content && selection && onHighlight),
+        canAdd: Boolean(content && selection && onCreate),
         setContent,
-        activate,
+        select: (id) => activate(id, true),
         selectOffsets(start, end) {
           setSelection(
             createTextAnchor(
@@ -124,11 +137,11 @@ export function TextReview({
             ),
           );
         },
-        addHighlight() {
-          if (!selection || !onHighlight) return;
+        add() {
+          if (!selection || !onCreate) return;
           const currentText = content?.textContent ?? "";
           if (currentText.slice(selection.start, selection.end) !== selection.exact) return;
-          onHighlight(selection);
+          onCreate(selection);
           const nativeSelection = content?.ownerDocument.getSelection();
           if (content?.contains(nativeSelection?.anchorNode ?? null))
             nativeSelection?.removeAllRanges();
@@ -140,7 +153,7 @@ export function TextReview({
             Array.from(range.getClientRects()).some(
               (rect) => rect.top <= y && y <= rect.bottom && rect.left <= x && x <= rect.right,
             );
-          const active = activeId === null ? undefined : ranges.current.get(activeId);
+          const active = value === null ? undefined : ranges.current.get(value);
           if (active && hit(active)) return;
           for (const [id, range] of Array.from(ranges.current).reverse()) {
             if (hit(range)) {

@@ -19,12 +19,12 @@ export function TextReviewAdd({
   const native = as === undefined || as === "button";
   // A successful submission clears the selection. Keep the focused button available to
   // the tab sequence as an ARIA-disabled control until the user moves away.
-  const availability = disabledProps<HTMLButtonElement>(disabled || !review.canHighlight, {
+  const availability = disabledProps<HTMLButtonElement>(disabled || !review.canAdd, {
     native: native && (Boolean(disabled) || !focused),
     onKeyDown,
     onClick(event) {
       onClick?.(event);
-      if (!event.defaultPrevented) review.addHighlight();
+      if (!event.defaultPrevented) review.add();
     },
   });
   const Part = partElement(as, "button");
