@@ -1,5 +1,13 @@
-import { useId, useState, type ComponentProps, type PointerEvent } from "react";
-import { dataAttr, useControllableState } from "@comp0/core";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type PointerEvent,
+} from "react";
+import { dataAttr, useComposedRefs, useControllableState } from "@comp0/core";
+import { useFormReset } from "../internal/form-control-state.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { RatingContext } from "./rating-shared.js";
 
@@ -29,13 +37,32 @@ export function Rating({
   required,
   readOnly,
   onPointerLeave,
+  ref,
   ...props
 }: RatingProps) {
   const generatedName = useId();
-  const [selected, setSelected] = useControllableState({ value, defaultValue, onChange });
+  const [selected, setSelected, selectedState] = useControllableState({
+    value,
+    defaultValue,
+    onChange,
+  });
   const [highlight, setHighlight] = useState<number | null>(null);
   const resolvedDisabled = Boolean(disabled);
   const resolvedReadOnly = Boolean(readOnly);
+
+  // The root is a div, so the first item radio anchors the form reset like RadioGroup's fieldset.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLInputElement | null>(null);
+  useLayoutEffect(() => {
+    anchorRef.current = rootRef.current?.querySelector("input") ?? null;
+  });
+  useFormReset({
+    controlRef: anchorRef,
+    state: selectedState,
+    readValue: () =>
+      Number(rootRef.current?.querySelector<HTMLInputElement>("input:checked")?.value ?? 0),
+  });
+  const composedRef = useComposedRefs(ref, rootRef);
 
   const Part = partElement(as, "div");
   return (
@@ -58,6 +85,7 @@ export function Rating({
       <Part
         data-comp0="rating"
         {...props}
+        ref={composedRef}
         data-disabled={dataAttr(resolvedDisabled)}
         data-readonly={dataAttr(resolvedReadOnly)}
         onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
