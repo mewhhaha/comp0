@@ -1,5 +1,5 @@
 import { act, Profiler } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "../../test/render.js";
 import { mockPointerGeometry, renderInventory } from "../../test/inventory-fixtures.js";
 import { Inventory } from "./Inventory.js";
@@ -37,6 +37,47 @@ describe("inventory pointer gestures", () => {
     const preview = container.querySelector<HTMLElement>("[data-comp0='inventory-preview']");
     expect(handle.closest("li")?.dataset.column).toBe("1");
     expect(preview?.dataset.column).toBe("1");
+  });
+
+  it("resolves each snapped proposal once and again when the veto changes", () => {
+    const first = vi.fn(() => true);
+    const second = vi.fn(() => true);
+    const ui = (canChange: () => boolean) => (
+      <Inventory
+        columns={3}
+        rows={1}
+        defaultValue={[{ value: "card", column: 1, row: 1, columnSpan: 1, rowSpan: 1 }]}
+        canChange={canChange}
+      >
+        <InventoryItem value="card">
+          <InventoryMoveHandle />
+        </InventoryItem>
+      </Inventory>
+    );
+    const { container, rerender } = render(ui(first));
+    const handle = container.querySelector("button")!;
+    mockPointerGeometry(container.querySelector("ol")!, handle, { width: 300, height: 100 });
+    const pointer = (type: string, clientX: number) => {
+      act(() => {
+        handle.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX }));
+      });
+    };
+
+    pointer("pointerdown", 0);
+    pointer("pointermove", 101);
+    pointer("pointermove", 102);
+    pointer("pointermove", 120);
+    expect(first).toHaveBeenCalledTimes(1);
+
+    rerender(ui(second));
+    pointer("pointermove", 103);
+    expect(second).toHaveBeenCalledTimes(1);
+    pointer("pointermove", 104);
+    expect(second).toHaveBeenCalledTimes(1);
+    pointer("pointermove", 250);
+    expect(second).toHaveBeenCalledTimes(2);
+    pointer("pointerup", 250);
+    expect(handle.closest("li")?.dataset.column).toBe("3");
   });
 
   it("does not re-render while the pointer stays inside one cell", () => {
