@@ -9,6 +9,36 @@ import { InventoryPreview } from "./InventoryPreview.js";
 import { InventoryResizeHandle } from "./InventoryResizeHandle.js";
 
 describe("inventory pointer gestures", () => {
+  it("keeps the preview in step with the layout when moves are batched", () => {
+    const { container } = render(
+      <Inventory
+        columns={3}
+        rows={1}
+        defaultValue={[{ value: "card", column: 1, row: 1, columnSpan: 1, rowSpan: 1 }]}
+      >
+        <InventoryItem value="card">
+          <InventoryMoveHandle />
+        </InventoryItem>
+        <InventoryPreview />
+      </Inventory>,
+    );
+    const handle = container.querySelector("button")!;
+    mockPointerGeometry(container.querySelector("ol")!, handle, { width: 300, height: 100 });
+    const pointer = (type: string, clientX: number) => {
+      handle.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX }));
+    };
+
+    act(() => pointer("pointerdown", 0));
+    // Both moves land before the next render, so the second must compare with the queued preview.
+    act(() => {
+      pointer("pointermove", 101);
+      pointer("pointermove", 0);
+    });
+    const preview = container.querySelector<HTMLElement>("[data-comp0='inventory-preview']");
+    expect(handle.closest("li")?.dataset.column).toBe("1");
+    expect(preview?.dataset.column).toBe("1");
+  });
+
   it("does not re-render while the pointer stays inside one cell", () => {
     let commits = 0;
     const { container } = render(
