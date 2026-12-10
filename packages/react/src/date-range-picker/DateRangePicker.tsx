@@ -3,6 +3,7 @@ import { dataAttr, useControllableState } from "@comp0/core";
 import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
+import { isBefore, isValidISODate } from "../internal/date.js";
 import { DateRangePickerContext, type DateRange } from "./date-range-shared.js";
 import { visuallyHiddenInputStyle } from "../internal/visually-hidden-input.js";
 import { useFormReset } from "../internal/form-control-state.js";
@@ -62,6 +63,8 @@ export function DateRangePicker({
     onChange,
   });
   const [start, end] = range;
+  const validStart = isValidISODate(start);
+  const orderInvalid = validStart && isValidISODate(end) && isBefore(end, start);
   const resolvedDisabled = Boolean(disabled);
   const resolvedRequired = Boolean(required);
   const resolvedInvalid = Boolean(invalid);
@@ -110,6 +113,8 @@ export function DateRangePicker({
             value: range,
             startFieldId,
             endFieldId,
+            orderInvalid,
+            form,
             disabled: resolvedDisabled,
             setStart,
             setEnd,
@@ -150,12 +155,27 @@ export function DateRangePicker({
                 form={form}
                 name={name ? `${name}-end` : undefined}
                 value={end}
+                min={validStart ? start : undefined}
                 disabled={resolvedDisabled}
                 required={resolvedRequired}
                 tabIndex={-1}
                 style={visuallyHiddenInputStyle}
                 onChange={() => undefined}
-                onInvalid={focusTriggerOnInvalid}
+                onInvalid={(event) => {
+                  if (orderInvalid) {
+                    const field = event.currentTarget.ownerDocument.getElementById(endFieldId);
+                    if (
+                      field instanceof HTMLInputElement &&
+                      !field.disabled &&
+                      field.willValidate
+                    ) {
+                      event.preventDefault();
+                      field.focus();
+                      return;
+                    }
+                  }
+                  focusTriggerOnInvalid(event);
+                }}
               />
             </>
           </Root>
