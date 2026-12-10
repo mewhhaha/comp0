@@ -9,6 +9,7 @@ import {
 import { createPortal } from "react-dom";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { mayMoveFocus, useBusy } from "../internal/busy.js";
+import { isComposingKey } from "../internal/ime.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useFloatingPanelContext } from "./floating-panel-shared.js";
 import { placementSurfaceStyle, type PopoverPlacement } from "../internal/overlay/placement.js";
@@ -111,7 +112,7 @@ export function FloatingPanelSurface({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || event.key !== "Escape") return;
+        if (event.defaultPrevented || event.key !== "Escape" || isComposingKey(event)) return;
         event.preventDefault();
         panel.requestClose();
       }}

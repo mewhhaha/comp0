@@ -4,6 +4,7 @@ import {
   useRequiredPopoverContext,
   type PopoverPlacementProps,
 } from "../internal/overlay/index.js";
+import { isComposingKey } from "../internal/ime.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 
 export type PopoverContentProps = Omit<ComponentProps<"div">, "popover"> &
@@ -60,7 +61,7 @@ export function PopoverContent({
       tabIndex={props.tabIndex ?? -1}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || event.key !== "Escape") return;
+        if (event.defaultPrevented || event.key !== "Escape" || isComposingKey(event)) return;
         event.preventDefault();
         popover.requestClose();
       }}
