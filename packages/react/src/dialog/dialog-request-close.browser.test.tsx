@@ -96,8 +96,10 @@ describe("Dialog request-close invokers", () => {
     const [save, update] = dialog.querySelectorAll("button");
     await expectNoAxeViolations(dialog, "open dialog with multiple request-close invokers");
     requestClose(save!, dialog);
-    requestClose(update!, dialog);
     expect(changed).toHaveBeenCalledExactlyOnceWith(false);
+    // The owner accepts the first request. Even if both requests notify it,
+    // the later one must leave the pending value available for the first.
+    requestClose(update!, dialog);
     expect(dialog.open).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
 
