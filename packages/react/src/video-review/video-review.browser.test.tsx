@@ -76,6 +76,51 @@ it("reaches and captures an off-step endpoint and returns to a normal arrow step
   await expect.element(slider).toHaveValue("11.9");
 });
 
+it.each([
+  { name: "follows a duration increase on End", supersede: false, expected: 12 },
+  { name: "preserves a host seek instead of following End", supersede: true, expected: 4 },
+])("$name", async ({ supersede, expected }) => {
+  const change = vi.fn();
+  const { container } = render(
+    <VideoReview onChange={change}>
+      <VideoReviewMedia src={clip} preload="auto" />
+      <VideoReviewScrubber aria-label="Video position" step={0.35} />
+      <VideoReviewCapture edge="frame">Capture frame</VideoReviewCapture>
+    </VideoReview>,
+  );
+  const video = container.querySelector("video")!;
+  const slider = page.getByRole("slider");
+  await expect.element(slider).toBeEnabled();
+
+  // Chromium can extend the duration as a seek finishes. Keep the real media
+  // clock and seek events, and reproduce that change on the bundled clip.
+  const duration = vi.spyOn(video, "duration", "get").mockReturnValue(3);
+  try {
+    video.currentTime = 1;
+    await expect.element(slider).toHaveAttribute("max", "3");
+    await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(1);
+
+    video.addEventListener("seeking", () => duration.mockRestore(), { once: true });
+    const moveToHostPosition = () => {
+      video.currentTime = 4;
+    };
+    if (supersede) document.addEventListener("keydown", moveToHostPosition, { once: true });
+    try {
+      act(() => (slider.element() as HTMLElement).focus());
+      await userEvent.keyboard("{End}");
+    } finally {
+      document.removeEventListener("keydown", moveToHostPosition);
+    }
+
+    await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(expected);
+    await expect.element(slider).toHaveAttribute("max", "12");
+    await userEvent.click(page.getByRole("button", { name: "Capture frame" }));
+    expect(change).toHaveBeenCalledExactlyOnceWith({ kind: "frame", time: expected });
+  } finally {
+    duration.mockRestore();
+  }
+});
+
 it("blocks disabled polymorphic actions with keyboard and pointer input", async () => {
   const change = vi.fn();
   const click = vi.fn();

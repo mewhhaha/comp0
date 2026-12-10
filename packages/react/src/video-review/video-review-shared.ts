@@ -15,7 +15,7 @@ type VideoReviewContextValue = {
   selection: VideoReviewSelection;
   annotation: string | null;
   setMedia: RefCallback<HTMLVideoElement>;
-  seek: (time: number) => void;
+  seek: (time: number | "end") => void;
   capture: (edge: VideoReviewEdge) => void;
   selectAnnotation: (value: string, selection: VideoReviewSelection) => void;
 };

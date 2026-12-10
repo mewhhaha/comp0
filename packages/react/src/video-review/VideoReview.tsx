@@ -56,7 +56,7 @@ export function VideoReview({
 }: VideoReviewProps) {
   const warn = useWarnOnce();
   const media = useRef<HTMLVideoElement | null>(null);
-  const pendingSeek = useRef<number | null>(null);
+  const pendingSeek = useRef<{ time: number; followEnd: boolean } | null>(null);
   const [{ duration, time }, setTiming] = useState(emptyMedia);
   const [annotation, setAnnotation] = useState<string | null>(null);
   const [requested, setSelection] = useControllableState({
@@ -71,15 +71,24 @@ export function VideoReview({
     if (!element) return;
     const sync = (event?: Event) => {
       const currentTime = element.currentTime;
-      // While a seek is in progress, an earlier completion event can still be queued.
-      // Once seeking is false, the media clock also reflects any seek made through its ref.
-      if (event?.type === "emptied" || (event?.type === "seeked" && !element.seeking)) {
-        pendingSeek.current = null;
-      }
       const currentDuration = element.duration;
       const duration =
         Number.isFinite(currentDuration) && currentDuration > 0 ? currentDuration : 0;
-      const time = clipTime(pendingSeek.current ?? currentTime, duration);
+      const pending = pendingSeek.current;
+      // While a seek is in progress, an earlier completion event can still be queued.
+      // Once seeking is false, the media clock also reflects any seek made through its ref.
+      if (event?.type === "emptied") {
+        pendingSeek.current = null;
+      } else if (event?.type === "seeked" && !element.seeking) {
+        pendingSeek.current = null;
+        // The decoder can extend the reported duration as it reaches the old end.
+        // Follow that update once, only if the requested seek actually completed.
+        if (pending?.followEnd && currentTime === pending.time && duration > pending.time) {
+          pendingSeek.current = { time: duration, followEnd: false };
+          element.currentTime = duration;
+        }
+      }
+      const time = clipTime(pendingSeek.current?.time ?? currentTime, duration);
       setTiming((previous) =>
         previous.duration === duration && previous.time === time ? previous : { duration, time },
       );
@@ -105,13 +114,13 @@ export function VideoReview({
     selection = firstFrame;
   }
 
-  function seek(next: number) {
+  function seek(next: number | "end") {
     const video = media.current;
     if (!video || duration === 0) return;
-    const time = clipTime(next, duration);
+    const time = next === "end" ? duration : clipTime(next, duration);
     // Some video engines report the previous frame until the decoder finishes seeking.
     if (video.currentTime !== time || video.seeking) {
-      pendingSeek.current = time;
+      pendingSeek.current = { time, followEnd: next === "end" };
       video.currentTime = time;
     } else {
       pendingSeek.current = null;
@@ -123,7 +132,7 @@ export function VideoReview({
     const video = media.current;
     if (!video || duration === 0) return;
     video.pause();
-    const time = clipTime(pendingSeek.current ?? video.currentTime, duration);
+    const time = clipTime(pendingSeek.current?.time ?? video.currentTime, duration);
     setAnnotation(null);
     setSelection(captureSelection(selection, edge, time));
   }
@@ -193,8 +202,8 @@ export function VideoReviewScrubber({
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || disabled || duration === 0) return;
-        let next: number;
-        if (event.key === "End") next = duration;
+        let next: number | "end";
+        if (event.key === "End") next = "end";
         else if (atOffStepEnd) {
           const rtl = writingDirection(event.currentTarget) === "rtl";
           if (event.key === "ArrowDown" || event.key === (rtl ? "ArrowRight" : "ArrowLeft")) {
