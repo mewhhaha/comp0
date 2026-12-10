@@ -57,4 +57,12 @@ export default component({
     "Show indeterminate state with more than color.",
   ],
   related: ["radio", "switch", "toggle-button"],
+  moreExamples: [
+    {
+      id: "required-group",
+      title: "Required checkbox group",
+      description:
+        "Try saving with no topics selected. The group shows an error and focuses the first checkbox. Choose a topic to clear the error, then save to see the values submitted by the form.",
+    },
+  ],
 });
