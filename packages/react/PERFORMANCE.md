@@ -191,7 +191,19 @@ With nothing selected, no item can hold the stop until one registers, which leav
 
 - **The pass costs little in production.** Hydration differs by about a tenth at 1000 options, inside the spread between rounds, and not measurably at 100. Server render is up to about 1 ms slower at 1000. The 25–30% hydration cost first measured in jsdom with the development build does not carry over.
 - **Only the pass is correct when the value matches no option.** Its server HTML has one tab stop in every scenario; the root-stop HTML has none in that one until hydration.
-- **Unmounting a large ListBox is slow, and was before either variant.** `root.unmount()` in the production build takes about 2 ms at 100 options, 15–70 ms at 300, and 0.6 s (selected) to 1.9 s (nothing selected) at 1000, the same at the commit before the tab stop store. The cause is not yet investigated; no existing bench measures unmount.
+- **Unmounting a large ListBox was slow before either variant.** At the time of this comparison, `root.unmount()` in the production build took about 2 ms at 100 options, 15–70 ms at 300, and 0.6 s (selected) to 1.9 s (nothing selected) at 1000. The collection store's teardown is now measured separately below.
+
+### ListBox teardown
+
+When a ListBox owner unmounts, its options unregister in layout-effect cleanup while the option snapshots are still subscribed. An unregistration invalidates the resolved tab stop. With no selection, its next read sorts the remaining collection, so each option removed triggers a progressively smaller sort. With a selection that survives until the last option, each notification instead uses the selected key, but still walks the remaining subscriptions. Ending the owner's tab stop notifications in its layout cleanup removes both costs. Removing an option from a mounted ListBox still updates the stop.
+
+`pnpm bench packages/react/bench/collection-tab-stop.bench.tsx -t 'measures ListBox'` measures unmount alongside mount and keyboard moves. In a separate minified production Chromium run, hydrating and settling before timing `root.unmount()` gave these medians with no selection:
+
+| Options |     Before |  After | Document-order comparisons before → after |
+| ------: | ---------: | -----: | ----------------------------------------: |
+|     100 |     9.2 ms | 0.6 ms |                                 4,851 → 0 |
+|     300 |    55.9 ms | 1.5 ms |                                44,551 → 0 |
+|   1,000 | 1,595.1 ms | 5.6 ms |                               498,501 → 0 |
 
 ### Measuring the development build
 

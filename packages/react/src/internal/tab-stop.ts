@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { type Collection, type CollectionItem } from "@comp0/core";
 import { type CollectionSeed } from "./collection-pass.js";
 
@@ -81,18 +81,23 @@ export type TabStopStore = {
   forget: (key: string) => void;
 };
 
+/** The store as its owner sees it: `activate` is the layout effect that pauses it during teardown. */
+type OwnedTabStopStore = TabStopStore & { activate: () => () => void };
+
 function createTabStopStore<TItem extends CollectionItem<Element>>(
   collection: Collection<TItem>,
   seed: CollectionSeed,
   parentOf: ParentOf | undefined,
-): TabStopStore {
+): OwnedTabStopStore {
   const listeners = new Set<() => void>();
+  let active = true;
   let focused = { key: "", epoch: 0, allowDisabled: false };
   // Valid only while subscribed to the collection, which is what invalidates it.
   let cached: { selection: TabStopSelection; key: string } | null = null;
   let unsubscribeCollection: (() => void) | null = null;
   const notify = () => {
     cached = null;
+    if (!active) return;
     for (const listener of listeners) listener();
   };
   const resolve = (selection: TabStopSelection) => {
@@ -122,6 +127,18 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
     return keys;
   };
   return {
+    activate() {
+      // The owner's layout cleanup runs before its items unregister. Their external-store
+      // subscriptions can still be live, so suppress the fanout during whole-owner teardown.
+      // Layout effects may also reconnect, such as when a hidden Activity becomes visible.
+      if (!active) {
+        active = true;
+        notify();
+      }
+      return () => {
+        active = false;
+      };
+    },
     subscribe(listener) {
       listeners.add(listener);
       unsubscribeCollection ??= collection.subscribe(notify);
@@ -171,8 +188,9 @@ export function useTabStopStore<TItem extends CollectionItem<Element>>(
   collection: Collection<TItem>,
   seed: CollectionSeed,
   parentOf?: ParentOf,
-) {
+): TabStopStore {
   const [store] = useState(() => createTabStopStore(collection, seed, parentOf));
+  useLayoutEffect(() => store.activate(), [store]);
   return store;
 }
 

@@ -211,6 +211,13 @@ function mountSample(family: Family, size: number, value: string | undefined) {
   return sample;
 }
 
+function unmountSample(family: Family, size: number, value: string | undefined) {
+  const view = mountMeasured();
+  view.render(family.ui(size, value));
+  expectOneStop(view.container, family);
+  return view.unmount();
+}
+
 /** Cost per arrow press from the first item on the axis, averaged over PRESSES presses. */
 function arrowSample(family: Family, size: number) {
   const view = mountMeasured();
@@ -242,12 +249,20 @@ const scenarios: Array<{ name: string; run: (family: Family, size: number) => Sa
     run: (family, size) => mountSample(family, size, "item-0"),
   },
   { name: "mount, no item selected", run: (family, size) => mountSample(family, size, undefined) },
+  {
+    name: "unmount, first item selected",
+    run: (family, size) => unmountSample(family, size, "item-0"),
+  },
+  {
+    name: "unmount, no item selected",
+    run: (family, size) => unmountSample(family, size, undefined),
+  },
   { name: "arrow to next item", run: arrowSample },
 ];
 
 describe("collection roving tab stop", () => {
   for (const family of families) {
-    it(`measures ${family.name} mount and keyboard movement`, () => {
+    it(`measures ${family.name} mount, unmount, and keyboard movement`, () => {
       const rows: Row[] = [];
       for (const scenario of scenarios) {
         for (const size of SIZES) {
