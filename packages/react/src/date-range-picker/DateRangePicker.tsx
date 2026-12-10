@@ -3,6 +3,7 @@ import { dataAttr, useControllableState } from "@comp0/core";
 import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
+import { isBefore, isValidISODate } from "../internal/date.js";
 import { DateRangePickerContext, type DateRange } from "./date-range-shared.js";
 import { visuallyHiddenInputStyle } from "../internal/visually-hidden-input.js";
 import { useFormReset } from "../internal/form-control-state.js";
@@ -62,6 +63,9 @@ export function DateRangePicker({
     onChange,
   });
   const [start, end] = range;
+  // The one place that decides whether the end date may precede the start.
+  const endMin = isValidISODate(start) ? start : undefined;
+  const orderInvalid = endMin !== undefined && isValidISODate(end) && isBefore(end, endMin);
   const resolvedDisabled = Boolean(disabled);
   const resolvedRequired = Boolean(required);
   const resolvedInvalid = Boolean(invalid);
@@ -100,6 +104,15 @@ export function DateRangePicker({
     event.preventDefault();
     event.currentTarget.ownerDocument.getElementById(popover.triggerId)?.focus();
   };
+  // A reversed range with a visible end field leaves focus and the message to that field, which
+  // is invalid itself; without one, the trigger takes focus so submit never fails silently.
+  const focusTriggerUnlessEndField = (event: React.InvalidEvent<HTMLInputElement>) => {
+    if (!orderInvalid || !event.currentTarget.ownerDocument.getElementById(endFieldId)) {
+      focusTriggerOnInvalid(event);
+      return;
+    }
+    event.preventDefault();
+  };
 
   const Root = rootElement(as);
   return (
@@ -110,6 +123,9 @@ export function DateRangePicker({
             value: range,
             startFieldId,
             endFieldId,
+            endMin,
+            orderInvalid,
+            form,
             disabled: resolvedDisabled,
             setStart,
             setEnd,
@@ -150,12 +166,13 @@ export function DateRangePicker({
                 form={form}
                 name={name ? `${name}-end` : undefined}
                 value={end}
+                min={endMin}
                 disabled={resolvedDisabled}
                 required={resolvedRequired}
                 tabIndex={-1}
                 style={visuallyHiddenInputStyle}
                 onChange={() => undefined}
-                onInvalid={focusTriggerOnInvalid}
+                onInvalid={focusTriggerUnlessEndField}
               />
             </>
           </Root>

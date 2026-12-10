@@ -1,3 +1,4 @@
+import { isBefore, isValidISODate } from "../internal/date.js";
 import { useFieldContext } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { DateField, type DateFieldProps } from "../date-field/DateField.js";
@@ -13,6 +14,10 @@ export function DateRangePickerEndField({ disabled, ...props }: DateRangePickerE
   let ariaLabel = props["aria-label"];
   if (ariaLabel === undefined && props["aria-labelledby"] === undefined) ariaLabel = "End date";
 
+  let min = props.min;
+  const { endMin } = picker;
+  if (endMin && (!isValidISODate(min ?? "") || isBefore(min ?? "", endMin))) min = endMin;
+
   return (
     <FieldProvider
       value={{
@@ -25,6 +30,9 @@ export function DateRangePickerEndField({ disabled, ...props }: DateRangePickerE
       <DateField
         {...props}
         disabled={Boolean(disabled || picker.disabled)}
+        form={picker.form ?? props.form}
+        min={min}
+        aria-invalid={picker.orderInvalid || props["aria-invalid"]}
         aria-label={ariaLabel}
       />
     </FieldProvider>
