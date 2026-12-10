@@ -59,17 +59,19 @@ export function HeatmapChartPlot({ children, ref, ...props }: HeatmapChartPlotPr
   const context = useChartKind("HeatmapChartPlot", "HeatmapChart", "heatmap");
   const columns = [...new Set(context.values.map((value) => value.x))];
   const rows = [...new Set(context.values.map((value) => value.y))];
+  const columnIndices = new Map(columns.map((label, index) => [label, index]));
+  const rowIndices = new Map(rows.map((label, index) => [label, index]));
   const { bottom, left, right, top } = chartPlotBounds;
   const cellWidth = columns.length === 0 ? right - left : (right - left) / columns.length;
   const cellHeight = rows.length === 0 ? bottom - top : (bottom - top) / rows.length;
   const orderedValues = [...context.values].sort((first, second) => {
-    const rowDifference = rows.indexOf(first.y) - rows.indexOf(second.y);
+    const rowDifference = rowIndices.get(first.y)! - rowIndices.get(second.y)!;
     if (rowDifference !== 0) return rowDifference;
-    return columns.indexOf(first.x) - columns.indexOf(second.x);
+    return columnIndices.get(first.x)! - columnIndices.get(second.x)!;
   });
   const cells = orderedValues.map((value, index): HeatmapChartCellState => {
-    const columnIndex = columns.indexOf(value.x);
-    const rowIndex = rows.indexOf(value.y);
+    const columnIndex = columnIndices.get(value.x)!;
+    const rowIndex = rowIndices.get(value.y)!;
     return {
       value,
       index,
