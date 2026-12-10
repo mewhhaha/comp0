@@ -43,6 +43,7 @@ export function DateField({
       data-comp0="date-field"
       {...mergeProps(props, focusProps, hoverProps)}
       type="date"
+      form={picker?.form ?? props.form}
       id={id ?? field?.controlId}
       value={inputValue}
       disabled={disabled}
