@@ -1,7 +1,7 @@
-import { useEffect, useRef, type Ref, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type Ref, type SyntheticEvent } from "react";
 import { useComposedRefs, useEventCallback } from "@comp0/core";
 import { mayMoveFocus, useBusy } from "../busy.js";
-import { listenDialogCommands, type DialogCommand } from "./dialog-commands.js";
+import { listenDialogCommands } from "./dialog-commands.js";
 
 type ModalDialogOptions = {
   open: boolean;
@@ -24,35 +24,42 @@ type ModalDialogOptions = {
  */
 export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalDialogOptions) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
-  const invokerRef = useRef<HTMLElement | null>(null);
-  // The return value of the first close request in flight, applied once the owner accepts it.
-  const closeValueRef = useRef<string | undefined>(undefined);
-  const requestCloseSourceRef = useRef<HTMLElement | null>(null);
+  // The first close request in flight, applied once the owner accepts it. Whether a request is
+  // pending is the object, not its value, because an invoker may carry no value.
+  const pendingCloseRef = useRef<{ value: string | undefined } | null>(null);
+  const requestCloseRef = useRef<{ invoker: HTMLElement | null } | null>(null);
   const dismissingRef = useRef(false);
   const wasOpenRef = useRef(false);
-  const composedRef = useComposedRefs(dialogRef, ref);
+  const composedRef = useComposedRefs(dialogRef, setDialog, ref);
   const busy = useBusy();
 
-  const onCommand = useEventCallback(({ command, source }: DialogCommand) => {
-    if (command === "show-modal") {
-      invokerRef.current = source;
-      setOpen(true);
-      return;
-    }
-    if (command === "request-close") {
-      // Its `cancel` event follows synchronously and finishes the request.
-      requestCloseSourceRef.current = source;
-      return;
-    }
-    if (closeValueRef.current === undefined) closeValueRef.current = invokerValue(source);
+  const isOpen = useEventCallback(() => open);
+  const requestOpen = useEventCallback(() => setOpen(true));
+  const onCloseCommand = useEventCallback((invoker: HTMLElement | null) => {
+    if (!pendingCloseRef.current) pendingCloseRef.current = { value: invokerValue(invoker) };
     setOpen(false);
+  });
+  const onRequestCloseCommand = useEventCallback((invoker: HTMLElement | null) => {
+    const request = { invoker };
+    requestCloseRef.current = request;
+    // The cancel event is synchronous with the command. A command another listener cancelled
+    // produces none, so the request must not wait for a later Escape.
+    setTimeout(() => {
+      if (requestCloseRef.current === request) requestCloseRef.current = null;
+    }, 0);
   });
 
   useEffect(() => {
-    const element = dialogRef.current;
-    return element?.localName === "dialog" ? listenDialogCommands(element, onCommand) : undefined;
-  }, [onCommand]);
+    if (dialog?.localName !== "dialog") return;
+    return listenDialogCommands(dialog, {
+      isOpen,
+      open: requestOpen,
+      close: onCloseCommand,
+      requestClose: onRequestCloseCommand,
+    });
+  }, [dialog, isOpen, requestOpen, onCloseCommand, onRequestCloseCommand]);
 
   useEffect(() => {
     const element = dialogRef.current;
@@ -63,10 +70,8 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
         const activeElement = element.ownerDocument.activeElement;
         const ownerWindow = element.ownerDocument.defaultView;
         restoreFocusRef.current =
-          invokerRef.current ??
-          (ownerWindow && activeElement instanceof ownerWindow.HTMLElement ? activeElement : null);
+          ownerWindow && activeElement instanceof ownerWindow.HTMLElement ? activeElement : null;
       }
-      invokerRef.current = null;
       wasOpenRef.current = true;
       if (!element.open && typeof element.showModal === "function") element.showModal();
       else element.setAttribute("open", "");
@@ -74,9 +79,10 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
     }
     if (!wasOpenRef.current) return;
     wasOpenRef.current = false;
-    if (element.open && typeof element.close === "function") element.close(closeValueRef.current);
+    if (element.open && typeof element.close === "function")
+      element.close(pendingCloseRef.current?.value);
     else element.removeAttribute("open");
-    closeValueRef.current = undefined;
+    pendingCloseRef.current = null;
     restoreFocusRef.current?.focus();
   }, [open, busy]);
 
@@ -86,14 +92,16 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       // React bubbles a nested dialog's cancel through the tree; only this dialog's own counts.
       if (event.target !== event.currentTarget) return;
       // The invoker's value is read after the command's listeners ran and before cancel's.
-      // Escape and other dismissals carry none, and drop one left by a request nobody accepted.
-      const source = requestCloseSourceRef.current;
-      requestCloseSourceRef.current = null;
-      if (!source) closeValueRef.current = undefined;
-      else if (closeValueRef.current === undefined) closeValueRef.current = invokerValue(source);
+      // Escape and other dismissals carry none and drop a result left by a request nobody
+      // accepted. A veto drops only what this request added.
+      const request = requestCloseRef.current;
+      requestCloseRef.current = null;
+      const added = request !== null && !pendingCloseRef.current;
+      if (!request) pendingCloseRef.current = null;
+      else if (added) pendingCloseRef.current = { value: invokerValue(request.invoker) };
       onCancel?.(event);
       if (event.defaultPrevented) {
-        closeValueRef.current = undefined;
+        if (added) pendingCloseRef.current = null;
         return;
       }
       // Keep the native element synchronized with controlled state. The state owner decides
@@ -114,7 +122,7 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       onClose?.(event);
       // A close the owner requested was already applied by the effect above.
       if (!wasOpenRef.current) return;
-      closeValueRef.current = undefined;
+      pendingCloseRef.current = null;
       if (open && !dismissingRef.current) setOpen(false);
       restoreFocusRef.current?.focus();
     },

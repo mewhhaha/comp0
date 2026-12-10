@@ -1,6 +1,7 @@
 import { act } from "react";
 import { page } from "vitest/browser";
 import { describe, expect, it, vi } from "vitest";
+import { expectNoAxeViolations } from "../../test/axe.js";
 import { render } from "../../test/render.js";
 import { Tour } from "./Tour.js";
 import { TourContent } from "./TourContent.js";
@@ -52,6 +53,7 @@ describe("Tour browser behavior", () => {
     expect(element.open).toBe(false);
     await act(async () => rerender(example(true)));
     expect(element.open).toBe(true);
+    await expectNoAxeViolations(element, "tour step reopened after its target returned");
     // Model the browser delivering the previous close after the new opening.
     await act(async () => {
       element.dispatchEvent(new Event("close"));
