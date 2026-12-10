@@ -77,7 +77,7 @@ export function PinInputField({
       readOnly={readOnly}
       data-disabled={dataAttr(resolvedDisabled)}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
-        if (resolvedDisabled || index < 0) return;
+        if (index < 0) return;
         const raw = event.currentTarget.value;
         if (raw === "") {
           context.clearCharacter(index);
