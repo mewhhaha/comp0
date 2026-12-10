@@ -59,6 +59,7 @@ export default component({
   form: "The input submits as the field named message, so the form also works natively.",
   accessibility: [
     "Give ComposerInput an accessible name with aria-label or a Label.",
+    "Set field-sizing: content so the draft grows with its text. Cap its height and allow vertical scrolling. Set rows for browsers that leave the input at a fixed size.",
     "Enter that confirms an IME composition (Japanese, Chinese, Korean) never sends.",
     "Focus returns to the input after sending or stopping, so the next message can be typed at once.",
     "Announce when generation starts or ends with a Status or the Messages log, not by moving focus.",
