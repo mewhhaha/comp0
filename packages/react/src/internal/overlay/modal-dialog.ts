@@ -1,5 +1,6 @@
 import { useEffect, useRef, type Ref, type SyntheticEvent } from "react";
 import { useComposedRefs } from "@comp0/core";
+import { useDialogRequestCloseValue } from "./dialog-request-close.js";
 import { mayMoveFocus, useBusy } from "../busy.js";
 
 type ModalDialogOptions = {
@@ -27,6 +28,7 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
   const wasOpenRef = useRef(false);
   const composedRef = useComposedRefs(dialogRef, ref);
   const busy = useBusy();
+  const requestCloseValue = useDialogRequestCloseValue(dialogRef, open);
 
   useEffect(() => {
     const element = dialogRef.current;
@@ -57,6 +59,7 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       // React bubbles a nested dialog's cancel through the tree; only this dialog's own counts.
       if (event.target !== event.currentTarget) return;
       onCancel?.(event);
+      requestCloseValue.recordCancel(!event.defaultPrevented);
       if (event.defaultPrevented) return;
       // Keep the native element synchronized with controlled state. The state owner decides
       // whether the request is accepted; a rejected request must leave the dialog open.
