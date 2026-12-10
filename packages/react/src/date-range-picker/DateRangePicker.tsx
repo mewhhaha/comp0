@@ -104,10 +104,14 @@ export function DateRangePicker({
     event.preventDefault();
     event.currentTarget.ownerDocument.getElementById(popover.triggerId)?.focus();
   };
-  // A reversed range with a visible end field leaves focus and the message to that field, which
-  // is invalid itself; without one, the trigger takes focus so submit never fails silently.
+  // A reversed range is reported by the visible end field when it takes part in validation, so
+  // the hidden copy only prevents its own message. Otherwise (no end field, or one that is
+  // disabled or read-only) the trigger takes focus so submit never fails silently.
   const focusTriggerUnlessEndField = (event: React.InvalidEvent<HTMLInputElement>) => {
-    if (!orderInvalid || !event.currentTarget.ownerDocument.getElementById(endFieldId)) {
+    const endField = event.currentTarget.ownerDocument.getElementById(endFieldId);
+    const reportsOrder =
+      endField instanceof HTMLInputElement && !endField.disabled && !endField.readOnly;
+    if (!orderInvalid || !reportsOrder) {
       focusTriggerOnInvalid(event);
       return;
     }
@@ -123,7 +127,6 @@ export function DateRangePicker({
             value: range,
             startFieldId,
             endFieldId,
-            endMin,
             orderInvalid,
             form,
             disabled: resolvedDisabled,
