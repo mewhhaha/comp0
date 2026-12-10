@@ -2,13 +2,15 @@ import {
   useCallback,
   useRef,
   useState,
-  type MouseEvent,
+  type KeyboardEvent,
   type ChangeEvent,
   type ComponentProps,
   type ReactNode,
   type RefCallback,
 } from "react";
 import { useComposedRefs, useControllableState } from "@comp0/core";
+import { disabledProps } from "../internal/disabled.js";
+import { writingDirection } from "../internal/writing-direction.js";
 import { useWarnOnce } from "../internal/dev.js";
 import { partElement, rootElement, type AsProp, type RootProps } from "../internal/polymorphic.js";
 import {
@@ -69,12 +71,9 @@ export function VideoReview({
     if (!element) return;
     const sync = (event?: Event) => {
       const currentTime = element.currentTime;
-      const target = pendingSeek.current;
-      // Rapid requests can leave a completion event queued for an earlier position.
-      if (
-        event?.type === "emptied" ||
-        (event?.type === "seeked" && target !== null && Math.abs(currentTime - target) < 0.01)
-      ) {
+      // While a seek is in progress, an earlier completion event can still be queued.
+      // Once seeking is false, the media clock also reflects any seek made through its ref.
+      if (event?.type === "emptied" || (event?.type === "seeked" && !element.seeking)) {
         pendingSeek.current = null;
       }
       const currentDuration = element.duration;
@@ -171,10 +170,15 @@ export function VideoReviewScrubber({
   step = 0.01,
   disabled,
   onChange,
+  onKeyDown,
   ...props
 }: VideoReviewScrubberProps) {
   const { duration, time, seek } = useVideoReviewContext("VideoReviewScrubber");
   const Part = partElement(as, "input");
+  const explicitStep = Number(step);
+  const stepSize = Number.isFinite(explicitStep) && explicitStep > 0 ? explicitStep : 1;
+  const lastStep = Math.floor(duration / stepSize + 1e-10) * stepSize;
+  const atOffStepEnd = step !== "any" && time === duration && duration - lastStep > 1e-10;
   return (
     <Part
       data-comp0="video-review-scrubber"
@@ -182,10 +186,26 @@ export function VideoReviewScrubber({
       type="range"
       min={0}
       max={duration}
-      step={step}
+      step={atOffStepEnd ? "any" : step}
       value={time}
       disabled={disabled || duration === 0}
       aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
+      onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented || disabled || duration === 0) return;
+        let next: number;
+        if (event.key === "End") next = duration;
+        else if (atOffStepEnd) {
+          const rtl = writingDirection(event.currentTarget) === "rtl";
+          if (event.key === "ArrowDown" || event.key === (rtl ? "ArrowRight" : "ArrowLeft")) {
+            next = lastStep;
+          } else if (event.key === "ArrowUp" || event.key === (rtl ? "ArrowLeft" : "ArrowRight")) {
+            next = duration;
+          } else return;
+        } else return;
+        event.preventDefault();
+        seek(next);
+      }}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         onChange?.(event);
         if (!event.defaultPrevented) seek(event.currentTarget.valueAsNumber);
@@ -201,20 +221,25 @@ export function VideoReviewCapture({
   edge,
   disabled,
   onClick,
+  onKeyDown,
   ...props
 }: VideoReviewCaptureProps) {
   const { duration, capture } = useVideoReviewContext("VideoReviewCapture");
+  const native = as === undefined || as === "button";
   const Part = partElement(as, "button");
   return (
     <Part
       data-comp0="video-review-capture"
-      type="button"
       {...props}
-      disabled={disabled || duration === 0}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) capture(edge);
-      }}
+      type={native ? (props.type ?? "button") : undefined}
+      {...disabledProps<HTMLButtonElement>(disabled || duration === 0, {
+        native,
+        onKeyDown,
+        onClick(event) {
+          onClick?.(event);
+          if (!event.defaultPrevented) capture(edge);
+        },
+      })}
     />
   );
 }
@@ -232,6 +257,7 @@ export function VideoReviewAnnotation({
   position,
   style,
   onClick,
+  onKeyDown,
   disabled,
   ...props
 }: VideoReviewAnnotationProps) {
@@ -245,21 +271,25 @@ export function VideoReviewAnnotation({
       "VideoReviewAnnotation requires finite, nonnegative times and an ordered segment. The annotation was disabled.",
     );
   }
+  const native = as === undefined || as === "button";
   const Part = partElement(as, "button");
   return (
     <Part
       data-comp0="video-review-annotation"
-      type="button"
       aria-description={valid ? describeSelection(position) : undefined}
       {...props}
+      type={native ? (props.type ?? "button") : undefined}
       data-kind={valid ? position.kind : undefined}
-      disabled={disabled || !valid || duration === 0}
       aria-pressed={valid && annotation === value && sameSelection(selection, position)}
       style={{ ...rangeStyle(valid ? position : firstFrame, duration), ...style }}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event);
-        if (!event.defaultPrevented && valid) selectAnnotation(value, position);
-      }}
+      {...disabledProps<HTMLButtonElement>(disabled || !valid || duration === 0, {
+        native,
+        onKeyDown,
+        onClick(event) {
+          onClick?.(event);
+          if (!event.defaultPrevented && valid) selectAnnotation(value, position);
+        },
+      })}
     />
   );
 }
