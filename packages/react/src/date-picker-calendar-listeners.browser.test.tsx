@@ -1,8 +1,8 @@
 import { act } from "react";
 import { page } from "vitest/browser";
 import { describe, expect, it, vi } from "vitest";
-import { expectNoAxeViolations } from "../../test/axe.js";
-import { render } from "../../test/render.js";
+import { expectNoAxeViolations } from "../test/axe.js";
+import { render } from "../test/render.js";
 import {
   Calendar,
   CalendarGrid,
@@ -19,7 +19,7 @@ import {
   Label,
   RangeCalendar,
   RangeCalendarGrid,
-} from "../index.js";
+} from "./index.js";
 
 describe("date picker calendar listeners", () => {
   it("keeps the date field and form in sync with a calendar change listener", async () => {
@@ -86,6 +86,7 @@ describe("date picker calendar listeners", () => {
     ]);
     unmount();
   });
+
   it("preserves explicitly controlled calendar and range calendar selection inside pickers", async () => {
     const dateChanged = vi.fn();
     const rangeChanged = vi.fn();

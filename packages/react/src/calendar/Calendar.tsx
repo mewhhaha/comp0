@@ -68,8 +68,9 @@ export function Calendar({
 
   const setValue = (iso: string) => {
     if (adoptsPicker && picker) {
+      const changed = iso !== picker.value;
       picker.setValue(iso);
-      if (iso !== picker.value) onChange?.(iso);
+      if (changed) onChange?.(iso);
       return;
     }
     setOwnValue(iso);
