@@ -1,22 +1,22 @@
 import { useId, useState } from "react";
 import {
   VideoReview,
-  VideoReviewAnnotation,
   VideoReviewCapture,
+  VideoReviewMarker,
   VideoReviewMedia,
+  VideoReviewPreview,
   VideoReviewScrubber,
-  VideoReviewSelectionRange,
-  type VideoReviewSelection,
+  type VideoReviewAnnotation,
 } from "@comp0/react";
 
-type Comment = { id: string; text: string; position: VideoReviewSelection };
+type Comment = { id: string; text: string; annotation: VideoReviewAnnotation };
 
 const initialComments: readonly Comment[] = [
-  { id: "frame", text: "Check the blue swatch.", position: { kind: "frame", time: 2 } },
+  { id: "frame", text: "Check the blue swatch.", annotation: { kind: "frame", time: 2 } },
   {
     id: "segment",
     text: "Review this color transition.",
-    position: { kind: "segment", start: 5, end: 8 },
+    annotation: { kind: "segment", start: 5, end: 8 },
   },
 ];
 
@@ -29,23 +29,25 @@ const mark =
 export function Example() {
   const descriptionId = useId();
   const scrubberId = useId();
-  const [selection, setSelection] = useState<VideoReviewSelection>({ kind: "frame", time: 0 });
+  const [selected, setSelected] = useState<string | null>(null);
+  const [draft, setDraft] = useState<VideoReviewAnnotation>({ kind: "frame", time: 0 });
   const [comments, setComments] = useState(initialComments);
   const position =
-    selection.kind === "frame"
-      ? `Frame at ${selection.time.toFixed(2)} s`
-      : `Segment from ${selection.start.toFixed(2)} to ${selection.end.toFixed(2)} s`;
+    draft.kind === "frame"
+      ? `Frame at ${draft.time.toFixed(2)} s`
+      : `Segment from ${draft.start.toFixed(2)} to ${draft.end.toFixed(2)} s`;
 
   return (
     <VideoReview
       as="section"
       aria-label="Color test video review"
       className="w-full max-w-xl space-y-4"
-      value={selection}
-      onChange={setSelection}
+      value={selected}
+      onChange={setSelected}
+      onCreate={setDraft}
     >
       <VideoReviewMedia
-        src="/video-review-demo.mp4"
+        src="/video-review-demo.webm"
         preload="metadata"
         aria-describedby={descriptionId}
         className="aspect-video w-full rounded-lg bg-zinc-950"
@@ -62,9 +64,9 @@ export function Example() {
           step={0.25}
           className="block h-8 w-full accent-teal-700 dark:accent-teal-400"
         />
-        <VideoReviewSelectionRange className={track}>
+        <VideoReviewPreview className={track}>
           <span className={mark} />
-        </VideoReviewSelectionRange>
+        </VideoReviewPreview>
       </div>
       <div className="flex flex-wrap gap-2">
         <VideoReviewCapture edge="frame" className={control}>
@@ -86,7 +88,7 @@ export function Example() {
           if (typeof text !== "string" || text.trim() === "") return;
           setComments((previous) => [
             ...previous,
-            { id: String(previous.length), text: text.trim(), position: selection },
+            { id: String(previous.length), text: text.trim(), annotation: draft },
           ]);
           form.reset();
         }}
@@ -103,16 +105,16 @@ export function Example() {
       <ul aria-label="Timeline comments" className="space-y-2">
         {comments.map((comment) => (
           <li key={comment.id}>
-            <VideoReviewAnnotation
+            <VideoReviewMarker
               value={comment.id}
-              position={comment.position}
-              className={`${control} grid w-full grid-cols-[minmax(0,1fr)_5rem] items-center gap-2 text-left aria-pressed:border-teal-700 dark:aria-pressed:border-teal-400`}
+              annotation={comment.annotation}
+              className={`${control} grid w-full grid-cols-[minmax(0,1fr)_5rem] items-center gap-2 text-left data-selected:border-teal-700 dark:data-selected:border-teal-400`}
             >
               <span className="wrap-anywhere">{comment.text}</span>
               <span className={track} aria-hidden="true">
                 <span className={mark} />
               </span>
-            </VideoReviewAnnotation>
+            </VideoReviewMarker>
           </li>
         ))}
       </ul>

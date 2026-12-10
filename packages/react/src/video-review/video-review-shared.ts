@@ -1,23 +1,21 @@
 import { type CSSProperties, type RefCallback } from "react";
 import { createRequiredContext } from "../internal/context.js";
 
-export type VideoReviewSelection =
+export type VideoReviewAnnotation =
   | { kind: "frame"; time: number }
   | { kind: "segment"; start: number; end: number };
 
 export type VideoReviewEdge = "frame" | "start" | "end";
 
-export const firstFrame: VideoReviewSelection = { kind: "frame", time: 0 };
-
 type VideoReviewContextValue = {
   duration: number;
   time: number;
-  selection: VideoReviewSelection;
-  annotation: string | null;
+  value: string | null;
+  draft: VideoReviewAnnotation;
   setMedia: RefCallback<HTMLVideoElement>;
-  seek: (time: number | "end") => void;
+  seek: (time: number) => void;
   capture: (edge: VideoReviewEdge) => void;
-  selectAnnotation: (value: string, selection: VideoReviewSelection) => void;
+  select: (value: string, annotation: VideoReviewAnnotation) => void;
 };
 
 export const [VideoReviewContext, useVideoReviewContext] =
@@ -32,42 +30,30 @@ export function clipTime(time: number, duration: number) {
   return Math.min(time, duration);
 }
 
-export function validSelection(selection: unknown): selection is VideoReviewSelection {
-  if (!selection || typeof selection !== "object" || !("kind" in selection)) return false;
-  if (selection.kind === "frame") return "time" in selection && isTime(selection.time);
-  return (
-    selection.kind === "segment" &&
-    "start" in selection &&
-    "end" in selection &&
-    isTime(selection.start) &&
-    isTime(selection.end) &&
-    selection.end >= selection.start
-  );
+export function isValidAnnotation(annotation: VideoReviewAnnotation) {
+  if (annotation.kind === "frame") return isTime(annotation.time);
+  return isTime(annotation.start) && isTime(annotation.end) && annotation.end >= annotation.start;
 }
 
-export function sameSelection(first: VideoReviewSelection, second: VideoReviewSelection) {
-  if (first.kind === "frame") return second.kind === "frame" && first.time === second.time;
-  return second.kind === "segment" && first.start === second.start && first.end === second.end;
+export function annotationRange(annotation: VideoReviewAnnotation) {
+  if (annotation.kind === "frame") return { start: annotation.time, end: annotation.time };
+  return annotation;
 }
 
-export function selectionRange(selection: VideoReviewSelection) {
-  if (selection.kind === "frame") return { start: selection.time, end: selection.time };
-  return selection;
-}
-
-export function captureSelection(
-  previous: VideoReviewSelection,
+export function captureAnnotation(
+  previous: VideoReviewAnnotation,
   edge: VideoReviewEdge,
   time: number,
-): VideoReviewSelection {
+): VideoReviewAnnotation {
   if (edge === "frame") return { kind: "frame", time };
-  const { start, end } = selectionRange(previous);
+  const { start, end } = annotationRange(previous);
   if (edge === "start") return { kind: "segment", start: time, end: Math.max(time, end) };
   return { kind: "segment", start: Math.min(start, time), end: time };
 }
 
-export function rangeStyle(selection: VideoReviewSelection, duration: number): CSSProperties {
-  const { start, end } = selectionRange(selection);
+/** The range as percentages of the duration, for the consumer to position with CSS. */
+export function rangeStyle(annotation: VideoReviewAnnotation, duration: number): CSSProperties {
+  const { start, end } = annotationRange(annotation);
   const position = (time: number) =>
     duration > 0 ? (clipTime(time, duration) / duration) * 100 : 0;
   return {
@@ -83,7 +69,7 @@ export function formatTime(time: number) {
   return `${minutes}:${seconds}`;
 }
 
-export function describeSelection(selection: VideoReviewSelection) {
-  if (selection.kind === "frame") return `Frame at ${formatTime(selection.time)}`;
-  return `Segment from ${formatTime(selection.start)} to ${formatTime(selection.end)}`;
+export function describeAnnotation(annotation: VideoReviewAnnotation) {
+  if (annotation.kind === "frame") return `Frame at ${formatTime(annotation.time)}`;
+  return `Segment from ${formatTime(annotation.start)} to ${formatTime(annotation.end)}`;
 }

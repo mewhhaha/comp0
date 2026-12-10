@@ -21,7 +21,6 @@ test("captures video timestamps and returns to a saved comment by keyboard", asy
   await frame.press("Space");
   await expect(frame).toHaveAttribute("aria-pressed", "true");
   await expect(scrubber).toHaveValue("2");
-  await expect(example.getByRole("status")).toContainText("Frame at 2.00 s");
 
   await example.getByRole("button", { name: "Set segment start" }).press("Enter");
   await scrubber.press("ArrowRight");
@@ -40,7 +39,7 @@ test("captures video timestamps and returns to a saved comment by keyboard", asy
   await expect(saved).toHaveAttribute("aria-pressed", "true");
   await expect(scrubber).toHaveValue("2");
   await expect(media).toHaveJSProperty("paused", true);
-  const marker = example.locator("[data-comp0='video-review-selection-range']");
+  const marker = example.locator("[data-comp0='video-review-preview']");
   await expect(marker).toHaveAttribute("data-kind", "segment");
   const range = await marker.evaluate((element) => {
     const style = getComputedStyle(element);

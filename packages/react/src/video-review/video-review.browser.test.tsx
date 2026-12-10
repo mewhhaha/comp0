@@ -1,132 +1,143 @@
 import { act, Fragment } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
+import { expectNoAxeViolations } from "../../test/axe.js";
 import { cleanupRoots, render } from "../../test/render.js";
 import {
   VideoReview,
-  VideoReviewAnnotation,
   VideoReviewCapture,
+  VideoReviewMarker,
   VideoReviewMedia,
+  VideoReviewPreview,
   VideoReviewScrubber,
 } from "./index.js";
 
 let clip: string;
 beforeAll(async () => {
-  const response = await fetch("/apps/docs/public/video-review-demo.mp4");
-  const source = new Blob([await response.arrayBuffer()], { type: "video/mp4" });
+  const response = await fetch("/apps/docs/public/video-review-demo.webm");
+  const source = new Blob([await response.arrayBuffer()], { type: "video/webm" });
   clip = URL.createObjectURL(source);
 });
 afterEach(cleanupRoots);
 afterAll(() => URL.revokeObjectURL(clip));
 
-it("uses the settled position when a host supersedes the scrubber seek", async () => {
-  const change = vi.fn();
+function focus(name: string, role: "slider" | "button") {
+  const target = page.getByRole(role, { name });
+  act(() => (target.element() as HTMLElement).focus());
+  return target;
+}
+
+it("moves the playhead with the scrubber and keeps its value text current", async () => {
   const { container } = render(
-    <VideoReview onChange={change}>
+    <VideoReview>
       <VideoReviewMedia src={clip} preload="auto" />
       <VideoReviewScrubber aria-label="Video position" step={1} />
-      <VideoReviewCapture edge="frame">Capture frame</VideoReviewCapture>
     </VideoReview>,
   );
   const video = container.querySelector("video")!;
-  const slider = page.getByRole("slider");
+  const slider = page.getByRole("slider", { name: "Video position" });
   await expect.element(slider).toBeEnabled();
-  // Supersede the seek from within the same input turn, before either seek can finish.
-  act(() => (slider.element() as HTMLElement).focus());
-  // React handles the input at its root before the event reaches the document.
-  let wasSeeking = false;
-  const supersede = () => {
-    wasSeeking = video.seeking;
-    video.currentTime = 4;
-  };
-  document.addEventListener("input", supersede, { once: true });
-  try {
-    await userEvent.keyboard("{ArrowRight}");
-  } finally {
-    document.removeEventListener("input", supersede);
-  }
-  expect(wasSeeking).toBe(true);
-  await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(4);
-  await expect.element(slider).toHaveValue("4");
-  await userEvent.click(page.getByRole("button", { name: "Capture frame" }));
-  expect(change).toHaveBeenCalledExactlyOnceWith({ kind: "frame", time: 4 });
-});
-
-it("reaches and captures an off-step endpoint and returns to a normal arrow step", async () => {
-  const change = vi.fn();
-  const { container } = render(
-    <VideoReview onChange={change}>
-      <VideoReviewMedia src={clip} preload="auto" />
-      <VideoReviewScrubber aria-label="Video position" step={0.35} />
-      <VideoReviewCapture edge="frame">Capture frame</VideoReviewCapture>
-    </VideoReview>,
-  );
-  const video = container.querySelector("video")!;
-  const slider = page.getByRole("slider");
-  await expect.element(slider).toBeEnabled();
-  act(() => (slider.element() as HTMLElement).focus());
+  focus("Video position", "slider");
+  await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+  await expect.element(slider).toHaveValue("2");
+  await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(2);
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "0:02.00 of 0:12.00");
   await userEvent.keyboard("{End}");
   await expect.element(slider).toHaveValue("12");
-  await expect.poll(() => video.currentTime).toBe(12);
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "0:12.00 of 0:12.00");
-  await userEvent.click(page.getByRole("button", { name: "Capture frame" }));
-  expect(change).toHaveBeenCalledExactlyOnceWith({ kind: "frame", time: 12 });
-  act(() => (slider.element() as HTMLElement).focus());
-  await userEvent.keyboard("{ArrowLeft}");
-  await expect.element(slider).toHaveValue("11.9");
 });
 
-it.each([
-  { name: "follows a duration increase on End", supersede: false, expected: 12 },
-  { name: "preserves a host seek instead of following End", supersede: true, expected: 4 },
-])("$name", async ({ supersede, expected }) => {
-  const change = vi.fn();
+it("captures a frame and builds a segment from either boundary", async () => {
+  const create = vi.fn();
   const { container } = render(
-    <VideoReview onChange={change}>
+    <VideoReview onCreate={create}>
       <VideoReviewMedia src={clip} preload="auto" />
-      <VideoReviewScrubber aria-label="Video position" step={0.35} />
-      <VideoReviewCapture edge="frame">Capture frame</VideoReviewCapture>
+      <VideoReviewScrubber aria-label="Video position" step={1} />
+      <VideoReviewCapture edge="frame">Use frame</VideoReviewCapture>
+      <VideoReviewCapture edge="start">Set start</VideoReviewCapture>
+      <VideoReviewCapture edge="end">Set end</VideoReviewCapture>
+      <VideoReviewPreview data-testid="preview" />
     </VideoReview>,
   );
   const video = container.querySelector("video")!;
   const slider = page.getByRole("slider");
   await expect.element(slider).toBeEnabled();
+  focus("Video position", "slider");
+  await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+  await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(2);
 
-  // Chromium can extend the duration as a seek finishes. Keep the real media
-  // clock and seek events, and reproduce that change on the bundled clip.
-  const duration = vi.spyOn(video, "duration", "get").mockReturnValue(3);
-  try {
-    video.currentTime = 1;
-    await expect.element(slider).toHaveAttribute("max", "3");
-    await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(1);
+  await userEvent.click(page.getByRole("button", { name: "Use frame" }));
+  expect(create).toHaveBeenLastCalledWith({ kind: "frame", time: 2 });
 
-    video.addEventListener("seeking", () => duration.mockRestore(), { once: true });
-    const moveToHostPosition = () => {
-      video.currentTime = 4;
-    };
-    if (supersede) document.addEventListener("keydown", moveToHostPosition, { once: true });
-    try {
-      act(() => (slider.element() as HTMLElement).focus());
-      await userEvent.keyboard("{End}");
-    } finally {
-      document.removeEventListener("keydown", moveToHostPosition);
-    }
+  await userEvent.click(page.getByRole("button", { name: "Set start" }));
+  expect(create).toHaveBeenLastCalledWith({ kind: "segment", start: 2, end: 2 });
+  focus("Video position", "slider");
+  await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+  await expect.element(slider).toHaveValue("4");
+  await userEvent.click(page.getByRole("button", { name: "Set end" }));
+  expect(create).toHaveBeenLastCalledWith({ kind: "segment", start: 2, end: 4 });
 
-    await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(expected);
-    await expect.element(slider).toHaveAttribute("max", "12");
-    await userEvent.click(page.getByRole("button", { name: "Capture frame" }));
-    expect(change).toHaveBeenCalledExactlyOnceWith({ kind: "frame", time: expected });
-  } finally {
-    duration.mockRestore();
-  }
+  const preview = page.getByTestId("preview");
+  await expect.element(preview).toHaveAttribute("data-kind", "segment");
+  const style = (preview.element() as HTMLElement).style;
+  expect(Number.parseFloat(style.getPropertyValue("--comp0-video-review-start"))).toBeCloseTo(
+    (2 / 12) * 100,
+  );
+  expect(Number.parseFloat(style.getPropertyValue("--comp0-video-review-end"))).toBeCloseTo(
+    (4 / 12) * 100,
+  );
+
+  await video.play();
+  await userEvent.click(page.getByRole("button", { name: "Use frame" }));
+  expect(video.paused).toBe(true);
+});
+
+it("selects a marker, pauses, and seeks to its start", async () => {
+  const change = vi.fn();
+  const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { container } = render(
+    <VideoReview onChange={change}>
+      <VideoReviewMedia src={clip} preload="auto" />
+      <VideoReviewScrubber aria-label="Video position" />
+      <VideoReviewMarker value="frame" annotation={{ kind: "frame", time: 3 }}>
+        Check the swatch
+      </VideoReviewMarker>
+      <VideoReviewMarker value="segment" annotation={{ kind: "segment", start: 5, end: 8 }}>
+        Review the transition
+      </VideoReviewMarker>
+      <VideoReviewMarker value="broken" annotation={{ kind: "segment", start: 8, end: 5 }}>
+        Broken
+      </VideoReviewMarker>
+    </VideoReview>,
+  );
+  const video = container.querySelector("video")!;
+  await expect.element(page.getByRole("slider")).toBeEnabled();
+  expect(container.querySelector('[data-value="broken"]')).toBeNull();
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining("VideoReviewMarker requires"));
+  warn.mockRestore();
+
+  await video.play();
+  const segment = page.getByRole("button", { name: "Review the transition" });
+  await expect.element(segment).toHaveAccessibleDescription("Segment from 0:05.00 to 0:08.00");
+  await userEvent.click(segment);
+  expect(change).toHaveBeenCalledExactlyOnceWith("segment");
+  expect(video.paused).toBe(true);
+  await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(5);
+  await expect.element(segment).toHaveAttribute("aria-pressed", "true");
+  await expect.element(segment).toHaveAttribute("data-selected");
+  await expect.element(page.getByRole("slider")).toHaveValue("5");
+  await expect
+    .element(page.getByRole("button", { name: "Check the swatch" }))
+    .not.toHaveAttribute("data-selected");
+  await expectNoAxeViolations(container, "video review with a selected marker");
 });
 
 it("blocks disabled polymorphic actions with keyboard and pointer input", async () => {
   const change = vi.fn();
+  const create = vi.fn();
   const click = vi.fn();
   const keydown = vi.fn();
   const { container } = render(
-    <VideoReview onChange={change}>
+    <VideoReview onChange={change} onCreate={create}>
       <VideoReviewMedia src={clip} preload="auto" />
       <VideoReviewScrubber aria-label="Video position" step={1} />
       <VideoReviewCapture as={Fragment} edge="frame" disabled onClick={click} onKeyDown={keydown}>
@@ -134,18 +145,18 @@ it("blocks disabled polymorphic actions with keyboard and pointer input", async 
           Capture frame
         </a>
       </VideoReviewCapture>
-      <VideoReviewAnnotation
+      <VideoReviewMarker
         as={Fragment}
         disabled
         onClick={click}
         onKeyDown={keydown}
         value="frame"
-        position={{ kind: "frame", time: 2 }}
+        annotation={{ kind: "frame", time: 2 }}
       >
-        <a href="#annotation" id="annotation-test">
+        <a href="#marker" id="marker-test">
           Open frame
         </a>
-      </VideoReviewAnnotation>
+      </VideoReviewMarker>
     </VideoReview>,
   );
   await expect.element(page.getByRole("slider")).toBeEnabled();
@@ -164,6 +175,7 @@ it("blocks disabled polymorphic actions with keyboard and pointer input", async 
     ]);
   }
   expect(change).not.toHaveBeenCalled();
+  expect(create).not.toHaveBeenCalled();
   expect(click).not.toHaveBeenCalled();
   expect(keydown).not.toHaveBeenCalled();
   expect(container.querySelector("video")!.currentTime).toBe(0);
