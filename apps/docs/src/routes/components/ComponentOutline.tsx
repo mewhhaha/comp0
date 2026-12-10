@@ -12,10 +12,14 @@ const sections = [
 ] as const;
 
 // The page mounts two outlines (the compact one and the sidebar), so the current section is one
-// shared store fed by a single IntersectionObserver, started with the first outline and stopped
-// with the last. A section is current once its top has passed a line a third of the way down the
-// viewport (the observed region reaches far above the viewport, so every passed section counts)
-// and the last passed section wins.
+// shared store fed by IntersectionObservers, started with the first outline and stopped with the
+// last. A section is current once its top has passed a line at the middle of the viewport, or
+// below the spot where a fragment link lands it (the section's scroll-margin plus the root's
+// scroll-padding, and some slack because Firefox lands targets about 56px lower than that) on
+// short viewports. The observed region
+// reaches far above the viewport, so every passed section counts and the last passed section
+// wins. At the bottom of a scrolled page the last section wins even when it is too short to
+// pass the line.
 const listeners = new Set<() => void>();
 let current: string | undefined;
 let stopObserving: (() => void) | undefined;
@@ -29,21 +33,55 @@ function setCurrent(next: string | undefined) {
 function startObserving() {
   const targets = sections.flatMap(([id]) => document.getElementById(id) ?? []);
   const passed = new Set<Element>();
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) passed.add(entry.target);
-        else passed.delete(entry.target);
-      }
-      let next = targets[0]?.id;
-      for (const target of targets) if (passed.has(target)) next = target.id;
-      setCurrent(next);
-    },
-    { rootMargin: "100000px 0px -66% 0px" },
-  );
-  for (const target of targets) observer.observe(target);
+  let atEnd = false;
+
+  function update() {
+    let next = targets[0]?.id;
+    for (const target of targets) if (passed.has(target)) next = target.id;
+    if (atEnd && window.scrollY > 0) next = targets.at(-1)?.id;
+    setCurrent(next);
+  }
+
+  // The line mixes a percentage of the viewport with a measured offset, so it is a pixel margin
+  // measured again when the viewport resizes.
+  let lineObserver: IntersectionObserver | undefined;
+  function observeLine() {
+    lineObserver?.disconnect();
+    passed.clear();
+    const margin = Number.parseFloat(getComputedStyle(targets[0] ?? document.body).scrollMarginTop);
+    const padding = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    const landing = (margin || 0) + (padding || 0) + 72;
+    const line = Math.max(landing, window.innerHeight / 2);
+    lineObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) passed.add(entry.target);
+          else passed.delete(entry.target);
+        }
+        update();
+      },
+      { rootMargin: `100000px 0px -${Math.max(0, window.innerHeight - line)}px 0px` },
+    );
+    for (const target of targets) lineObserver.observe(target);
+  }
+
+  const end = document.createElement("div");
+  end.style.height = "1px";
+  end.setAttribute("aria-hidden", "true");
+  document.body.append(end);
+  const endObserver = new IntersectionObserver((entries) => {
+    atEnd = entries.at(-1)?.isIntersecting ?? false;
+    update();
+  });
+  endObserver.observe(end);
+
+  observeLine();
+  window.addEventListener("resize", observeLine);
   return () => {
-    observer.disconnect();
+    window.removeEventListener("resize", observeLine);
+    lineObserver?.disconnect();
+    endObserver.disconnect();
+    end.remove();
     current = undefined;
   };
 }
