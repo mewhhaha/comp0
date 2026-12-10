@@ -26,7 +26,9 @@ export function useInventorySession() {
 
   const preview = (entry: InventoryLayoutEntry, invalid: boolean) => {
     // Every pointer move builds a fresh entry; keep the old one while the placement is unchanged.
-    if (!previewEntry || !hasSamePlacement(previewEntry, entry)) setPreviewEntry(entry);
+    setPreviewEntry((previous) =>
+      previous && hasSamePlacement(previous, entry) ? previous : entry,
+    );
     setPreviewInvalid(invalid);
   };
 
