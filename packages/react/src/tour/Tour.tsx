@@ -4,6 +4,7 @@ import { DialogContext, popoverAnchorName } from "../internal/overlay/index.js";
 import { useWarnOnce } from "../internal/dev.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { TourContext, type TourState, type TourStep } from "./tour-shared.js";
+import { bindTourTarget } from "./tour-target.js";
 export type { TourState, TourStep } from "./tour-shared.js";
 
 export type TourProps = RootProps<{
@@ -73,78 +74,13 @@ export function Tour({
       return;
     }
     const ownerDocument = triggerElement.current?.ownerDocument ?? document;
-    const targetSelector = "[data-tour-target]";
-    let target: HTMLElement | null | undefined;
-    let restoreTarget: (() => void) | undefined;
-
-    function syncTarget() {
-      const matches = Array.from(
-        ownerDocument.querySelectorAll<HTMLElement>(targetSelector),
-      ).filter((element) => element.getAttribute("data-tour-target") === targetName);
-      if (matches.length !== 1) {
-        const outcome = matches.length > 0 ? "The first match was used." : "The step stays hidden.";
-        warn(
-          `Tour:target-matches:${targetName}:${matches.length}`,
-          `Tour target "${targetName}" must match exactly one element; found ${matches.length}. ${outcome}`,
-        );
-      }
-
-      const next = matches[0] ?? null;
-      if (next === target) return;
-
-      restoreTarget?.();
-      restoreTarget = undefined;
-      target = next;
-      if (next) {
-        const previousAnchorName = next.style.getPropertyValue("anchor-name");
-        const previousAnchorPriority = next.style.getPropertyPriority("anchor-name");
-        const previousActiveAttribute = next.getAttribute("data-tour-active");
-        next.style.setProperty("anchor-name", anchorName);
-        next.setAttribute("data-tour-active", "");
-        next.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-
-        restoreTarget = () => {
-          if (next.style.getPropertyValue("anchor-name") === anchorName) {
-            if (previousAnchorName) {
-              next.style.setProperty("anchor-name", previousAnchorName, previousAnchorPriority);
-            } else {
-              next.style.removeProperty("anchor-name");
-            }
-          }
-          if (previousActiveAttribute === null) next.removeAttribute("data-tour-active");
-          else next.setAttribute("data-tour-active", previousActiveAttribute);
-        };
-      }
-      setTargetElement(next);
-    }
-
-    function containsTargetMarker(node: Node) {
-      if (node.nodeType !== Node.ELEMENT_NODE) return false;
-      const element = node as Element;
-      return element.matches(targetSelector) || element.querySelector(targetSelector) !== null;
-    }
-
-    syncTarget();
-    const observer = new MutationObserver((records) => {
-      if (
-        records.some(
-          (record) =>
-            record.type === "attributes" ||
-            [...record.addedNodes, ...record.removedNodes].some(containsTargetMarker),
-        )
-      ) {
-        syncTarget();
-      }
+    return bindTourTarget({
+      ownerDocument,
+      targetName,
+      anchorName,
+      warn,
+      onTarget: setTargetElement,
     });
-    observer.observe(ownerDocument, {
-      subtree: true,
-      childList: true,
-      attributeFilter: ["data-tour-target"],
-    });
-    return () => {
-      observer.disconnect();
-      restoreTarget?.();
-    };
   }, [anchorName, targetName, warn]);
 
   useLayoutEffect(() => {

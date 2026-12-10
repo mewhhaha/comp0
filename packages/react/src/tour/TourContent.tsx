@@ -10,7 +10,7 @@ export type TourContentProps = Omit<DialogContentProps, "children"> & {
   offset?: number | undefined;
 };
 
-export function TourContent({ children, offset, style, ...props }: TourContentProps) {
+export function TourContent({ children, offset, onClose, style, ...props }: TourContentProps) {
   const tour = useTourContext("TourContent");
   const state = tour.state;
   const content = state && (typeof children === "function" ? children(state) : children);
@@ -29,6 +29,10 @@ export function TourContent({ children, offset, style, ...props }: TourContentPr
       data-target={state?.step.target}
       data-first={dataAttr(state?.first)}
       data-last={dataAttr(state?.last)}
+      onClose={(event) => {
+        onClose?.(event);
+        queueMicrotask(() => tour.focusTrigger());
+      }}
     >
       {content}
     </DialogContent>
