@@ -81,9 +81,13 @@ export function PinInputField({
           context.clearCharacter(index);
           return;
         }
-        const typed = acceptedCharacters(raw[raw.length - 1] ?? "", context.type);
+        const typed = acceptedCharacters(raw, context.type);
         // Rejected characters change nothing; React snaps the input back.
         if (!typed) return;
+        if (typed.length > 1) {
+          context.pasteCode(index, typed);
+          return;
+        }
         context.setCharacter(index, typed);
       }}
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
