@@ -101,8 +101,7 @@ export default component({
     "Connect DrawerContent to a visible heading with aria-labelledby.",
     "The swipe gesture is purely additive; keep an explicit close action for keyboard and assistive users.",
     "Focus stays inside the modal panel while it is open and returns to the trigger on close.",
-    "DrawerContent uses a native dialog. Set overscroll-behavior: contain on it, and set overflow: hidden and overscroll-behavior: contain on its ::backdrop.",
-    "To keep the backdrop from scrolling the page in browsers that still allow it, give DrawerContent a class and set overflow: hidden and scrollbar-gutter: stable on html:has(dialog.contain-modal-scroll:modal).",
+    "DrawerContent is a native dialog: contain scroll chaining on it and its backdrop, and lock the page with the same rule the Dialog page describes.",
   ],
   related: ["modal", "dialog", "alert-dialog"],
 });

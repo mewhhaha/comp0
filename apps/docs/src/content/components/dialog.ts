@@ -70,8 +70,8 @@ export default component({
   accessibility: [
     "Give DialogContent an accessible name.",
     "Keep focus inside the modal until it closes.",
-    "Prevent scroll chaining with overscroll-behavior: contain on the dialog. Apply overflow: hidden and overscroll-behavior: contain to its ::backdrop. Keep long dialog content scrollable.",
-    "For browsers that still scroll the page over the backdrop, give DialogContent a class and match it with html:has(dialog.contain-modal-scroll:modal). Set overflow: hidden and scrollbar-gutter: stable on that selector to lock the page only while a matching modal is open.",
+    "Keep the page still behind the modal: contain scroll chaining with overscroll-behavior on the dialog and its backdrop, and keep long content scrollable inside the dialog.",
+    "Browsers that still scroll the page over the backdrop need one more rule. Give DialogContent a class and set overflow: hidden and scrollbar-gutter: stable on html:has(dialog.contain-modal-scroll:modal) so the page locks only while that modal is open.",
     "Include a clear way to finish or dismiss the task.",
   ],
   related: ["modal", "alert-dialog", "popover"],
