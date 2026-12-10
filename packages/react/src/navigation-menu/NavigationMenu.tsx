@@ -206,8 +206,12 @@ export function NavigationMenu({
           if (event.defaultPrevented) return;
           window.clearTimeout(openTimer.current);
           if (value === "") return;
-          // Delayed so the pointer can dip outside the nav and come back.
-          closeTimer.current = window.setTimeout(() => setValue(""), 300);
+          const menu = event.currentTarget;
+          // Delayed so the pointer can dip outside the nav and come back. Focus
+          // is read when the delay ends: it can move into a panel meanwhile.
+          closeTimer.current = window.setTimeout(() => {
+            if (!focusIsInOpenPanel(menu)) setValue("");
+          }, 300);
         }}
       />
     </NavigationMenuContext>
