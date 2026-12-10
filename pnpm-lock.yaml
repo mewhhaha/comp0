@@ -232,6 +232,9 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 1.17.0
         version: 1.17.0(zod@4.6.5)
+      '@comp0/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@comp0/genui':
         specifier: workspace:*
         version: link:../../packages/genui
