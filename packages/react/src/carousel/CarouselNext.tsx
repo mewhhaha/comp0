@@ -32,6 +32,7 @@ export function CarouselNext({ as, disabled, onClick, ...props }: CarouselNextPr
     <Part
       type={as === undefined || as === "button" ? "button" : undefined}
       {...props}
+      data-comp0="carousel-next"
       aria-label={props["aria-label"] ?? "Next slide"}
       {...disabledAttributes}
     />

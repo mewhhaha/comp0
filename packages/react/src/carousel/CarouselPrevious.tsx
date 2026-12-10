@@ -32,6 +32,7 @@ export function CarouselPrevious({ as, disabled, onClick, ...props }: CarouselPr
     <Part
       type={as === undefined || as === "button" ? "button" : undefined}
       {...props}
+      data-comp0="carousel-previous"
       aria-label={props["aria-label"] ?? "Previous slide"}
       {...disabledAttributes}
     />

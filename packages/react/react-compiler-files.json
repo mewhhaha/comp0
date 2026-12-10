@@ -59,6 +59,7 @@
   "packages/react/dist/carousel/CarouselPrevious.js",
   "packages/react/dist/carousel/CarouselSlide.js",
   "packages/react/dist/carousel/CarouselViewport.js",
+  "packages/react/dist/carousel/carousel-focus.js",
   "packages/react/dist/character-count/CharacterCount.js",
   "packages/react/dist/chart/ChartAxes.js",
   "packages/react/dist/chart/ChartDescription.js",
