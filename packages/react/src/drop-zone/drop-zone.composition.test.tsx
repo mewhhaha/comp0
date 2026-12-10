@@ -99,6 +99,24 @@ describe("DropZone", () => {
     expect(rejected).toHaveBeenCalledExactlyOnceWith([text]);
   });
 
+  it("judges a protected drag by MIME type when accept lists no extensions", () => {
+    const image = new File(["image"], "profile.png", { type: "image/png" });
+    const text = new File(["text"], "profile.txt", { type: "text/plain" });
+    const { container } = render(<DropZone accept="image/*" />);
+    const dropZone = container.querySelector<HTMLElement>("[data-comp0='drop-zone']")!;
+
+    fireFileDrag(dropZone, "dragenter", [image], true);
+    const accepted = fireFileDrag(dropZone, "dragover", [image], true);
+    expect(accepted.dataTransfer.dropEffect).toBe("copy");
+    expect(dropZone.hasAttribute("data-accept")).toBe(true);
+    fireFileDrag(dropZone, "dragleave", [image], true);
+
+    fireFileDrag(dropZone, "dragenter", [text], true);
+    const rejected = fireFileDrag(dropZone, "dragover", [text], true);
+    expect(rejected.dataTransfer.dropEffect).toBe("none");
+    expect(dropZone.hasAttribute("data-reject")).toBe(true);
+  });
+
   it("clears drag state only after the pointer leaves the outer drop zone", () => {
     const image = new File(["image"], "profile.png", { type: "image/png" });
     const { container } = render(

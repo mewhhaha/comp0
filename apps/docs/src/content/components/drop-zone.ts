@@ -56,7 +56,12 @@ export default component({
       on: "DropZone",
       meaning: "A file drag is over the zone.",
     },
-    { attribute: "[data-accept]", on: "DropZone", meaning: "The dragged files match accept." },
+    {
+      attribute: "[data-accept]",
+      on: "DropZone",
+      meaning:
+        "The dragged files match accept. Browsers hide filenames during an external drag, so when accept lists extensions neither this nor [data-reject] is set until the drop is validated.",
+    },
     {
       attribute: "[data-reject]",
       on: "DropZone",

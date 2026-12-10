@@ -79,6 +79,7 @@ export function DropZone({
   ...props
 }: DropZoneProps) {
   const [dragDepth, setDragDepth] = useState(0);
+  // "pending" also covers the idle zone; every consumer is gated on `active`.
   const [status, setStatus] = useState<DragStatus>("pending");
   const acceptedTypes = acceptedFileTypes(accept);
   const disabled = Boolean(disabledProp);
