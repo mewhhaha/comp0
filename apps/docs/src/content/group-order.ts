@@ -100,6 +100,7 @@ export const groupOrder = {
     "busy-region",
     "pagination",
     "timeline",
+    "video-review",
     "navigation-menu",
     "steps",
   ],

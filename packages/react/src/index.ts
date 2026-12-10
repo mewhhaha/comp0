@@ -105,4 +105,5 @@ export * from "./tooltip/index.js";
 export * from "./tour/index.js";
 export * from "./tree/index.js";
 export * from "./tree-grid/index.js";
+export * from "./video-review/index.js";
 export * from "./visually-hidden/index.js";
