@@ -27,9 +27,8 @@ export type PinInputProps = Omit<ComponentProps<"div">, "defaultValue" | "onChan
 /**
  * A one-time-code entry group. The root is a group and needs an accessible
  * name: pass aria-label (or aria-labelledby), and give each PinInputField its
- * own aria-label such as "Digit 1". Field order follows registration order,
- * kept in document position. With a name, one hidden input submits the
- * joined code.
+ * own aria-label such as "Digit 1". Enabled fields make up the code in
+ * document order. With a name, one hidden input submits the joined code.
  */
 export function PinInput({
   as,
@@ -60,7 +59,7 @@ export function PinInput({
     state: pinState,
     readValue: () =>
       collection
-        .items()
+        .enabledItems()
         .map((item) => (item.element as HTMLInputElement).value)
         .join(""),
   });
@@ -72,7 +71,7 @@ export function PinInput({
       const first = collection.items()[0]?.element;
       setFirstField(first instanceof HTMLInputElement ? first : null);
       setOrder((previous) => {
-        const next = collection.items().map((item) => item.key);
+        const next = collection.enabledItems().map((item) => item.key);
         if (
           next.length === previous.length &&
           next.every((entry, index) => entry === previous[index])
@@ -87,7 +86,7 @@ export function PinInput({
   }, [collection]);
 
   const focusField = (index: number) => {
-    const fields = collection.items();
+    const fields = collection.enabledItems();
     if (fields.length === 0) return;
     const clamped = Math.max(0, Math.min(index, fields.length - 1));
     fields[clamped]?.element?.focus();
@@ -95,14 +94,14 @@ export function PinInput({
 
   const commit = (next: string) => {
     setPin(next);
-    const count = collection.items().length;
+    const count = collection.enabledItems().length;
     if (onComplete && count > 0 && next.length >= count && pinValue.length < count) {
       onComplete(next);
     }
   };
 
   const setCharacter = (index: number, character: string) => {
-    const count = collection.items().length;
+    const count = collection.enabledItems().length;
     const targetIndex = Math.min(index, pinValue.length);
     let next = pinValue.slice(0, targetIndex) + character + pinValue.slice(targetIndex + 1);
     if (count > 0) next = next.slice(0, count);
@@ -115,7 +114,7 @@ export function PinInput({
   };
 
   const pasteCode = (index: number, text: string) => {
-    const count = collection.items().length;
+    const count = collection.enabledItems().length;
     const targetIndex = Math.min(index, pinValue.length);
     let next = pinValue.slice(0, targetIndex) + text;
     if (count > 0) next = next.slice(0, count);

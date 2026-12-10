@@ -48,7 +48,7 @@ export default component({
     p(
       "PinInputField",
       "input",
-      'Native single-character input; its index follows the order the fields mount in. The first field advertises autocomplete="one-time-code".',
+      'Native single-character input. Enabled fields make up the code in document order. The first enabled field advertises autocomplete="one-time-code".',
       true,
       false,
       [
