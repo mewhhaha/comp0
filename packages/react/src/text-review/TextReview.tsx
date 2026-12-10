@@ -6,6 +6,7 @@ import {
   paintRanges,
   revealRange,
   selectionAnchor,
+  textareaSourceOffset,
   textRangeResolver,
 } from "./text-review-range.js";
 import {
@@ -115,7 +116,13 @@ export function TextReview({
         setContent,
         activate,
         selectOffsets(start, end) {
-          setSelection(createTextAnchor(text, start, end));
+          setSelection(
+            createTextAnchor(
+              text,
+              textareaSourceOffset(text, start),
+              textareaSourceOffset(text, end),
+            ),
+          );
         },
         addHighlight() {
           if (!selection || !onHighlight) return;

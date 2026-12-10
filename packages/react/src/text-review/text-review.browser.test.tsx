@@ -158,4 +158,70 @@ describe("TextReview", () => {
     await expect.poll(() => scrollport.scrollTop).toBeGreaterThan(0);
     await expect.element(page.getByRole("button", { name: "Open review comment" })).toHaveFocus();
   });
+  it("maps keyboard selection through CRLF and keeps focus after adding", async () => {
+    const add = vi.fn();
+    const text = "Alpha\r\nBeta";
+    render(
+      <TextReview annotations={[]} onHighlight={add}>
+        <TextReviewContent>{text}</TextReviewContent>
+        <TextReviewSelection aria-label="Select text" />
+        <TextReviewAdd>Add highlight</TextReviewAdd>
+        <button type="button">Next control</button>
+      </TextReview>,
+    );
+    const source = page.getByRole("textbox", { name: "Select text" });
+    const button = page.getByRole("button", { name: "Add highlight" });
+    await userEvent.tab();
+    await expect.element(source).toHaveFocus();
+    await userEvent.keyboard("{Control>}a{/Control}");
+    await userEvent.tab();
+    await expect.element(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(add).toHaveBeenCalledExactlyOnceWith({
+      start: 0,
+      end: text.length,
+      exact: text,
+      prefix: "",
+      suffix: "",
+    });
+    await expect.element(button).toHaveFocus();
+    await expect.element(button).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("{Enter}");
+    expect(add).toHaveBeenCalledTimes(1);
+    await userEvent.tab();
+    await expect.element(page.getByRole("button", { name: "Next control" })).toHaveFocus();
+    expect((button.element() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("reveals a horizontally clipped passage without moving focus", async () => {
+    const before = "x".repeat(160);
+    const quote = "target passage";
+    const anchor = {
+      start: before.length,
+      end: before.length + quote.length,
+      exact: quote,
+      prefix: before.slice(-32),
+      suffix: "",
+    };
+    const { container } = render(
+      <TextReview annotations={[{ id: "annotation", anchor }]}>
+        <div id="horizontal" tabIndex={-1} style={{ width: 300, overflowX: "auto" }}>
+          <TextReviewContent style={{ whiteSpace: "pre", fontFamily: "monospace" }}>
+            {before + quote}
+          </TextReviewContent>
+        </div>
+        <TextReviewHighlight annotationId="annotation">Open comment</TextReviewHighlight>
+      </TextReview>,
+    );
+    const scrollport = container.querySelector("#horizontal")!;
+    expect(scrollport.scrollLeft).toBe(0);
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => scrollport.scrollLeft).toBeGreaterThan(0);
+    const range = [...CSS.highlights.get("comp0-text-review-active")!][0]! as Range;
+    expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(
+      scrollport.getBoundingClientRect().right + 1,
+    );
+    await expect.element(page.getByRole("button", { name: "Open comment" })).toHaveFocus();
+  });
 });

@@ -20,6 +20,19 @@ export function createTextAnchor(
   };
 }
 
+/** A textarea exposes each CRLF pair as one LF, but anchors use the original text. */
+export function textareaSourceOffset(text: string, offset: number) {
+  let source = offset;
+  for (
+    let pair = text.indexOf("\r\n");
+    pair >= 0 && pair < source;
+    pair = text.indexOf("\r\n", pair + 2)
+  ) {
+    source += 1;
+  }
+  return source;
+}
+
 export function selectionAnchor(content: HTMLElement, selection: Selection) {
   if (
     selection.rangeCount !== 1 ||
@@ -116,18 +129,32 @@ export function revealRange(range: Range) {
   if (!start || !view) return;
   start.scrollIntoView?.({ block: "nearest", inline: "nearest" });
 
-  // Scroll to the selected line when its containing paragraph is taller than
-  // a scrollport. Ranges can span inline elements without adding scroll markers.
+  // Scroll to the selected line inside each ancestor, using its visible client box.
   for (let element: HTMLElement | null = start; element; element = element.parentElement) {
-    if (!/(auto|scroll)/.test(view.getComputedStyle(element).overflowY)) continue;
+    const { overflowX, overflowY } = view.getComputedStyle(element);
+    const horizontal = /auto|scroll/.test(overflowX);
+    const vertical = /auto|scroll/.test(overflowY);
+    if (!horizontal && !vertical) continue;
+    const line = range.getClientRects()[0];
+    if (!line) break;
     const bounds = element.getBoundingClientRect();
-    const line = range.getClientRects?.()[0];
-    if (line && (line.top < bounds.top || line.bottom > bounds.bottom)) {
-      element.scrollTop += line.top - bounds.top - element.clientHeight / 3;
+    const left = bounds.left + element.clientLeft;
+    const top = bounds.top + element.clientTop;
+    if (horizontal) element.scrollLeft += horizontalReveal(line, left, left + element.clientWidth);
+    if (vertical && (line.top < top || line.bottom > top + element.clientHeight)) {
+      element.scrollTop += line.top - top - element.clientHeight / 3;
     }
   }
-  const line = range.getClientRects?.()[0];
-  if (line && (line.top < 0 || line.bottom > view.innerHeight)) {
-    view.scrollBy(0, line.top - view.innerHeight / 3);
-  }
+  const line = range.getClientRects()[0];
+  if (!line) return;
+  const vertical = line.top < 0 || line.bottom > view.innerHeight;
+  const horizontal = horizontalReveal(line, 0, view.innerWidth);
+  if (vertical || horizontal)
+    view.scrollBy(horizontal, vertical ? line.top - view.innerHeight / 3 : 0);
+}
+
+function horizontalReveal(line: DOMRect, left: number, right: number) {
+  if (line.left < left) return line.left - left;
+  if (line.right > right) return Math.min(line.right - right, line.left - left);
+  return 0;
 }
