@@ -52,7 +52,6 @@ export function ToastRegion({
       for (const { key, element } of neighbors) {
         if (pending.has(key) || !element?.isConnected) continue;
         for (const candidate of focusableWithin(element)) {
-          if (candidate.closest('[aria-disabled="true"], [inert]')) continue;
           candidate.focus();
           if (candidate.ownerDocument.activeElement === candidate) return;
         }
