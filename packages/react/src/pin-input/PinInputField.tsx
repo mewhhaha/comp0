@@ -88,7 +88,7 @@ export function PinInputField({
         onKeyDown?.(event);
         if (event.defaultPrevented || resolvedDisabled || index < 0) return;
         if (event.key === "Backspace") {
-          if (event.currentTarget.readOnly) return;
+          if (character && event.currentTarget.readOnly) return;
           event.preventDefault();
           if (character) context.clearCharacter(index);
           else context.focusField(index - 1);

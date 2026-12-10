@@ -126,6 +126,25 @@ describe("pin input composition", () => {
     expect(document.activeElement).toBe(second);
   });
 
+  it("moves back from an empty read-only field on Backspace", async () => {
+    const onChange = vi.fn();
+    const { user, getByRole } = setup(
+      <PinInput aria-label="Verification code" defaultValue="1" onChange={onChange}>
+        <PinInputField aria-label="Digit 1" readOnly />
+        <PinInputField aria-label="Digit 2" readOnly />
+      </PinInput>,
+    );
+    const first = getByRole("textbox", { name: "Digit 1" });
+    const second = getByRole("textbox", { name: "Digit 2" });
+
+    await user.click(second);
+    await user.keyboard("{Backspace}");
+
+    expect(document.activeElement).toBe(first);
+    expect(first).toHaveProperty("value", "1");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("mirrors field arrows in right-to-left layouts", async () => {
     const { container, fields, user } = renderPin();
     container.querySelector<HTMLElement>("[role='group']")!.style.direction = "rtl";
