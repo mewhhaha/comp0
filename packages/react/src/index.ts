@@ -96,6 +96,7 @@ export * from "./tag-group/index.js";
 export * from "./tag-picker/index.js";
 export * from "./text-area/index.js";
 export * from "./text-field/index.js";
+export * from "./text-review/index.js";
 export * from "./timeline/index.js";
 export * from "./toast/index.js";
 export * from "./toggle-button/index.js";

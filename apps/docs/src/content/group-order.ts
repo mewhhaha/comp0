@@ -96,6 +96,7 @@ export const groupOrder = {
     "messages",
     "citation",
     "message",
+    "text-review",
     "busy-region",
     "pagination",
     "timeline",
