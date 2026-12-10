@@ -271,7 +271,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Style press and keyboard focus",
         explanation:
           "Tab to the button and hold Space. useFocusRing exposes keyboard focus and usePress exposes the held press. The native button still fires its click when you release Space. Use CSS :focus-visible and :active when you only need to style the button itself.",
-        code: 'import { useFocusRing, usePress } from "@comp0/core";\n\nconst { pressProps, isPressed } = usePress<HTMLButtonElement>();\nconst { focusProps, isFocusVisible } = useFocusRing<HTMLButtonElement>();\n\n<button {...pressProps} {...focusProps} type="button"\n  data-active={isPressed || undefined}\n  data-keyboard-focus={isFocusVisible || undefined}\n  onClick={toggleSaved}>Save for later</button>;',
+        code: 'import { useFocusRing, usePress } from "@comp0/core";\n\nconst { pressProps, isPressed } = usePress<HTMLButtonElement>();\nconst { focusProps, isFocusVisible } = useFocusRing<HTMLButtonElement>();\n\n<button\n  {...pressProps}\n  {...focusProps}\n  type="button"\n  data-active={isPressed || undefined}\n  data-keyboard-focus={isFocusVisible || undefined}\n  onClick={toggleSaved}\n>\n  Save for later\n</button>;',
         language: "tsx",
         demo: "press-and-focus",
       },
