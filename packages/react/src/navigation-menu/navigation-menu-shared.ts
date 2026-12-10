@@ -14,7 +14,7 @@ export type NavigationMenuContextValue = {
   value: string;
   open: (value: string) => void;
   close: () => void;
-  scheduleOpen: (value: string) => void;
+  scheduleOpen: (value: string, trigger: HTMLElement) => void;
   cancelOpen: () => void;
   /** The document-order registry of every trigger and link. */
   stops: Collection<NavigationStop>;

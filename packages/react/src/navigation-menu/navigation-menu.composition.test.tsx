@@ -1,4 +1,5 @@
-import { type AnchorHTMLAttributes } from "react";
+import { fireEvent } from "@testing-library/react";
+import { act, type AnchorHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../test/render.js";
 import { NavigationMenu } from "./NavigationMenu.js";
@@ -279,6 +280,43 @@ describe("navigation menu composition", () => {
     filter.focus();
     await user.keyboard("{ArrowDown}");
     expect(document.activeElement).toBe(filter);
+  });
+
+  it("opens enabled triggers on hover while disabled triggers stay closed", () => {
+    const menus = (disableEnabled = false) => (
+      <NavigationMenu aria-label="Main">
+        <NavigationMenuItem value="disabled">
+          <NavigationMenuTrigger disabled>Disabled</NavigationMenuTrigger>
+          <NavigationMenuPanel>Disabled panel</NavigationMenuPanel>
+        </NavigationMenuItem>
+        <NavigationMenuItem value="enabled">
+          <NavigationMenuTrigger disabled={disableEnabled}>Enabled</NavigationMenuTrigger>
+          <NavigationMenuPanel>Enabled panel</NavigationMenuPanel>
+        </NavigationMenuItem>
+      </NavigationMenu>
+    );
+    const { container, rerender } = setup(menus());
+    const disabled = triggerNamed(container, "Disabled");
+    const enabled = triggerNamed(container, "Enabled");
+    vi.useFakeTimers();
+    try {
+      fireEvent.pointerOver(disabled, { relatedTarget: document.body });
+      act(() => vi.advanceTimersByTime(300));
+      expect(disabled.getAttribute("aria-expanded")).toBe("false");
+
+      fireEvent.pointerOver(enabled, { relatedTarget: document.body });
+      rerender(menus(true));
+      act(() => vi.advanceTimersByTime(300));
+      expect(enabled.getAttribute("aria-expanded")).toBe("false");
+
+      fireEvent.pointerOut(enabled, { relatedTarget: document.body });
+      rerender(menus());
+      fireEvent.pointerOver(enabled, { relatedTarget: document.body });
+      act(() => vi.advanceTimersByTime(300));
+      expect(enabled.getAttribute("aria-expanded")).toBe("true");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("warns about a missing item value and keeps that item closed", async () => {

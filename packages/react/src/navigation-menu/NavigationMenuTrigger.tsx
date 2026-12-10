@@ -57,7 +57,7 @@ export function NavigationMenuTrigger({
       onPointerEnter={(event: PointerEvent<HTMLButtonElement>) => {
         onPointerEnter?.(event);
         if (event.defaultPrevented || open) return;
-        menu.scheduleOpen(item.value);
+        menu.scheduleOpen(item.value, event.currentTarget);
       }}
       onPointerLeave={(event: PointerEvent<HTMLButtonElement>) => {
         onPointerLeave?.(event);
