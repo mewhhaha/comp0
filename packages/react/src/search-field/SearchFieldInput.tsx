@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent } from "react";
 import { composeRefs } from "@comp0/core";
+import { isComposingKey } from "../internal/ime.js";
 import { Input, type InputProps } from "../text-field/Input.js";
 import { useAutocompleteContext } from "../autocomplete/autocomplete-shared.js";
 import { useFormReset } from "../internal/form-control-state.js";
@@ -20,7 +21,7 @@ export function SearchFieldInput({ onKeyDown, ref, ...props }: SearchFieldInputP
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || isComposingKey(event)) return;
     autocomplete?.handleInputKeyDown(event);
     if (event.defaultPrevented || !searchField) return;
     if (event.key === "Enter") searchField.submit(event.currentTarget.value);
