@@ -31,6 +31,7 @@ export function PinInputField({
   autoComplete,
   inputMode,
   disabled,
+  readOnly,
   onKeyDown,
   onPaste,
   onFocus,
@@ -71,9 +72,10 @@ export function PinInputField({
       autoComplete={resolvedAutoComplete}
       inputMode={resolvedInputMode}
       disabled={resolvedDisabled}
+      readOnly={readOnly}
       data-disabled={dataAttr(resolvedDisabled)}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
-        if (index < 0 || event.currentTarget.readOnly) return;
+        if (index < 0) return;
         const raw = event.currentTarget.value;
         if (raw === "") {
           context.clearCharacter(index);
@@ -88,7 +90,7 @@ export function PinInputField({
         onKeyDown?.(event);
         if (event.defaultPrevented || resolvedDisabled || index < 0) return;
         if (event.key === "Backspace") {
-          if (character && event.currentTarget.readOnly) return;
+          if (character && readOnly) return;
           event.preventDefault();
           if (character) context.clearCharacter(index);
           else context.focusField(index - 1);
@@ -105,14 +107,7 @@ export function PinInputField({
       }}
       onPaste={(event: ClipboardEvent<HTMLInputElement>) => {
         onPaste?.(event);
-        if (
-          event.defaultPrevented ||
-          resolvedDisabled ||
-          index < 0 ||
-          event.currentTarget.readOnly
-        ) {
-          return;
-        }
+        if (event.defaultPrevented || resolvedDisabled || readOnly || index < 0) return;
         event.preventDefault();
         const text = acceptedCharacters(event.clipboardData.getData("text"), context.type);
         if (!text) return;
