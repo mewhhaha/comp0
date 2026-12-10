@@ -91,7 +91,7 @@ export function ServerComponent({ params }: ComponentRouteProps) {
           <strong className="font-medium text-zinc-950 dark:text-white">When to use it:</strong>{" "}
           {doc.whenToUse}
         </p>
-        <ComponentOutline className="mt-8 xl:hidden" compact doc={doc} />
+        <ComponentOutline className="mt-8 xl:hidden" compact key={doc.slug} title={doc.title} />
 
         <div className="mt-16 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-16">
           <ComponentSection id="example" title="Example">
@@ -199,7 +199,7 @@ export function ServerComponent({ params }: ComponentRouteProps) {
         />
       </article>
       <aside className="hidden xl:block">
-        <ComponentOutline className="sticky top-24" doc={doc} />
+        <ComponentOutline className="sticky top-24" key={doc.slug} title={doc.title} />
       </aside>
     </div>
   );
