@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentProps, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentProps, type PointerEvent } from "react";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
 import {
@@ -75,7 +75,17 @@ export function ImageReviewSurface({
   const [dragOrigin, setDragOrigin] = useState<ImageReviewPoint>();
   const pointer = useRef<PointerStart | undefined>(undefined);
   const [isFocused, setFocused] = useState(false);
-  const canCreate = mode !== undefined && onCreate !== undefined;
+  const activeTool = onCreate ? mode : undefined;
+  const [previousTool, setPreviousTool] = useState(activeTool);
+  if (previousTool !== activeTool) {
+    setPreviousTool(activeTool);
+    setAnchor(undefined);
+    setDragOrigin(undefined);
+  }
+  useLayoutEffect(() => {
+    pointer.current = undefined;
+  }, [activeTool]);
+  const canCreate = activeTool !== undefined;
   const regionAnchor = mode === "region" ? anchor : undefined;
   const previewOrigin = mode === "region" ? (dragOrigin ?? regionAnchor) : undefined;
   let preview: ImageReviewAnnotation | undefined;

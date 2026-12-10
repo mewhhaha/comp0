@@ -150,4 +150,30 @@ describe("image review", () => {
     expect(region.width).toBeCloseTo(290 / 300);
     expect(region.height).toBeCloseTo(0.75);
   });
+
+  it("starts a fresh region after switching between tools", async () => {
+    const onCreate = vi.fn();
+    const { rerender } = render(<Review mode="region" onCreate={onCreate} />);
+    const surface = '[data-comp0="image-review-surface"]';
+    const clickAt = (x: number, y: number) =>
+      act(async () =>
+        commands.pointerSequence([
+          { type: "move", selector: surface, x, y },
+          { type: "down" },
+          { type: "up" },
+        ]),
+      );
+
+    await clickAt(60, 40);
+    rerender(<Review mode="point" onCreate={onCreate} />);
+    await clickAt(150, 100);
+    expect(onCreate).toHaveBeenLastCalledWith({ kind: "point", x: 0.5, y: 0.5 });
+
+    rerender(<Review mode="region" onCreate={onCreate} />);
+    await clickAt(240, 160);
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    await clickAt(270, 180);
+    expect(onCreate).toHaveBeenCalledTimes(2);
+    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ kind: "region", x: 0.8, y: 0.8 });
+  });
 });
