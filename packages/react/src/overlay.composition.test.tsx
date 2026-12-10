@@ -1,9 +1,17 @@
 import { act, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, setup } from "../test/render.js";
+import { fireKeyDown, render, setup } from "../test/render.js";
+import { ColorPicker } from "./color-picker/ColorPicker.js";
+import { ColorPickerInput } from "./color-picker/ColorPickerInput.js";
+import { ColorPickerPopover } from "./color-picker/ColorPickerPopover.js";
+import { ColorPickerTrigger } from "./color-picker/ColorPickerTrigger.js";
 import { Dialog } from "./dialog/Dialog.js";
 import { DialogContent } from "./dialog/DialogContent.js";
 import { DialogTrigger } from "./dialog/DialogTrigger.js";
+import { FloatingPanel } from "./floating-panel/FloatingPanel.js";
+import { FloatingPanelGroup } from "./floating-panel/FloatingPanelGroup.js";
+import { FloatingPanelSurface } from "./floating-panel/FloatingPanelSurface.js";
+import { FloatingPanelTrigger } from "./floating-panel/FloatingPanelTrigger.js";
 import { Popover } from "./popover/Popover.js";
 import { PopoverContent } from "./popover/PopoverContent.js";
 import { PopoverTrigger } from "./popover/PopoverTrigger.js";
@@ -220,5 +228,52 @@ describe("overlay composition", () => {
 
     expect(getByText("Open").getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(getByText("Open"));
+  });
+
+  it.each([
+    [
+      "Popover",
+      <Popover key="popover">
+        <PopoverTrigger>Open</PopoverTrigger>
+        <PopoverContent aria-label="Search">
+          <input aria-label="Text" />
+        </PopoverContent>
+      </Popover>,
+    ],
+    [
+      "ColorPicker",
+      <ColorPicker key="color-picker" defaultValue="#ff0000">
+        <ColorPickerTrigger>Open</ColorPickerTrigger>
+        <ColorPickerPopover>
+          <ColorPickerInput aria-label="Text" />
+        </ColorPickerPopover>
+      </ColorPicker>,
+    ],
+    [
+      "FloatingPanel",
+      <FloatingPanelGroup key="floating-panel">
+        <FloatingPanel>
+          <FloatingPanelTrigger>Open</FloatingPanelTrigger>
+          <FloatingPanelSurface aria-label="Search">
+            <input aria-label="Text" />
+          </FloatingPanelSurface>
+        </FloatingPanel>
+      </FloatingPanelGroup>,
+    ],
+  ])("keeps a %s open when Escape cancels an IME composition", async (_name, ui) => {
+    const { getByRole, getByText, user } = setup(ui);
+    const trigger = getByText("Open");
+    await user.click(trigger);
+    const input = getByRole("textbox", { name: "Text" });
+    await user.click(input);
+
+    for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
+      // oxlint-disable-next-line comp0/no-synthetic-events -- userEvent cannot mark a keydown as IME composition.
+      fireKeyDown(input, "Escape", init);
+      expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    }
+
+    await user.keyboard("{Escape}");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 });

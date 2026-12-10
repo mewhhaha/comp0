@@ -1,5 +1,6 @@
 import { type ComponentProps, type KeyboardEvent } from "react";
 import { useColorPickerContext } from "./color-picker-shared.js";
+import { isComposingKey } from "../internal/ime.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useOverlaySurface, type PopoverPlacementProps } from "../internal/overlay/index.js";
 
@@ -47,7 +48,7 @@ export function ColorPickerPopover({
       aria-label={ariaLabel}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || event.key !== "Escape") return;
+        if (event.defaultPrevented || event.key !== "Escape" || isComposingKey(event)) return;
         event.preventDefault();
         popover.requestClose();
       }}
