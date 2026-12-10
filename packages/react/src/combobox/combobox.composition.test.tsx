@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { checkValidity, render, setup } from "../../test/render.js";
+import { checkValidity, fireKeyDown, render, setup } from "../../test/render.js";
 import {
   Combobox,
   ComboboxInput,
@@ -157,5 +157,35 @@ describe("Combobox", () => {
     expect(input.value).toBe("Paris");
     expect(checkValidity(form)).toBe(true);
     expect(new FormData(form).get("city")).toBe("paris");
+  });
+
+  it("ignores Enter and Escape while an IME composition is confirming", async () => {
+    const { container, user } = setup(
+      <form>
+        <Combobox name="city">
+          <ComboboxInput aria-label="City" />
+          <ComboboxPopover>
+            <ComboboxOption value="krakow">Kraków</ComboboxOption>
+            <ComboboxOption value="lisbon">Lisbon</ComboboxOption>
+          </ComboboxPopover>
+        </Combobox>
+      </form>,
+    );
+    const input = container.querySelector<HTMLInputElement>("input[role='combobox']")!;
+    const form = container.querySelector("form")!;
+
+    await user.tab();
+    await user.keyboard("{ArrowDown}");
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    // oxlint-disable-next-line comp0/no-synthetic-events -- Safari reports the confirming key as keyCode 229.
+    fireKeyDown(input, "Enter", { keyCode: 229 });
+    // oxlint-disable-next-line comp0/no-synthetic-events -- userEvent cannot mark a keydown as IME composition.
+    fireKeyDown(input, "Escape", { isComposing: true });
+
+    expect(new FormData(form).get("city")).toBe("");
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+
+    await user.keyboard("{Enter}");
+    expect(new FormData(form).get("city")).toBe("krakow");
   });
 });

@@ -1,6 +1,6 @@
 import { act, Fragment } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, setup } from "../../test/render.js";
+import { fireKeyDown, render, setup } from "../../test/render.js";
 import {
   Label,
   ListBox,
@@ -181,5 +181,20 @@ describe("MentionField composition", () => {
     } finally {
       consoleError.mockRestore();
     }
+  });
+
+  it("keeps the suggestions open while Escape is an IME composition key", async () => {
+    const { getByLabelText, getByRole, user } = setup(<Composer />);
+    const input = getByLabelText("Message") as HTMLTextAreaElement;
+    const popover = getByRole("listbox", { name: "Teammates", hidden: true }).parentElement!;
+
+    await user.click(input);
+    await user.type(input, "Ask @Ai");
+    // oxlint-disable-next-line comp0/no-synthetic-events -- userEvent cannot mark a keydown as IME composition.
+    fireKeyDown(input, "Escape", { isComposing: true });
+    expect(popover.hidden).toBe(false);
+
+    await user.keyboard("{Escape}");
+    expect(popover.hidden).toBe(true);
   });
 });

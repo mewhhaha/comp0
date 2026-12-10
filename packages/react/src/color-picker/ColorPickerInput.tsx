@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { dataAttr } from "@comp0/core";
+import { isComposingKey } from "../internal/ime.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { normalizeHexColor, useColorPickerContext } from "./color-picker-shared.js";
 
@@ -105,7 +106,7 @@ export function ColorPickerInput({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || isComposingKey(event)) return;
         if (event.key === "Enter") {
           event.preventDefault();
           commit();

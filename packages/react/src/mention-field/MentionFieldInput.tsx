@@ -1,5 +1,6 @@
 import { composeRefs, dataAttr } from "@comp0/core";
 import { useLayoutEffect } from "react";
+import { isComposingKey } from "../internal/ime.js";
 import { TextArea, type TextAreaProps } from "../text-area/TextArea.js";
 import { useAutocompleteContext } from "../autocomplete/autocomplete-shared.js";
 import { useRequiredMentionFieldContext } from "./mention-field-shared.js";
@@ -43,7 +44,8 @@ export function MentionFieldInput({
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || event.key !== "Escape" || !mentionField.match) return;
+        if (event.defaultPrevented || isComposingKey(event)) return;
+        if (event.key !== "Escape" || !mentionField.match) return;
         event.preventDefault();
         mentionField.dismiss();
         autocomplete?.clearActive();

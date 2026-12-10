@@ -6,6 +6,7 @@ import {
 } from "react";
 import { dataAttr, useCollectionNavigation, useComposedRefs } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
+import { isComposingKey } from "../internal/ime.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { triggerAnchorStyle } from "../internal/overlay/index.js";
 import { useComboboxContext } from "./combobox-shared.js";
@@ -74,7 +75,7 @@ export function ComboboxInput({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+        if (event.defaultPrevented || isComposingKey(event)) return;
         if (event.key === "Tab") {
           // Dismiss suggestions without committing an option or preventing native Tab traversal.
           if (popover.open) popover.setOpen(false);

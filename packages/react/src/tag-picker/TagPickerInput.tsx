@@ -1,4 +1,5 @@
 import { useComposedRefs } from "@comp0/core";
+import { isComposingKey } from "../internal/ime.js";
 import { Input, type InputProps } from "../text-field/Input.js";
 import { useTagGroupContext } from "../tag-group/tag-shared.js";
 import { useTagPickerContext } from "./tag-picker-shared.js";
@@ -19,7 +20,7 @@ export function TagPickerInput({ disabled, onKeyDown, ref, ...props }: TagPicker
       disabled={Boolean(disabled || tagPicker.disabled)}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+        if (event.defaultPrevented || isComposingKey(event)) return;
         const previousTagKey =
           writingDirection(event.currentTarget) === "rtl" ? "ArrowRight" : "ArrowLeft";
         if (event.key !== "Backspace" && event.key !== previousTagKey) return;
