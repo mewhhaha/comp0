@@ -44,6 +44,36 @@ it("moves the playhead with the scrubber and keeps its value text current", asyn
   await expect.element(slider).toHaveAttribute("aria-valuetext", "0:02.00 of 0:12.00");
   await userEvent.keyboard("{End}");
   await expect.element(slider).toHaveValue("12");
+  await expectNoAxeViolations(container, "video review after scrubbing");
+});
+
+it("captures the actual playhead when another seek supersedes the scrubber's", async () => {
+  const create = vi.fn();
+  const { container } = render(
+    <VideoReview onCreate={create}>
+      <VideoReviewMedia src={clip} preload="auto" />
+      <VideoReviewScrubber aria-label="Video position" step={1} />
+      <VideoReviewCapture edge="frame">Use frame</VideoReviewCapture>
+    </VideoReview>,
+  );
+  const video = container.querySelector("video")!;
+  const slider = page.getByRole("slider");
+  await expect.element(slider).toBeEnabled();
+  focus("Video position", "slider");
+  // The native controls (or the host) seek again before the scrubber's seek finishes.
+  const supersede = () => {
+    video.currentTime = 4;
+  };
+  document.addEventListener("input", supersede, { once: true });
+  try {
+    await userEvent.keyboard("{ArrowRight}");
+  } finally {
+    document.removeEventListener("input", supersede);
+  }
+  await expect.poll(() => (video.seeking ? undefined : video.currentTime)).toBe(4);
+  await expect.element(slider).toHaveValue("4");
+  await userEvent.click(page.getByRole("button", { name: "Use frame" }));
+  expect(create).toHaveBeenCalledExactlyOnceWith({ kind: "frame", time: 4 });
 });
 
 it("captures a frame and builds a segment from either boundary", async () => {
@@ -89,6 +119,7 @@ it("captures a frame and builds a segment from either boundary", async () => {
   await video.play();
   await userEvent.click(page.getByRole("button", { name: "Use frame" }));
   expect(video.paused).toBe(true);
+  await expectNoAxeViolations(container, "video review after capturing");
 });
 
 it("selects a marker, pauses, and seeks to its start", async () => {

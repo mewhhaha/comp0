@@ -52,10 +52,14 @@ export function VideoReview({
   const setMedia = useCallback((element: HTMLVideoElement | null) => {
     media.current = element;
     if (!element) return;
-    const sync = () => {
+    const sync = (event?: Event) => {
       const length =
         Number.isFinite(element.duration) && element.duration > 0 ? element.duration : 0;
-      const current = clipTime(element.currentTime, length);
+      // A settled seek, whoever requested it, makes currentTime authoritative again.
+      if (event?.type === "emptied" || (event?.type === "seeked" && !element.seeking)) {
+        pendingSeek.current = null;
+      }
+      const current = clipTime(pendingSeek.current ?? element.currentTime, length);
       setTiming((previous) =>
         previous.duration === length && previous.time === current
           ? previous

@@ -53,7 +53,7 @@ export default component({
     ),
     p(
       "VideoReviewMedia",
-      "content",
+      "region",
       "The native video element. Supply one per review, with the controls and accessible alternatives your source needs.",
     ),
     p(
