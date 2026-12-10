@@ -64,8 +64,9 @@ export function mountMeasured() {
       ),
     measure,
     unmount() {
-      act(() => root.unmount());
+      const sample = measure(() => root.unmount());
       container.remove();
+      return sample;
     },
   };
 }

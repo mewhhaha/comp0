@@ -1,8 +1,9 @@
-import { act, StrictMode, type ReactElement } from "react";
+import { act, Activity, StrictMode, type ReactElement } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ListBox, ListBoxOptGroup, ListBoxOption, ListBoxSeparator } from "../index.js";
+import { setup } from "../../test/render.js";
 
 const page = (ui: ReactElement) => (
   <>
@@ -160,5 +161,49 @@ describe("ListBox collection pass", () => {
     expect(tabStops(container)).toEqual(["apple"]);
     expect(container.querySelector("[hidden]")).toBeNull();
     await act(async () => reactRoot.unmount());
+  });
+
+  it("does not resolve document order while the hydrated ListBox unmounts", async () => {
+    const ui = (
+      <ListBox aria-label="Options">
+        {Array.from({ length: 20 }, (_, index) => (
+          <ListBoxOption key={index} value={String(index)}>
+            Option {index}
+          </ListBoxOption>
+        ))}
+      </ListBox>
+    );
+    const container = serverRender(ui);
+    let root!: ReturnType<typeof hydrateRoot>;
+    await act(async () => {
+      root = hydrateRoot(container, <StrictMode>{ui}</StrictMode>);
+    });
+    expect(tabStops(container)).toEqual(["0"]);
+
+    const compare = vi.spyOn(Node.prototype, "compareDocumentPosition");
+    await act(async () => root.unmount());
+    expect(compare).not.toHaveBeenCalled();
+  });
+
+  it("moves the tab stop when a visible option leaves after the owner reconnects", async () => {
+    function Options({ mode, first = true }: { mode: "visible" | "hidden"; first?: boolean }) {
+      return (
+        <Activity mode={mode}>
+          <ListBox aria-label="Fruit">
+            {first && <ListBoxOption value="apple">Apple</ListBoxOption>}
+            <ListBoxOption value="pear">Pear</ListBoxOption>
+          </ListBox>
+        </Activity>
+      );
+    }
+
+    const { container, rerender, unmount } = setup(<Options mode="visible" />);
+    expect(tabStops(container)).toEqual(["apple"]);
+    await act(async () => rerender(<Options mode="hidden" />));
+    await act(async () => rerender(<Options mode="visible" />));
+    expect(tabStops(container)).toEqual(["apple"]);
+    await act(async () => rerender(<Options mode="visible" first={false} />));
+    expect(tabStops(container)).toEqual(["pear"]);
+    unmount();
   });
 });
