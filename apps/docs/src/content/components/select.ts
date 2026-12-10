@@ -114,4 +114,12 @@ export default component({
     "Use native required feedback or FieldError to explain a missing choice.",
   ],
   related: ["combobox", "list-box"],
+  moreExamples: [
+    {
+      id: "native-style",
+      title: "Native customizable select",
+      description:
+        "A named, required HTML select works with form submission and the platform picker. Browsers with customizable select support also apply the picker styles and show the selected option in selectedcontent.",
+    },
+  ],
 });
