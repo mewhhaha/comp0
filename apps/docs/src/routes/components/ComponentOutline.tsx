@@ -34,8 +34,28 @@ function startObserving() {
   const targets = sections.flatMap(([id]) => document.getElementById(id) ?? []);
   const passed = new Set<Element>();
   let atEnd = false;
+  let landing = 0;
+  let fragment = targets.find((target) => `#${target.id}` === window.location.hash);
+  let reachedFragment = false;
+
+  function stopFollowingFragment() {
+    fragment = undefined;
+    window.removeEventListener("scroll", update);
+  }
 
   function update() {
+    // Smooth navigation and late layout can expose other headings on the way
+    // to the fragment. Keep its selection while approaching or at its landing.
+    if (fragment) {
+      const top = fragment.getBoundingClientRect().top;
+      if (top < 0 || (reachedFragment && top > landing)) {
+        stopFollowingFragment();
+      } else {
+        reachedFragment ||= top <= landing;
+        setCurrent(fragment.id);
+        return;
+      }
+    }
     let next = targets[0]?.id;
     for (const target of targets) if (passed.has(target)) next = target.id;
     if (atEnd && window.scrollY > 0) next = targets.at(-1)?.id;
@@ -50,7 +70,7 @@ function startObserving() {
     passed.clear();
     const margin = Number.parseFloat(getComputedStyle(targets[0] ?? document.body).scrollMarginTop);
     const padding = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-    const landing = (margin || 0) + (padding || 0) + 72;
+    landing = (margin || 0) + (padding || 0) + 72;
     const line = Math.max(landing, window.innerHeight / 2);
     lineObserver = new IntersectionObserver(
       (entries) => {
@@ -76,8 +96,15 @@ function startObserving() {
   endObserver.observe(end);
 
   observeLine();
+  if (fragment) {
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("hashchange", stopFollowingFragment);
+  }
   window.addEventListener("resize", observeLine);
   return () => {
+    stopFollowingFragment();
+    window.removeEventListener("hashchange", stopFollowingFragment);
     window.removeEventListener("resize", observeLine);
     lineObserver?.disconnect();
     endObserver.disconnect();
@@ -111,11 +138,11 @@ export function ComponentOutline({ title, className, compact = false }: Componen
   const active = useSyncExternalStore(subscribe, readCurrent, () => undefined);
 
   const links = (
-    <ol className="grid gap-1" role="list">
+    <ol className="component-outline-links grid gap-1" role="list">
       {sections.map(([id, label]) => (
         <li key={id}>
           <a
-            className="flex min-w-0 rounded-md px-2 py-1.5 text-base/7 text-zinc-500 outline-none hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:outline-teal-400 aria-[current=location]:font-bold aria-[current=location]:text-zinc-950 aria-[current=location]:underline aria-[current=location]:underline-offset-4 dark:aria-[current=location]:text-white"
+            className="flex min-w-0 rounded-md px-2 py-1.5 text-base/7 text-zinc-500 outline-none hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:outline-teal-400"
             href={`#${id}`}
             aria-current={active === id ? "location" : undefined}
           >

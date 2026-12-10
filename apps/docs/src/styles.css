@@ -6,6 +6,17 @@ html:has(dialog.contain-modal-scroll:modal) {
   scrollbar-gutter: stable;
 }
 
+/* The browser knows the fragment before React can supply aria-current. */
+.component-outline-links a[aria-current="location"],
+body:has(#example:target) .component-outline-links:not(:has([aria-current])) a[href="#example"],
+body:has(#anatomy:target) .component-outline-links:not(:has([aria-current])) a[href="#anatomy"],
+body:has(#build:target) .component-outline-links:not(:has([aria-current])) a[href="#build"],
+body:has(#keyboard:target) .component-outline-links:not(:has([aria-current])) a[href="#keyboard"],
+body:has(#contract:target) .component-outline-links:not(:has([aria-current])) a[href="#contract"],
+body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href="#api"] {
+  @apply font-bold text-zinc-950 underline underline-offset-4 dark:text-white;
+}
+
 @font-face {
   font-family: "Inter Variable";
   font-style: normal;
