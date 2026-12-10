@@ -199,17 +199,6 @@ React's development build captures an owner stack (an `Error` plus `console.crea
 
 ### GenUI JSON streaming
 
-`pnpm bench packages/react/bench/genui-streaming.bench.tsx` validates 128-byte prefixes of a JSON Stack of Text components, with one, four, or eight chunks per frame. It reports cumulative prefix validation, final validation separately, and the first prefix with renderable text.
-
-In a separate production Chromium run through `GenUI`, each chunk was committed to React. Once per frame, the renderer published the latest available prefix. The first chunk was published immediately. Median cumulative validation over three runs was:
-
-| Text nodes | Chunks per burst | Calls before → after | Prefix validation before → after |
-| ---------: | ---------------: | -------------------: | -------------------------------: |
-|        400 |                4 |             105 → 27 |                   60.6 → 11.9 ms |
-|        400 |                8 |             105 → 14 |                    36.5 → 5.3 ms |
-|        800 |                4 |             211 → 54 |                  151.4 → 35.3 ms |
-|        800 |                8 |             211 → 28 |                  132.4 → 20.1 ms |
-
-Text appeared on the first 128-byte chunk in both versions. If the first chunk lacks renderable text, content first available in a later burst is published at the next frame. Final validation ran immediately and took about 1 ms for 800 nodes after coalescing.
+`pnpm bench packages/react/bench/genui-streaming.bench.tsx` streams a JSON Stack of 400 or 800 Text components into `GenUI` in 128-byte chunks, with one, four, or eight chunks committed per frame, and reports the Profiler's commits and render time for the whole stream. The renderer publishes the first chunk immediately and then the latest prefix once per frame, so a burst of chunks validates once instead of once per chunk. A final response (`streaming` false) always validates immediately. Check out an older commit and rerun the same file to compare.
 
 Coalescing reduces the number of validations during bursts. A stream delivering one prefix per frame still reparses the accumulated string on each frame. A stateful reader could retain closed subtrees, and incremental validation could reuse them once it can also replay their node-budget, binding, and expression contributions in document order. This would benefit slower streams as well, at the cost of more parser and validator state and coverage for incomplete tokens, duplicate keys, and replacement responses.

@@ -1,68 +1,74 @@
-import { describe, expect, it } from "vitest";
-import { validateResponse } from "../../genui/src/index.js";
+import { act, Profiler } from "react";
+import { createRoot } from "react-dom/client";
+import { describe, it } from "vitest";
+import { GenUI } from "../../genui/src/index.js";
 
-const chunkSize = 128;
-const samples = 7;
+// Streams a JSON response into GenUI in 128-byte chunks, delivering several chunks per frame as a
+// fast model does. Uses only the public GenUI API, so the same file measures an older commit:
+// check it out and run `pnpm bench packages/react/bench/genui-streaming.bench.tsx` again.
 
-function measure(source: string, chunksPerFrame: number) {
-  let prefixMs = 0;
-  let validations = 0;
-  let firstTextByte: number | undefined;
-  const lastPrefix = Math.floor((source.length - 1) / chunkSize) * chunkSize;
-  for (let end = chunkSize; end <= lastPrefix;) {
-    const prefix = source.slice(0, end);
-    const start = performance.now();
-    const result = validateResponse(prefix, { complete: false });
-    prefixMs += performance.now() - start;
-    validations += 1;
-    const children = result.root?.props.children;
-    if (firstTextByte === undefined && Array.isArray(children) && children.length > 0) {
-      firstTextByte = end;
-    }
-    if (end === lastPrefix) break;
-    end = Math.min(end + chunksPerFrame * chunkSize, lastPrefix);
-  }
-  const start = performance.now();
-  const result = validateResponse(source);
-  const finalMs = performance.now() - start;
-  expect(result.errors).toEqual([]);
-  return { prefixMs, finalMs, firstTextByte, validations };
+const CHUNK = 128;
+const REPEATS = 5;
+const SIZES = [400, 800];
+const CHUNKS_PER_FRAME = [1, 4, 8];
+
+function responseOf(size: number) {
+  return JSON.stringify({
+    type: "Stack",
+    children: Array.from({ length: size }, (_, index) => ({ type: "Text", text: `Item ${index}` })),
+  });
 }
 
-function median(values: number[]) {
-  return values.sort((first, second) => first - second)[Math.floor(values.length / 2)]!.toFixed(2);
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/** Profiler commits and render time for the whole stream, then the final response. */
+async function stream(source: string, chunksPerFrame: number) {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  let commits = 0;
+  let renderMs = 0;
+  const onRender = (_id: string, _phase: string, duration: number) => {
+    commits += 1;
+    renderMs += duration;
+  };
+  const show = (response: string, streaming: boolean) =>
+    act(() =>
+      root.render(
+        <Profiler id="bench" onRender={onRender}>
+          <GenUI response={response} streaming={streaming} />
+        </Profiler>,
+      ),
+    );
+  for (let end = CHUNK; end < source.length;) {
+    for (let chunk = 0; chunk < chunksPerFrame && end < source.length; chunk += 1) {
+      await show(source.slice(0, end), true);
+      end += CHUNK;
+    }
+    await act(nextFrame);
+  }
+  await show(source, false);
+  await act(async () => root.unmount());
+  container.remove();
+  return { commits, renderMs };
 }
 
 describe("GenUI JSON streaming", () => {
-  it("measures cumulative prefix and final validation", () => {
-    const results = [
-      "Components | Chunks per frame | Validations | First text byte | Prefix ms | Final ms",
-    ];
-    for (const size of [400, 800]) {
-      const source = JSON.stringify({
-        type: "Stack",
-        children: Array.from({ length: size }, (_, index) => ({
-          type: "Text",
-          text: `Item ${index}`,
-        })),
-      });
-      // One chunk per frame is the no-coalescing case. The burst schedules publish the first
-      // chunk immediately, then the latest accumulated prefix once per frame.
-      for (const chunksPerFrame of [1, 4, 8]) {
-        measure(source, chunksPerFrame);
-        const runs = Array.from({ length: samples }, () => measure(source, chunksPerFrame));
-        results.push(
-          [
-            size,
-            chunksPerFrame,
-            runs[0]!.validations,
-            runs[0]!.firstTextByte,
-            median(runs.map((run) => run.prefixMs)),
-            median(runs.map((run) => run.finalMs)),
-          ].join(" | "),
+  it("measures a streamed response by chunks per frame", { timeout: 300_000 }, async () => {
+    const lines = ["nodes | chunks per frame | commits | render ms"];
+    for (const size of SIZES) {
+      const source = responseOf(size);
+      for (const chunksPerFrame of CHUNKS_PER_FRAME) {
+        await stream(source, chunksPerFrame);
+        const runs = [];
+        for (let run = 0; run < REPEATS; run += 1) runs.push(await stream(source, chunksPerFrame));
+        runs.sort((a, b) => a.renderMs - b.renderMs);
+        const middle = runs[Math.floor(runs.length / 2)]!;
+        lines.push(
+          `${size} | ${chunksPerFrame} | ${middle.commits} | ${middle.renderMs.toFixed(1)}`,
         );
       }
     }
-    console.log(results.join("\n"));
-  }, 30_000);
+    console.log(lines.join("\n"));
+  });
 });

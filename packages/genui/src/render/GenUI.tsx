@@ -46,7 +46,10 @@ const emptyResponse: ValidatedResponse = {
   bindings: new Map(),
 };
 
-/** Publishes a growing JSON string at most once per frame after its first chunk. */
+/**
+ * Publishes a growing JSON string at most once per frame after its first chunk. Frames pause in
+ * a background tab, so a hidden stream catches up when the tab is shown again.
+ */
 function useStreamingResponse(response: unknown, streaming: boolean) {
   const text = streaming && typeof response === "string" ? response : null;
   const [shown, setShown] = useState(text);
@@ -91,20 +94,11 @@ export function GenUI({
   const caller = useMemo(() => toolCaller(call), [call]);
   const store = provided ?? ownStore;
   const shown = useStreamingResponse(response, streaming);
-  // Several input chunks can render with the same published prefix before the frame arrives.
-  const prefix = useMemo(() => {
-    if (!streaming || typeof shown !== "string" || shown === "") return undefined;
-    return validateResponse(shown, { catalog, complete: false });
-  }, [streaming, shown, catalog]);
+  const known = Object.keys(initialState ?? {});
   const blank = shown === null || shown === undefined || shown === "";
-  let validated = prefix ?? emptyResponse;
-  if (!prefix && !blank) {
-    validated = validateResponse(shown, {
-      catalog,
-      complete: !streaming,
-      known: Object.keys(initialState ?? {}),
-    });
-  }
+  const validated = blank
+    ? emptyResponse
+    : validateResponse(shown, { catalog, complete: !streaming, known });
 
   // A new inline callback each render neither resubscribes nor reports the same problems again.
   const reportState = useEffectEvent((state: GenUIState) => onStateChange?.(state));
