@@ -120,32 +120,32 @@ export function useHover<TElement extends HTMLElement = HTMLElement>(
 export function usePress<TElement extends HTMLElement = HTMLElement>(
   options: { disabled?: boolean } = {},
 ) {
-  const [isPressed, setPressed] = useState(false);
+  const [press, setPress] = useState<"keyboard" | "pointer">();
   const pressProps: HTMLAttributes<TElement> = {
     onPointerDown(event) {
       if (options.disabled || event.button !== 0) return;
-      setPressed(true);
+      setPress("pointer");
     },
     onPointerUp() {
-      setPressed(false);
+      setPress(undefined);
     },
     onPointerCancel() {
-      setPressed(false);
+      setPress(undefined);
     },
     onPointerLeave() {
-      setPressed(false);
+      setPress(undefined);
     },
     onKeyDown(event) {
       if (options.disabled) return;
-      if (event.key === " " || event.key === "Enter") setPressed(true);
+      if (event.key === " " || event.key === "Enter") setPress("keyboard");
     },
     onKeyUp() {
-      setPressed(false);
+      setPress(undefined);
     },
     onBlur() {
-      setPressed(false);
+      setPress((current) => (current === "keyboard" ? undefined : current));
     },
   };
 
-  return { pressProps, isPressed };
+  return { pressProps, isPressed: press !== undefined };
 }
