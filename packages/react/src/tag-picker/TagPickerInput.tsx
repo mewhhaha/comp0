@@ -15,6 +15,7 @@ export function TagPickerInput({ disabled, onKeyDown, ref, ...props }: TagPicker
     <Input
       {...props}
       ref={composedRef}
+      form={tagPicker.form ?? props.form}
       disabled={Boolean(disabled || tagPicker.disabled)}
       onKeyDown={(event) => {
         onKeyDown?.(event);

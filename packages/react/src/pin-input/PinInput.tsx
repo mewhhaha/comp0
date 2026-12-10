@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
+import { useLayoutEffect, useMemo, useState, type ComponentProps } from "react";
 import { dataAttr, useCollection, useControllableState } from "@comp0/core";
 import { useFormReset } from "../internal/form-control-state.js";
 import { FormValue } from "../internal/form-value.js";
@@ -50,7 +50,10 @@ export function PinInput({
   const [order, setOrder] = useState<string[]>([]);
   const resolvedDisabled = Boolean(disabled);
   // Form resets are anchored on the first field, so an unnamed code still resets.
-  const controlRef = useRef<HTMLInputElement | null>(null);
+  const [firstField, setFirstField] = useState<HTMLInputElement | null>(null);
+  // Fields register after the first commit, and useFormReset only rebinds when its controlRef
+  // changes, so the ref object's identity must follow the first field or the listener never binds.
+  const controlRef = useMemo(() => ({ current: firstField }), [firstField]);
   useFormReset({
     controlRef,
     form,
@@ -67,7 +70,7 @@ export function PinInput({
   useLayoutEffect(() => {
     const syncOrder = () => {
       const first = collection.items()[0]?.element;
-      controlRef.current = first instanceof HTMLInputElement ? first : null;
+      setFirstField(first instanceof HTMLInputElement ? first : null);
       setOrder((previous) => {
         const next = collection.items().map((item) => item.key);
         if (
@@ -125,6 +128,7 @@ export function PinInput({
     <PinInputContext
       value={{
         value: pinValue,
+        form,
         type,
         mask: Boolean(mask),
         disabled: resolvedDisabled,

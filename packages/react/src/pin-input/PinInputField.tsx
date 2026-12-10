@@ -66,6 +66,7 @@ export function PinInputField({
     <Part
       {...props}
       ref={composedRef}
+      form={context.form ?? props.form}
       type={context.mask ? "password" : "text"}
       value={character}
       maxLength={1}
