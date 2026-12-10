@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   ToastContext,
   type ToastContextValue,
@@ -25,13 +25,27 @@ export function ToastProvider({ children }: ToastProviderProps) {
   const nextToastNumber = useRef(0);
   const timers = useRef(new Map<string, ToastTimer>());
   const pauseCount = useRef(0);
+  const dismissListeners = useRef(new Set<(id: string) => void>());
+  // Stable so regions can keep their subscription across queue updates.
+  const subscribeDismiss = useCallback((listener: (id: string) => void) => {
+    const listeners = dismissListeners.current;
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, []);
+
+  const dismiss = (id: string) => {
+    const timer = timers.current.get(id);
+    if (timer && timer.handle !== null) window.clearTimeout(timer.handle);
+    timers.current.delete(id);
+    for (const listener of dismissListeners.current) listener(id);
+    setToasts((previous) => previous.filter((toast) => toast.id !== id));
+  };
 
   const startTimer = (id: string, duration: number) => {
     if (typeof window === "undefined") return;
-    const handle = window.setTimeout(() => {
-      timers.current.delete(id);
-      setToasts((previous) => previous.filter((toast) => toast.id !== id));
-    }, duration);
+    const handle = window.setTimeout(() => dismiss(id), duration);
     timers.current.set(id, { expiresAt: Date.now() + duration, handle, remaining: duration });
   };
 
@@ -50,13 +64,6 @@ export function ToastProvider({ children }: ToastProviderProps) {
       }
     }
     return id;
-  };
-
-  const dismiss = (id: string) => {
-    const timer = timers.current.get(id);
-    if (timer && timer.handle !== null) window.clearTimeout(timer.handle);
-    timers.current.delete(id);
-    setToasts((previous) => previous.filter((toast) => toast.id !== id));
   };
 
   const pause = () => {
@@ -88,6 +95,6 @@ export function ToastProvider({ children }: ToastProviderProps) {
     };
   }, []);
 
-  const context: ToastContextValue = { dismiss, notify, pause, resume, toasts };
+  const context: ToastContextValue = { dismiss, notify, pause, resume, subscribeDismiss, toasts };
   return <ToastContext value={context}>{children}</ToastContext>;
 }

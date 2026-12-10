@@ -24,11 +24,23 @@ function App() {
         {(toast) => (
           <Toast toast={toast}>
             {toast.content}
+            <button type="button" disabled>
+              Disabled action
+            </button>
             <ToastClose />
           </Toast>
         )}
       </ToastRegion>
     </ToastProvider>
+  );
+}
+
+function DismissAction({ id }: { id: string }) {
+  const { dismiss } = useToast();
+  return (
+    <button type="button" onClick={() => dismiss(id)}>
+      Dismiss via API
+    </button>
   );
 }
 
@@ -61,6 +73,29 @@ describe("toast dismissal", () => {
 
     expect(document.querySelectorAll("[role='status']")).toHaveLength(1);
     expect(document.activeElement).toBe(buttons[1]);
+  });
+
+  it("restores outside focus when a focused toast action calls dismiss", async () => {
+    const { getByRole, user } = setup(
+      <ToastProvider>
+        <NotifyButton content="Saved" />
+        <ToastRegion>
+          {(toast) => (
+            <Toast toast={toast}>
+              <DismissAction id={toast.id} />
+            </Toast>
+          )}
+        </ToastRegion>
+      </ToastProvider>,
+    );
+    const notify = getByRole("button", { name: "Notify" });
+    await user.click(notify);
+    const action = getByRole("button", { name: "Dismiss via API" });
+    act(() => action.focus());
+    await user.keyboard("{Enter}");
+
+    expect(action.isConnected).toBe(false);
+    expect(document.activeElement).toBe(notify);
   });
 
   it("dismissing an unfocused toast leaves focus alone", async () => {
