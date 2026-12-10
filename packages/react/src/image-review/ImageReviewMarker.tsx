@@ -1,7 +1,7 @@
 import { type ComponentProps } from "react";
-import { dataAttr } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { reviewItemProps } from "../internal/review-item.js";
 import {
   type ImageReviewAnnotation,
   annotationStyle,
@@ -9,7 +9,7 @@ import {
 } from "./image-review-model.js";
 import { useImageReviewContext } from "./image-review-shared.js";
 
-export type ImageReviewMarkerProps = Omit<ComponentProps<"button">, "type" | "value"> &
+export type ImageReviewMarkerProps = Omit<ComponentProps<"button">, "value"> &
   AsProp & {
     /** Identifier shared with the corresponding comment button. */
     value: string;
@@ -20,13 +20,15 @@ export function ImageReviewMarker({
   as,
   value,
   annotation,
+  type,
+  disabled,
   style,
   onClick,
+  onKeyDown,
   ...props
 }: ImageReviewMarkerProps) {
   const review = useImageReviewContext("ImageReviewMarker");
   const warn = useWarnOnce();
-  const selected = review.value === value;
   if (!isValidAnnotation(annotation)) {
     warn(
       `image-review:${value}`,
@@ -40,20 +42,22 @@ export function ImageReviewMarker({
     <Part
       data-comp0="image-review-marker"
       {...props}
-      type={as === undefined || as === "button" ? "button" : undefined}
-      aria-pressed={selected}
-      data-selected={dataAttr(selected)}
       data-kind={annotation.kind}
-      data-value={value}
       style={{
         ...style,
         ...annotationStyle(annotation),
         pointerEvents: review.mode && review.onCreate ? "none" : style?.pointerEvents,
       }}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) review.setValue(value);
-      }}
+      {...reviewItemProps<HTMLButtonElement>({
+        as,
+        value,
+        type,
+        disabled,
+        onClick,
+        onKeyDown,
+        selected: review.value,
+        select: review.setValue,
+      })}
     />
   );
 }

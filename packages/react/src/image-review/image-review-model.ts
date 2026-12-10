@@ -39,17 +39,18 @@ export function isValidAnnotation(annotation: ImageReviewAnnotation) {
   );
 }
 
+/**
+ * Geometry as custom properties (percentages of the image box) so the consumer
+ * decides how a marker is positioned, for example `left: var(--comp0-image-review-x)`.
+ */
 export function annotationStyle(annotation: ImageReviewAnnotation): CSSProperties {
-  const position: CSSProperties = {
-    position: "absolute",
-    inset: "auto",
-    left: `${annotation.x * 100}%`,
-    top: `${annotation.y * 100}%`,
+  const style: Record<string, string> = {
+    "--comp0-image-review-x": `${annotation.x * 100}%`,
+    "--comp0-image-review-y": `${annotation.y * 100}%`,
   };
-  if (annotation.kind === "point") return { ...position, translate: "-50% -50%" };
-  return {
-    ...position,
-    width: `${annotation.width * 100}%`,
-    height: `${annotation.height * 100}%`,
-  };
+  if (annotation.kind === "region") {
+    style["--comp0-image-review-width"] = `${annotation.width * 100}%`;
+    style["--comp0-image-review-height"] = `${annotation.height * 100}%`;
+  }
+  return style as CSSProperties;
 }

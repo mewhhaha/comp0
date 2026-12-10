@@ -189,6 +189,7 @@
   "packages/react/dist/image-review/ImageReviewMarker.js",
   "packages/react/dist/image-review/ImageReviewPreview.js",
   "packages/react/dist/image-review/ImageReviewSurface.js",
+  "packages/react/dist/image-review/image-review-draft.js",
   "packages/react/dist/internal/busy.js",
   "packages/react/dist/internal/collection-focus-recovery.js",
   "packages/react/dist/internal/collection-pass.js",

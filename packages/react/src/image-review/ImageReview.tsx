@@ -7,9 +7,9 @@ import { ImageReviewContext } from "./image-review-shared.js";
 export type ImageReviewProps = RootProps<{
   children?: ReactNode | undefined;
   /** Selected or initially selected annotation identifier. */
-  value?: string | undefined;
-  defaultValue?: string | undefined;
-  onChange?: ((value: string) => void) | undefined;
+  value?: string | null | undefined;
+  defaultValue?: string | null | undefined;
+  onChange?: ((value: string | null) => void) | undefined;
   /** Omit to browse existing annotations without creating new ones. */
   mode?: ImageReviewAnnotation["kind"] | undefined;
   /** Reports geometry so the host can collect a comment and save the annotation. */
@@ -20,7 +20,7 @@ export function ImageReview({
   as,
   children,
   value,
-  defaultValue = "",
+  defaultValue = null,
   onChange,
   mode,
   onCreate,
@@ -31,7 +31,7 @@ export function ImageReview({
 
   return (
     <ImageReviewContext value={{ value: selected, setValue: setSelected, mode, onCreate }}>
-      <Root data-comp0="image-review" {...props} data-value={selected || undefined}>
+      <Root data-comp0="image-review" {...props}>
         {children}
       </Root>
     </ImageReviewContext>

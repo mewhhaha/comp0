@@ -1,45 +1,15 @@
-import { useLayoutEffect, useRef, useState, type ComponentProps, type PointerEvent } from "react";
+import { type ComponentProps } from "react";
+import { isInteractiveTarget } from "../internal/interactive-target.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
+import { type ImageReviewPoint, clampPoint } from "./image-review-model.js";
 import {
-  type ImageReviewAnnotation,
-  type ImageReviewPoint,
-  clampPoint,
-  regionBetween,
-} from "./image-review-model.js";
+  arrowOffsets,
+  movedPastThreshold,
+  pointAt,
+  useAnnotationDraft,
+} from "./image-review-draft.js";
 import { ImageReviewSurfaceContext, useImageReviewContext } from "./image-review-shared.js";
-
-type PointerStart = {
-  pointerId: number;
-  mode: ImageReviewAnnotation["kind"];
-  point: ImageReviewPoint;
-  clientX: number;
-  clientY: number;
-};
-
-const center: ImageReviewPoint = { x: 0.5, y: 0.5 };
-const arrowOffsets = new Map<string, ImageReviewPoint>([
-  ["ArrowLeft", { x: -1, y: 0 }],
-  ["ArrowRight", { x: 1, y: 0 }],
-  ["ArrowUp", { x: 0, y: -1 }],
-  ["ArrowDown", { x: 0, y: 1 }],
-]);
-
-function pointAt(event: PointerEvent<HTMLDivElement>) {
-  const bounds = event.currentTarget.getBoundingClientRect();
-  if (bounds.width === 0 || bounds.height === 0) return undefined;
-  return clampPoint(
-    (event.clientX - bounds.left) / bounds.width,
-    (event.clientY - bounds.top) / bounds.height,
-  );
-}
-
-function isInteractive(target: EventTarget) {
-  return (
-    target instanceof Element &&
-    target.closest("a[href], button, input, select, textarea, [role=button], [contenteditable]")
-  );
-}
 
 function positionText(point: ImageReviewPoint, hasAnchor: boolean) {
   const position = `Horizontal ${Math.round(point.x * 100)}%, vertical ${Math.round(point.y * 100)}%.`;
@@ -52,7 +22,7 @@ export type ImageReviewSurfaceProps = ComponentProps<"div"> &
     getPositionText?: ((point: ImageReviewPoint, hasAnchor: boolean) => string) | undefined;
   };
 
-/** The positioned box shares its bounds with the image and receives creation input. */
+/** The box shares its bounds with the image and receives creation input. */
 export function ImageReviewSurface({
   as,
   children,
@@ -70,70 +40,26 @@ export function ImageReviewSurface({
   ...props
 }: ImageReviewSurfaceProps) {
   const { mode, onCreate } = useImageReviewContext("ImageReviewSurface");
-  const [cursor, setCursor] = useState(center);
-  const [anchor, setAnchor] = useState<ImageReviewPoint>();
-  const [dragOrigin, setDragOrigin] = useState<ImageReviewPoint>();
-  const pointer = useRef<PointerStart | undefined>(undefined);
-  const [isFocused, setFocused] = useState(false);
-  const activeTool = onCreate ? mode : undefined;
-  const [previousTool, setPreviousTool] = useState(activeTool);
-  if (previousTool !== activeTool) {
-    setPreviousTool(activeTool);
-    setAnchor(undefined);
-    setDragOrigin(undefined);
-  }
-  useLayoutEffect(() => {
-    pointer.current = undefined;
-  }, [activeTool]);
+  const draft = useAnnotationDraft(mode, onCreate);
+  const { activeTool, regionAnchor } = draft;
   const canCreate = activeTool !== undefined;
-  const regionAnchor = mode === "region" ? anchor : undefined;
-  const previewOrigin = mode === "region" ? (dragOrigin ?? regionAnchor) : undefined;
-  let preview: ImageReviewAnnotation | undefined;
-  if (canCreate && (isFocused || dragOrigin || regionAnchor)) {
-    preview = previewOrigin ? regionBetween(previewOrigin, cursor) : { kind: "point", ...cursor };
-  }
-
-  const acceptPoint = (point: ImageReviewPoint, first = regionAnchor) => {
-    if (mode === "point") {
-      onCreate?.({ kind: "point", ...point });
-      return;
-    }
-    if (!first) {
-      setAnchor(point);
-      return;
-    }
-    const region = regionBetween(first, point);
-    if (region.width === 0 || region.height === 0) return;
-    setAnchor(undefined);
-    onCreate?.(region);
-  };
-
-  const clearPointer = (pointerId: number) => {
-    if (pointer.current?.pointerId !== pointerId) return;
-    pointer.current = undefined;
-    setDragOrigin(undefined);
-  };
 
   const Part = partElement(as, "div");
   return (
-    <ImageReviewSurfaceContext value={{ preview }}>
+    <ImageReviewSurfaceContext value={{ preview: draft.preview }}>
       <Part
         data-comp0="image-review-surface"
         {...props}
         role={props.role ?? "group"}
         tabIndex={tabIndex ?? (canCreate ? 0 : undefined)}
-        style={{
-          ...style,
-          position: "relative",
-          touchAction: canCreate ? "none" : style?.touchAction,
-        }}
+        style={{ ...style, touchAction: canCreate ? "none" : style?.touchAction }}
         onFocus={(event) => {
           onFocus?.(event);
-          if (event.target === event.currentTarget) setFocused(true);
+          if (event.target === event.currentTarget) draft.setFocused(true);
         }}
         onBlur={(event) => {
           onBlur?.(event);
-          if (event.target === event.currentTarget) setFocused(false);
+          if (event.target === event.currentTarget) draft.setFocused(false);
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
@@ -142,24 +68,25 @@ export function ImageReviewSurface({
           if (offset) {
             event.preventDefault();
             const step = event.shiftKey ? 0.1 : 0.01;
-            setCursor((point) => clampPoint(point.x + offset.x * step, point.y + offset.y * step));
+            draft.setCursor((point) =>
+              clampPoint(point.x + offset.x * step, point.y + offset.y * step),
+            );
           } else if (event.key === "Escape" && regionAnchor) {
             event.preventDefault();
-            setAnchor(undefined);
+            draft.cancelAnchor();
           } else if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            if (!event.repeat) acceptPoint(cursor);
+            if (!event.repeat) draft.accept(draft.cursor);
           }
         }}
         onPointerDown={(event) => {
           onPointerDown?.(event);
           if (
-            !canCreate ||
-            !mode ||
+            !activeTool ||
             event.defaultPrevented ||
             event.button !== 0 ||
-            pointer.current ||
-            isInteractive(event.target)
+            draft.activePointer() ||
+            isInteractiveTarget(event.target)
           )
             return;
           const point = pointAt(event);
@@ -167,62 +94,56 @@ export function ImageReviewSurface({
           event.preventDefault();
           event.currentTarget.focus();
           event.currentTarget.setPointerCapture(event.pointerId);
-          pointer.current = {
+          draft.begin({
             pointerId: event.pointerId,
-            mode,
+            mode: activeTool,
             point,
             clientX: event.clientX,
             clientY: event.clientY,
-          };
-          setCursor(point);
+          });
         }}
         onPointerMove={(event) => {
           onPointerMove?.(event);
-          const start = pointer.current;
+          const start = draft.activePointer();
           if (
             !start ||
             start.pointerId !== event.pointerId ||
-            start.mode !== mode ||
+            start.mode !== activeTool ||
             event.defaultPrevented
           )
             return;
           const point = pointAt(event);
           if (!point) return;
-          setCursor(point);
-          if (
-            mode === "region" &&
-            Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) >= 4
-          ) {
-            setDragOrigin(start.point);
+          draft.setCursor(point);
+          if (activeTool === "region" && movedPastThreshold(start, event)) {
+            draft.setDragOrigin(start.point);
           }
         }}
         onPointerUp={(event) => {
           onPointerUp?.(event);
-          const start = pointer.current;
+          const start = draft.activePointer();
           if (!start || start.pointerId !== event.pointerId) return;
-          clearPointer(event.pointerId);
-          if (!canCreate || start.mode !== mode || event.defaultPrevented) return;
+          draft.release(event.pointerId);
+          if (start.mode !== activeTool || event.defaultPrevented) return;
           const point = pointAt(event);
           if (!point) return;
-          setCursor(point);
-          const dragged =
-            Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) >= 4;
-          acceptPoint(point, dragged ? start.point : regionAnchor);
+          draft.setCursor(point);
+          draft.accept(point, movedPastThreshold(start, event) ? start.point : regionAnchor);
         }}
         onPointerCancel={(event) => {
           onPointerCancel?.(event);
-          clearPointer(event.pointerId);
+          draft.release(event.pointerId);
         }}
         onLostPointerCapture={(event) => {
           onLostPointerCapture?.(event);
-          clearPointer(event.pointerId);
+          draft.release(event.pointerId);
         }}
       >
         {children}
       </Part>
       {canCreate && (
         <VisuallyHidden as="output">
-          {isFocused ? getPositionText(cursor, regionAnchor !== undefined) : ""}
+          {draft.focused ? getPositionText(draft.cursor, regionAnchor !== undefined) : ""}
         </VisuallyHidden>
       )}
     </ImageReviewSurfaceContext>

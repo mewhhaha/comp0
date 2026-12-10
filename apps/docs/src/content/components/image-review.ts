@@ -11,7 +11,7 @@ export default component({
   analogy: "Pin a note to one spot or draw a box around the area that needs feedback.",
   whenToUse: "Use it when feedback should identify a place within a photo, mockup, or proof.",
   steps: {
-    main: "Wrap the image and its marker buttons in ImageReviewSurface. Size the surface to the image’s displayed bounds.",
+    main: "Wrap the image and its marker buttons in ImageReviewSurface and make it a positioned box the size of the image. Markers expose their geometry as --comp0-image-review-x, -y, -width and -height, which you place with CSS.",
     supporting:
       "Give each ImageReviewMarker and its ImageReviewComment button the same value so either can reveal the selection.",
     behavior:
@@ -31,10 +31,10 @@ export default component({
       prop("as", "ElementType", "Optional wrapper element."),
       prop(
         "value / defaultValue",
-        "string",
-        "Selected or initially selected annotation identifier.",
+        "string | null",
+        "Selected or initially selected annotation identifier, or null for none.",
       ),
-      prop("onChange", "(value: string) => void", "Reports the selected identifier."),
+      prop("onChange", "(value: string | null) => void", "Reports the selected identifier."),
       prop("mode", '"point" | "region"', "Enables creation of the selected annotation kind."),
       prop(
         "onCreate",
@@ -45,7 +45,7 @@ export default component({
     p(
       "ImageReviewSurface",
       "region",
-      "Positioned image box and pointer or keyboard creation control.",
+      "Image box that receives pointer and keyboard creation input.",
       true,
       false,
       [
@@ -61,7 +61,7 @@ export default component({
     p(
       "ImageReviewMarker",
       "item",
-      "Positions a selectable point or region over the image.",
+      "A selectable point or region over the image, positioned from its geometry custom properties.",
       true,
       false,
       [
@@ -120,8 +120,8 @@ export default component({
   stateHooks: [
     {
       attribute: "[data-value]",
-      on: "ImageReview, ImageReviewMarker, ImageReviewComment",
-      meaning: "The selected identifier on the root, and the annotation identifier on each button.",
+      on: "ImageReviewMarker, ImageReviewComment",
+      meaning: "The annotation identifier.",
     },
     {
       attribute: "[data-selected]",

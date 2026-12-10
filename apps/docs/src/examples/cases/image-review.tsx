@@ -31,7 +31,7 @@ export function Example() {
   const nextId = useRef(1);
   const surface = useRef<HTMLDivElement>(null);
   const [comments, setComments] = useState(initialComments);
-  const [selected, setSelected] = useState(initialComments[0]!.id);
+  const [selected, setSelected] = useState<string | null>(initialComments[0]!.id);
   const [mode, setMode] = useState<ImageReviewAnnotation["kind"] | undefined>();
   const [draft, setDraft] = useState<ImageReviewAnnotation>();
   const [text, setText] = useState("");
@@ -70,7 +70,7 @@ export function Example() {
         ref={surface}
         aria-label="Annotate the print proof"
         aria-describedby={hints}
-        className="w-full max-w-[488px] rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-teal-700"
+        className="relative w-full max-w-[488px] rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-teal-700"
       >
         <img
           src="/genui-previews/print-proof.jpg"
@@ -86,16 +86,16 @@ export function Example() {
             value={comment.id}
             annotation={comment.annotation}
             aria-label={`Comment ${index + 1}: ${comment.text}`}
-            className="rounded border-2 border-zinc-950 bg-white/70 text-sm font-bold text-zinc-950 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 data-selected:z-10 data-selected:border-teal-700 data-selected:bg-teal-100/80 data-[kind=point]:size-8 data-[kind=region]:grid data-[kind=region]:place-items-start data-[kind=region]:p-1"
+            className="absolute top-(--comp0-image-review-y) left-(--comp0-image-review-x) rounded border-2 border-zinc-950 bg-white/70 text-sm font-bold text-zinc-950 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 data-selected:z-10 data-selected:border-teal-700 data-selected:bg-teal-100/80 data-[kind=point]:size-8 data-[kind=point]:-translate-1/2 data-[kind=region]:h-(--comp0-image-review-height) data-[kind=region]:w-(--comp0-image-review-width) data-[kind=region]:grid data-[kind=region]:place-items-start data-[kind=region]:p-1"
           >
             {index + 1}
           </ImageReviewMarker>
         ))}
-        <ImageReviewPreview className="z-20 rounded border-2 border-dashed border-blue-700 bg-blue-100/60 data-[kind=point]:size-4" />
+        <ImageReviewPreview className="absolute top-(--comp0-image-review-y) left-(--comp0-image-review-x) z-20 rounded border-2 border-dashed border-blue-700 bg-blue-100/60 data-[kind=point]:size-4 data-[kind=point]:-translate-1/2 data-[kind=region]:h-(--comp0-image-review-height) data-[kind=region]:w-(--comp0-image-review-width)" />
         {draft && (
           <ImageReviewPreview
             annotation={draft}
-            className="z-20 rounded border-2 border-blue-700 bg-blue-100/60 data-[kind=point]:size-5"
+            className="absolute top-(--comp0-image-review-y) left-(--comp0-image-review-x) z-20 rounded border-2 border-blue-700 bg-blue-100/60 data-[kind=point]:size-5 data-[kind=point]:-translate-1/2 data-[kind=region]:h-(--comp0-image-review-height) data-[kind=region]:w-(--comp0-image-review-width)"
           />
         )}
       </ImageReviewSurface>

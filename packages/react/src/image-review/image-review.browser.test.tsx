@@ -14,23 +14,43 @@ import {
 
 const pixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
+const place = {
+  position: "absolute",
+  left: "var(--comp0-image-review-x)",
+  top: "var(--comp0-image-review-y)",
+} as const;
+const pointStyle = { ...place, translate: "-50% -50%" } as const;
+const regionStyle = {
+  ...place,
+  width: "var(--comp0-image-review-width)",
+  height: "var(--comp0-image-review-height)",
+} as const;
+
 function Review({ width = 300, ...props }: ImageReviewProps & { width?: number }) {
   return (
     <ImageReview {...props}>
       <button type="button">Before review</button>
-      <ImageReviewSurface aria-label="Annotation area" style={{ width, marginInlineStart: 50 }}>
+      <ImageReviewSurface
+        aria-label="Annotation area"
+        style={{ position: "relative", width, marginInlineStart: 50 }}
+      >
         <img
           src={pixel}
           alt="Sample artwork"
           draggable={false}
           style={{ display: "block", width: "100%", aspectRatio: "3/2" }}
         />
-        <ImageReviewMarker value="point" annotation={{ kind: "point", x: 0.25, y: 0.5 }}>
+        <ImageReviewMarker
+          value="point"
+          annotation={{ kind: "point", x: 0.25, y: 0.5 }}
+          style={pointStyle}
+        >
           Ink marker
         </ImageReviewMarker>
         <ImageReviewMarker
           value="region"
           annotation={{ kind: "region", x: 0.5, y: 0.25, width: 0.25, height: 0.25 }}
+          style={regionStyle}
         >
           Print region
         </ImageReviewMarker>
