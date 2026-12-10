@@ -104,6 +104,7 @@ describe("rating composition", () => {
     const { container, user } = setup(
       <form>
         <Stars name="stay" defaultValue={2} onChange={onChange} />
+        <button type="reset">Reset</button>
       </form>,
     );
     const form = container.querySelector("form")!;
@@ -116,10 +117,7 @@ describe("rating composition", () => {
 
     await user.click(form.querySelector<HTMLInputElement>('input[value="4"]')!);
     assertRating("4", 4);
-    await act(async () => {
-      form.reset();
-      await Promise.resolve();
-    });
+    await user.click(form.querySelector("button")!);
     assertRating("2", 2);
     expect(onChange).toHaveBeenCalledExactlyOnceWith(4);
   });

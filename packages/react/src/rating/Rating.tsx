@@ -1,5 +1,13 @@
-import { useId, useState, type ComponentProps, type PointerEvent } from "react";
-import { dataAttr, useControllableState } from "@comp0/core";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type PointerEvent,
+} from "react";
+import { dataAttr, useComposedRefs, useControllableState } from "@comp0/core";
+import { useFormReset } from "../internal/form-control-state.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { RatingContext } from "./rating-shared.js";
 
@@ -29,6 +37,7 @@ export function Rating({
   required,
   readOnly,
   onPointerLeave,
+  ref,
   ...props
 }: RatingProps) {
   const generatedName = useId();
@@ -41,19 +50,26 @@ export function Rating({
   const resolvedDisabled = Boolean(disabled);
   const resolvedReadOnly = Boolean(readOnly);
 
+  // The root is a div, so the first item radio anchors the form reset like RadioGroup's fieldset.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLInputElement | null>(null);
+  useLayoutEffect(() => {
+    anchorRef.current = rootRef.current?.querySelector("input") ?? null;
+  });
+  useFormReset({
+    controlRef: anchorRef,
+    state: selectedState,
+    readValue: () =>
+      Number(rootRef.current?.querySelector<HTMLInputElement>("input:checked")?.value ?? 0),
+  });
+  const composedRef = useComposedRefs(ref, rootRef);
+
   const Part = partElement(as, "div");
   return (
     <RatingContext
       value={{
         name: name ?? generatedName,
         value: selected,
-        selectedState: {
-          ...selectedState,
-          reset() {
-            selectedState.reset();
-            setHighlight(null);
-          },
-        },
         highlight,
         disabled: resolvedDisabled,
         required: Boolean(required),
@@ -69,6 +85,7 @@ export function Rating({
       <Part
         data-comp0="rating"
         {...props}
+        ref={composedRef}
         data-disabled={dataAttr(resolvedDisabled)}
         data-readonly={dataAttr(resolvedReadOnly)}
         onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
