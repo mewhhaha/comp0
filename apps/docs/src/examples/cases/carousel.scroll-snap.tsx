@@ -13,17 +13,24 @@ const articles = ["Spring planting", "Growing herbs", "Saving seeds"];
 export function Example() {
   const [index, setIndex] = useState(0);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const indexRef = useRef(0);
   const scrollTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  function select(next: number) {
+    indexRef.current = next;
+    setIndex(next);
+  }
+
+  // Keep the current slide aligned when the viewport resizes.
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
     const observer = new ResizeObserver(() => {
-      viewport.scrollLeft = index * viewport.clientWidth;
+      viewport.scrollLeft = indexRef.current * viewport.clientWidth;
     });
     observer.observe(viewport);
     return () => observer.disconnect();
-  }, [index]);
+  }, []);
 
   useEffect(() => () => clearTimeout(scrollTimer.current), []);
 
@@ -38,7 +45,7 @@ export function Example() {
         clearTimeout(scrollTimer.current);
         const viewport = viewportRef.current;
         if (viewport) viewport.scrollLeft = next * viewport.clientWidth;
-        setIndex(next);
+        select(next);
       }}
     >
       <div className="mb-2 flex gap-2">
@@ -50,8 +57,9 @@ export function Example() {
         </CarouselNext>
       </div>
       <CarouselViewport
-        as="section"
         ref={viewportRef}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A labelled group names the scrollport without adding a region landmark.
+        role="group"
         aria-label="Article slides"
         tabIndex={0}
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded border border-zinc-400 outline-teal-600 focus-visible:outline-2 dark:border-white/30 dark:outline-teal-400"
@@ -61,7 +69,7 @@ export function Example() {
           scrollTimer.current = setTimeout(() => {
             if (!viewport.clientWidth) return;
             const nearest = Math.round(viewport.scrollLeft / viewport.clientWidth);
-            setIndex(Math.max(0, Math.min(articles.length - 1, nearest)));
+            select(Math.max(0, Math.min(articles.length - 1, nearest)));
           }, 120);
         }}
       >
