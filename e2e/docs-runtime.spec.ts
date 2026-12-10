@@ -74,3 +74,15 @@ test("docs search: the palette opens with its results listed and closes back to 
   await expect(opener).toBeFocused();
   expect(errors, "Docs search logged page errors").toEqual([]);
 });
+
+test("docs outline marks the section in view as the current location", async ({ page }) => {
+  await page.goto("/components/button#keyboard");
+  await page.waitForLoadState("networkidle");
+
+  const outline = page.getByRole("navigation", { name: "On this Button page" });
+  const current = outline.locator('[aria-current="location"]');
+  await expect(current).toHaveAttribute("href", "#keyboard");
+
+  await page.evaluate(() => document.getElementById("api")?.scrollIntoView());
+  await expect(current).toHaveAttribute("href", "#api");
+});
