@@ -25,17 +25,34 @@ function acceptsFile(file: DropZoneFile, accept: readonly string[]) {
   });
 }
 
-function dragFiles(event: DragEvent<HTMLDivElement>) {
-  const files = [...event.dataTransfer.files];
-  if (files.length > 0) return files;
+type DragStatus = "accepted" | "pending" | "rejected";
 
-  return [...event.dataTransfer.items]
-    .filter((item) => item.kind === "file")
-    .map((item) => ({ name: "", type: item.type }));
+function dragStatus(data: DataTransfer, accept: readonly string[]): DragStatus {
+  const files = [...data.files];
+  if (files.length > 0) {
+    return files.every((file) => acceptsFile(file, accept)) ? "accepted" : "rejected";
+  }
+  if (accept.length === 0) return "accepted";
+
+  // During an external drag the data store exposes file types, but withholds filenames.
+  const items = [...data.items].filter((item) => item.kind === "file");
+  const acceptsExtension = accept.some((type) => type.startsWith("."));
+  let status: DragStatus = items.length > 0 ? "accepted" : "pending";
+  for (const item of items) {
+    if (item.type && acceptsFile({ name: "", type: item.type }, accept)) continue;
+    if (item.type && !acceptsExtension) return "rejected";
+    status = "pending";
+  }
+  return status;
 }
 
 function containsFiles(event: DragEvent<HTMLDivElement>) {
-  return [...event.dataTransfer.types].includes("Files") || dragFiles(event).length > 0;
+  const { files, items, types } = event.dataTransfer;
+  return (
+    files.length > 0 ||
+    [...types].includes("Files") ||
+    [...items].some((item) => item.kind === "file")
+  );
 }
 
 export type DropZoneProps = Omit<ComponentProps<"div">, "onDrop"> &
@@ -62,20 +79,16 @@ export function DropZone({
   ...props
 }: DropZoneProps) {
   const [dragDepth, setDragDepth] = useState(0);
-  const [dragAccepted, setDragAccepted] = useState(false);
-  const [dragRejected, setDragRejected] = useState(false);
+  // "pending" also covers the idle zone; every consumer is gated on `active`.
+  const [status, setStatus] = useState<DragStatus>("pending");
   const acceptedTypes = acceptedFileTypes(accept);
   const disabled = Boolean(disabledProp);
   const active = dragDepth > 0;
 
   const clearDragState = () => {
     setDragDepth(0);
-    setDragAccepted(false);
-    setDragRejected(false);
+    setStatus("pending");
   };
-
-  const acceptsDraggedFiles = (event: DragEvent<HTMLDivElement>) =>
-    dragFiles(event).every((file) => acceptsFile(file, acceptedTypes));
 
   const Part = partElement(as, "div");
   return (
@@ -84,41 +97,31 @@ export function DropZone({
       aria-disabled={disabled || undefined}
       data-comp0="drop-zone"
       data-drop-target={dataAttr(active)}
-      data-accept={dataAttr(active && dragAccepted)}
-      data-reject={dataAttr(active && dragRejected)}
+      data-accept={dataAttr(active && status === "accepted")}
+      data-reject={dataAttr(active && status === "rejected")}
       data-disabled={dataAttr(disabled)}
       onDragEnter={(event: DragEvent<HTMLDivElement>) => {
         onDragEnter?.(event);
         if (event.defaultPrevented || disabled || !containsFiles(event)) return;
 
         event.preventDefault();
-        const accepted = acceptsDraggedFiles(event);
         setDragDepth((depth) => depth + 1);
-        setDragAccepted(accepted);
-        setDragRejected(!accepted);
+        setStatus(dragStatus(event.dataTransfer, acceptedTypes));
       }}
       onDragLeave={(event: DragEvent<HTMLDivElement>) => {
         onDragLeave?.(event);
         if (event.defaultPrevented || disabled || !containsFiles(event)) return;
 
-        setDragDepth((depth) => {
-          const nextDepth = Math.max(0, depth - 1);
-          if (nextDepth === 0) {
-            setDragAccepted(false);
-            setDragRejected(false);
-          }
-          return nextDepth;
-        });
+        setDragDepth((depth) => Math.max(0, depth - 1));
       }}
       onDragOver={(event: DragEvent<HTMLDivElement>) => {
         onDragOver?.(event);
         if (event.defaultPrevented || disabled || !containsFiles(event)) return;
 
         event.preventDefault();
-        const accepted = acceptsDraggedFiles(event);
-        if (event.dataTransfer) event.dataTransfer.dropEffect = accepted ? "copy" : "none";
-        setDragAccepted(accepted);
-        setDragRejected(!accepted);
+        const nextStatus = dragStatus(event.dataTransfer, acceptedTypes);
+        event.dataTransfer.dropEffect = nextStatus === "rejected" ? "none" : "copy";
+        setStatus(nextStatus);
       }}
       onDrop={(event: DragEvent<HTMLDivElement>) => {
         if (disabled || !containsFiles(event)) return;
