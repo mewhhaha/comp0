@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
-import { Links, Meta, Outlet, ScrollRestoration } from "react-router";
+import { Links, Meta, Outlet } from "react-router";
+import { DocsScrollRestoration } from "./components/shell/DocsScrollRestoration.js";
 import { DocsShell } from "./components/shell/DocsShell.js";
 import { docsNavigation, exampleEntries } from "./content/navigation.js";
 import stylesheet from "./styles.css?url";
@@ -37,7 +38,7 @@ export function ServerLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
-        <ScrollRestoration />
+        <DocsScrollRestoration />
         {import.meta.env.DEV ? <script src="https://ui.sh/ui-picker.js" /> : null}
       </body>
     </html>

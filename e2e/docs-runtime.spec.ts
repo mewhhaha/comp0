@@ -109,3 +109,58 @@ test("docs outline follows a fragment link on a short viewport", async ({ page }
   const outline = page.getByRole("navigation", { name: "On this Button page" });
   await expect(outline.locator('[aria-current="location"]')).toHaveAttribute("href", "#anatomy");
 });
+
+test.describe("docs outline links scroll to their section", () => {
+  for (const activation of ["click", "Enter"] as const) {
+    test(`${activation} on a second outline link, then Back`, async ({ page }) => {
+      await page.setViewportSize({ width: 1600, height: 1800 });
+      await page.goto("/components/button#keyboard");
+      await page.waitForLoadState("networkidle");
+
+      const outline = page.getByRole("navigation", { name: "On this Button page" });
+      const top = (id: string) =>
+        page.evaluate((target) => document.getElementById(target)!.getBoundingClientRect().top, id);
+      // A scroll the router cancels can start before it stops, so the heading must stay put.
+      async function expectHeadingAtTop(id: string) {
+        await expect.poll(() => top(id)).toBeLessThan(400);
+        await page.waitForTimeout(600);
+        expect(await top(id)).toBeLessThan(400);
+      }
+      async function activate(name: string) {
+        const link = outline.getByRole("link", { name, exact: true });
+        if (activation === "click") {
+          await link.click();
+        } else {
+          await link.focus();
+          await page.keyboard.press("Enter");
+        }
+      }
+
+      await activate("Step by step");
+      await expectHeadingAtTop("build");
+      await activate("Keyboard");
+      await expect(page).toHaveURL(/#keyboard$/);
+      await expectHeadingAtTop("keyboard");
+
+      await page.goBack();
+      await expect(page).toHaveURL(/#build$/);
+      await expectHeadingAtTop("build");
+    });
+  }
+
+  test("honours reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1600, height: 1800 });
+    await page.goto("/components/button#keyboard");
+    await page.waitForLoadState("networkidle");
+
+    const outline = page.getByRole("navigation", { name: "On this Button page" });
+    await outline.getByRole("link", { name: "Step by step", exact: true }).click();
+    await outline.getByRole("link", { name: "Keyboard", exact: true }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.getElementById("keyboard")!.getBoundingClientRect().top),
+      )
+      .toBeLessThan(400);
+  });
+});
