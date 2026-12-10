@@ -69,16 +69,16 @@ export function RangeSlider({
   const span = max - min;
   const fraction = (thumbValue: number) => (span === 0 ? 0 : (thumbValue - min) / span);
 
-  const setThumbValue = (thumb: RangeSliderThumbKind, next: number) => {
+  const setThumbValue = (thumb: RangeSliderThumbKind, next: number, snap = true) => {
     if (resolvedDisabled) return;
     setRange((current) => {
       const [currentStart, currentEnd] = current;
-      const snapped = snapToStep(next, min, max, step);
+      const bounded = snap ? snapToStep(next, min, max, step) : Math.min(max, Math.max(min, next));
       let nextStart = currentStart;
       let nextEnd = currentEnd;
       // Thumbs clamp at each other so the range can collapse but never cross.
-      if (thumb === "start") nextStart = Math.min(snapped, currentEnd);
-      else nextEnd = Math.max(snapped, currentStart);
+      if (thumb === "start") nextStart = Math.min(bounded, currentEnd);
+      else nextEnd = Math.max(bounded, currentStart);
       if (nextStart === currentStart && nextEnd === currentEnd) return current;
       return [nextStart, nextEnd];
     });

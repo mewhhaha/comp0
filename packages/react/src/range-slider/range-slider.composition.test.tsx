@@ -124,6 +124,23 @@ describe("range slider composition", () => {
     expect(onChange).toHaveBeenLastCalledWith([75, 90]);
   });
 
+  it("reaches the exact announced bounds when they fall between steps", async () => {
+    const { startThumb, endThumb, user } = renderRange({
+      max: 10,
+      step: 3,
+      defaultValue: [4, 6],
+    });
+
+    await press(user, endThumb, "End");
+    expect(endThumb.getAttribute("aria-valuenow")).toBe("10");
+    await press(user, endThumb, "Home");
+    expect(endThumb.getAttribute("aria-valuenow")).toBe("4");
+    await press(user, startThumb, "Home");
+    expect(startThumb.getAttribute("aria-valuenow")).toBe("0");
+    await press(user, startThumb, "End");
+    expect(startThumb.getAttribute("aria-valuenow")).toBe("4");
+  });
+
   it("clamps each thumb at its sibling so the range cannot cross", async () => {
     const onChange = vi.fn();
     const { startThumb, endThumb, user } = renderRange({ defaultValue: [50, 52], onChange });
