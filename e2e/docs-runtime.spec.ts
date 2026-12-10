@@ -86,3 +86,26 @@ test("docs outline marks the section in view as the current location", async ({ 
   await page.evaluate(() => document.getElementById("api")?.scrollIntoView());
   await expect(current).toHaveAttribute("href", "#api");
 });
+
+test("docs outline marks a short last section current at the bottom of the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 1800 });
+  await page.goto("/components/alert");
+  await page.waitForLoadState("networkidle");
+
+  const outline = page.getByRole("navigation", { name: "On this Alert page" });
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+  );
+  await expect(outline.locator('[aria-current="location"]')).toHaveAttribute("href", "#api");
+});
+
+test("docs outline follows a fragment link on a short viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 390 });
+  await page.goto("/components/button#anatomy");
+  await page.waitForLoadState("networkidle");
+
+  const outline = page.getByRole("navigation", { name: "On this Button page" });
+  await expect(outline.locator('[aria-current="location"]')).toHaveAttribute("href", "#anatomy");
+});
