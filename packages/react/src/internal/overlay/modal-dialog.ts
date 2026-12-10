@@ -45,7 +45,7 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       requestCloseSourceRef.current = source;
       return;
     }
-    closeValueRef.current ??= source?.getAttribute("value") ?? undefined;
+    if (closeValueRef.current === undefined) closeValueRef.current = invokerValue(source);
     setOpen(false);
   });
 
@@ -89,8 +89,8 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       // Escape and other dismissals carry none, and drop one left by a request nobody accepted.
       const source = requestCloseSourceRef.current;
       requestCloseSourceRef.current = null;
-      if (source) closeValueRef.current ??= source.getAttribute("value") ?? undefined;
-      else closeValueRef.current = undefined;
+      if (!source) closeValueRef.current = undefined;
+      else if (closeValueRef.current === undefined) closeValueRef.current = invokerValue(source);
       onCancel?.(event);
       if (event.defaultPrevented) {
         closeValueRef.current = undefined;
@@ -119,4 +119,8 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       restoreFocusRef.current?.focus();
     },
   };
+}
+
+function invokerValue(source: HTMLElement | null) {
+  return source?.getAttribute("value") ?? undefined;
 }
