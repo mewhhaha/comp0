@@ -130,4 +130,12 @@ export default component({
     "Slide changes announce politely only while rotation is paused or stopped; name slides after their content with aria-label when N of M is too vague.",
   ],
   related: ["tabs"],
+  moreExamples: [
+    {
+      id: "scroll-snap",
+      title: "Native scroll snap",
+      description:
+        "Swipe or scroll to the next article, or use the buttons. The example updates the controlled slide and its announcement after scrolling settles.",
+    },
+  ],
 });
