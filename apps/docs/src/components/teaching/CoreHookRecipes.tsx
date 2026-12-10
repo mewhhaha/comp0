@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   findTypeaheadMatch,
+  mergeProps,
   useCollectionNavigation,
   useFocusRing,
   usePress,
@@ -16,8 +17,7 @@ export function PressAndFocusRecipe() {
 
   return (
     <button
-      {...pressProps}
-      {...focusProps}
+      {...mergeProps(pressProps, focusProps)}
       type="button"
       aria-pressed={saved}
       onClick={() => setSaved((value) => !value)}
