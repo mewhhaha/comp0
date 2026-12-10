@@ -86,6 +86,7 @@ export function Rating({
         data-comp0="rating"
         {...props}
         ref={composedRef}
+        role={props.role ?? "radiogroup"}
         data-disabled={dataAttr(resolvedDisabled)}
         data-readonly={dataAttr(resolvedReadOnly)}
         onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
