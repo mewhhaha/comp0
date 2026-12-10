@@ -32,12 +32,7 @@ export function Dialog({
   });
   const context = {
     open,
-    setOpen(next: boolean) {
-      if (openProp === undefined) setOpen(next);
-      // A controlled owner can reject a request. Compare subsequent requests
-      // with the committed prop so the same command can be tried again.
-      else if (next !== openProp) onOpenChange?.(next);
-    },
+    setOpen,
     triggerId: `${baseId}-trigger`,
     contentId: `${baseId}-content`,
     focusTrigger() {

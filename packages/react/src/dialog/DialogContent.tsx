@@ -21,7 +21,6 @@ export function DialogContent({
 }: DialogContentProps) {
   const dialog = useRequiredDialogContext("DialogContent");
   const modal = useModalDialog({
-    nativeCommands: true,
     open: dialog.open,
     setOpen: dialog.setOpen,
     ref,

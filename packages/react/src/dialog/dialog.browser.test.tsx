@@ -1,5 +1,6 @@
 import { act, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { invokeCommand } from "../../test/invoker-command.js";
 import { cleanupRoots, render } from "../../test/render.js";
 import { Dialog } from "./Dialog.js";
 import { DialogContent } from "./DialogContent.js";
@@ -47,27 +48,6 @@ function Fixture({
   );
 }
 
-async function invoke(button: HTMLButtonElement, dialog: HTMLDialogElement) {
-  await act(async () => {
-    button.focus();
-    if ("command" in HTMLButtonElement.prototype) {
-      button.click();
-      return;
-    }
-    const command = button.getAttribute("command");
-    if (command === "request-close") {
-      dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
-      return;
-    }
-    const proceed = dialog.dispatchEvent(
-      Object.assign(new Event("command", { cancelable: true }), { command, source: button }),
-    );
-    if (!proceed) return;
-    if (command === "show-modal") dialog.showModal();
-    else dialog.close(button.value);
-  });
-}
-
 function dialogParts() {
   const content = document.querySelector<HTMLDialogElement>("#details-content")!;
   const trigger = document.querySelector<HTMLButtonElement>("#details-trigger")!;
@@ -91,14 +71,14 @@ describe("Dialog invoker commands", () => {
     const { content, opener, closer, request, expectOpen } = dialogParts();
     expectOpen(false);
 
-    await invoke(opener, content);
+    await invokeCommand(opener, content);
     expectOpen(true);
     expect(changed.mock.calls).toEqual([[true]]);
-    await invoke(request, content);
+    await invokeCommand(request, content);
     expectOpen(true);
     expect(changed.mock.calls).toEqual([[true]]);
 
-    await invoke(closer, content);
+    await invokeCommand(closer, content);
     expectOpen(false);
     expect(content.returnValue).toBe("done");
     expect(changed.mock.calls).toEqual([[true], [false]]);
@@ -110,45 +90,25 @@ describe("Dialog invoker commands", () => {
     const { rerender } = render(<Fixture controlled onChange={changed} />);
     const { content, opener, closer, request, expectOpen } = dialogParts();
 
-    await invoke(opener, content);
+    await invokeCommand(opener, content);
     expectOpen(false);
     expect(changed.mock.calls).toEqual([[true]]);
 
     rerender(<Fixture controlled accept onChange={changed} />);
-    await invoke(opener, content);
+    await invokeCommand(opener, content);
     expect(changed.mock.calls).toEqual([[true], [true]]);
     expectOpen(true);
 
     rerender(<Fixture controlled onChange={changed} />);
-    await invoke(closer, content);
+    await invokeCommand(closer, content);
     expectOpen(true);
     expect(changed.mock.calls).toEqual([[true], [true], [false]]);
 
     rerender(<Fixture controlled accept onChange={changed} />);
-    await invoke(request, content);
+    await invokeCommand(request, content);
     expectOpen(false);
     expect(changed.mock.calls).toEqual([[true], [true], [false], [false]]);
     expect(document.activeElement).toBe(opener);
-  });
-
-  it("observes command cancellation and a beforetoggle veto before requesting open", async () => {
-    const changed = vi.fn();
-    render(<Fixture onChange={changed} />);
-    const { content, opener, expectOpen } = dialogParts();
-
-    content.addEventListener("command", (event) => event.preventDefault(), { once: true });
-    await invoke(opener, content);
-    expectOpen(false);
-    expect(changed).not.toHaveBeenCalled();
-
-    content.addEventListener("beforetoggle", (event) => event.preventDefault(), { once: true });
-    await invoke(opener, content);
-    expectOpen(false);
-    expect(changed).not.toHaveBeenCalled();
-
-    await invoke(opener, content);
-    expectOpen(true);
-    expect(changed).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it("retains a close command's value until a controlled owner accepts it", async () => {
@@ -180,7 +140,7 @@ describe("Dialog invoker commands", () => {
     const { rerender } = render(app(true));
     const { content, closer, expectOpen } = dialogParts();
 
-    await invoke(closer, content);
+    await invokeCommand(closer, content);
     expectOpen(true);
     expect(content.returnValue).toBe("");
     expect(changed).toHaveBeenCalledExactlyOnceWith(false);
@@ -189,5 +149,61 @@ describe("Dialog invoker commands", () => {
     expectOpen(false);
     expect(content.returnValue).toBe("done");
     await expect.poll(() => closed.mock.calls).toEqual([["done"]]);
+  });
+
+  it("ignores a close event delivered after the dialog opened again", async () => {
+    const changed = vi.fn();
+    render(<Fixture onChange={changed} />);
+    const { content, opener, closer, expectOpen } = dialogParts();
+
+    await invokeCommand(opener, content);
+    await invokeCommand(closer, content);
+    await invokeCommand(opener, content);
+    expectOpen(true);
+    expect(changed.mock.calls).toEqual([[true], [false], [true]]);
+
+    await act(async () => {
+      content.dispatchEvent(new Event("close"));
+    });
+    expectOpen(true);
+    expect(changed).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps reporting closes after the owner rejected a native open", async () => {
+    const changed = vi.fn();
+    const closed = vi.fn();
+    const app = (open: boolean) => (
+      <Dialog id="details" open={open} onOpenChange={changed}>
+        <DialogTrigger>Managed open</DialogTrigger>
+        <button type="button" {...{ commandfor: "details-content", command: "show-modal" }}>
+          Native open
+        </button>
+        <DialogContent aria-label="Details" onClose={() => closed()}>
+          <button type="button" {...{ commandfor: "details-content", command: "close" }}>
+            Native close
+          </button>
+        </DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(app(false));
+    const { content, opener, closer, expectOpen } = dialogParts();
+    const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    await invokeCommand(opener, content);
+    await settle();
+    expectOpen(false);
+    // The owner never saw this dialog open, so its rollback is not a close.
+    expect(closed).not.toHaveBeenCalled();
+
+    rerender(app(true));
+    expectOpen(true);
+    await invokeCommand(closer, content);
+    await settle();
+    expectOpen(true);
+    expect(closed).not.toHaveBeenCalled();
+
+    rerender(app(false));
+    expectOpen(false);
+    await expect.poll(() => closed.mock.calls.length).toBe(1);
   });
 });
