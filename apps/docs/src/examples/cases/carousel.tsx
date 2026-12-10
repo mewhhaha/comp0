@@ -29,7 +29,7 @@ export function Example() {
       </div>
       <CarouselViewport className="overflow-hidden rounded">
         <div
-          className="flex transition-transform duration-300"
+          className="flex motion-safe:transition-transform motion-safe:duration-300"
           style={{ transform: "translateX(calc(var(--comp0-carousel-index) * -100%))" }}
         >
           <CarouselSlide className="flex h-32 w-full shrink-0 items-center justify-center bg-teal-50 text-base font-medium text-teal-900 sm:text-sm dark:bg-teal-950 dark:text-teal-100">

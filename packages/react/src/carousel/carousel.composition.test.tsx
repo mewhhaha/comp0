@@ -147,6 +147,46 @@ describe("carousel composition", () => {
     expect(currentLabels(slides)).toEqual([false, false, true]);
   });
 
+  it("starts reduced-motion autoplay paused, allows Play, and stops on a new reduced-motion preference", () => {
+    const preference = new EventTarget();
+    let reduce = true;
+    vi.stubGlobal("matchMedia", () => Object.assign(preference, { matches: reduce }));
+    vi.useFakeTimers();
+    try {
+      const { root, slides, next } = renderCarousel({ autoplay: 1000 });
+      const toggle = root.querySelector<HTMLButtonElement>('[aria-label="Play carousel"]')!;
+      act(() => vi.advanceTimersByTime(2000));
+      expect(currentLabels(slides)).toEqual([true, false, false]);
+      expect(root.hasAttribute("data-rotating")).toBe(false);
+
+      // oxlint-disable-next-line comp0/no-synthetic-events -- userEvent waits on timers that fake timers freeze
+      fireClick(next);
+      expect(currentLabels(slides)).toEqual([false, true, false]);
+      // oxlint-disable-next-line comp0/no-synthetic-events -- userEvent waits on timers that fake timers freeze
+      fireClick(toggle);
+      expect(root.hasAttribute("data-rotating")).toBe(true);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(currentLabels(slides)).toEqual([false, false, true]);
+
+      function changePreference(matches: boolean) {
+        reduce = matches;
+        act(() => {
+          preference.dispatchEvent(Object.assign(new Event("change"), { matches }));
+        });
+      }
+      changePreference(false);
+      expect(root.hasAttribute("data-rotating")).toBe(true);
+      changePreference(true);
+      act(() => vi.advanceTimersByTime(2000));
+      expect(root.hasAttribute("data-stopped")).toBe(true);
+      expect(toggle.getAttribute("aria-label")).toBe("Play carousel");
+      expect(currentLabels(slides)).toEqual([false, false, true]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("omits the autoplay toggle when the carousel has no autoplay", () => {
     const { container } = renderCarousel();
     expect(container.querySelector("[aria-label='Pause carousel']")).toBeNull();

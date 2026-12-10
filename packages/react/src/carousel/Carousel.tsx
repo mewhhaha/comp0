@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useState,
   useSyncExternalStore,
   type ComponentProps,
@@ -29,7 +30,8 @@ export type CarouselProps = Omit<ComponentProps<"section">, "defaultValue" | "on
 /**
  * APG grouped carousel root. Needs an accessible name: pass aria-label (or
  * aria-labelledby) naming the content, such as "Featured articles". With
- * autoplay set, rotation advances cyclically but pauses on hover. Keyboard
+ * autoplay set, rotation advances cyclically but pauses on hover. Reduced
+ * motion starts autoplay stopped, and opting into it stops existing rotation. Keyboard
  * focus stops rotation until the user restarts it with CarouselAutoplayToggle.
  * Slides register in document order, so
  * each announces its "N of M" position automatically.
@@ -58,11 +60,24 @@ export function Carousel({
   const [stopped, setStopped] = useState(false);
   const [hovered, setHovered] = useState(false);
 
+  const autoplayEnabled = Boolean(autoplay);
+  useLayoutEffect(() => {
+    if (!autoplayEnabled || typeof window.matchMedia !== "function") return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // oxlint-disable-next-line react/set-state-in-effect -- Read the client-only preference before autoplay can start after hydration.
+    if (reducedMotion.matches) setStopped(true);
+    function onPreferenceChange(event: MediaQueryListEvent) {
+      if (event.matches) setStopped(true);
+    }
+    reducedMotion.addEventListener("change", onPreferenceChange);
+    return () => reducedMotion.removeEventListener("change", onPreferenceChange);
+  }, [autoplayEnabled]);
+
   // The root renders ahead of its collection pass, so on the server and while hydrating it knows
   // no slides yet and does not rotate; the parts that render the count read it after the pass.
   const count = useSyncExternalStore(slides.subscribe, slides.size, () => 0);
   const resolvedLoop = Boolean(loop);
-  const rotating = Boolean(autoplay) && !stopped && !hovered && count > 1;
+  const rotating = autoplayEnabled && !stopped && !hovered && count > 1;
 
   useEffect(() => {
     if (!rotating || !autoplay) return;

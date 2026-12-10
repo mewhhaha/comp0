@@ -42,7 +42,7 @@ export default component({
         prop(
           "autoplay",
           "number",
-          "Milliseconds between automatic advances; hover pauses and keyboard focus stops rotation.",
+          "Milliseconds between automatic advances; hover pauses and keyboard focus stops rotation. Reduced motion starts autoplay stopped.",
         ),
         prop(
           "as",
