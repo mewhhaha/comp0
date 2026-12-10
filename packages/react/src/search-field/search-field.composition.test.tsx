@@ -1,3 +1,4 @@
+import { fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../test/render.js";
 import { SearchField } from "./SearchField.js";
@@ -28,6 +29,28 @@ describe("search field composition", () => {
     expect(cleared).toHaveBeenCalledTimes(1);
     expect(container.querySelector("button")).toBeNull();
     expect(document.activeElement).toBe(input);
+  });
+
+  it("skips search and clear shortcuts while an IME is composing", async () => {
+    const searched = vi.fn();
+    const cleared = vi.fn();
+    const { container, user } = setup(
+      <SearchField defaultValue="東京" onSubmit={searched} onClear={cleared}>
+        <SearchFieldInput aria-label="Search docs" />
+      </SearchField>,
+    );
+    const input = container.querySelector("input")!;
+    await user.click(input);
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+
+    expect(input.value).toBe("東京");
+    expect(searched).not.toHaveBeenCalled();
+    expect(cleared).not.toHaveBeenCalled();
+
+    await user.keyboard("{Enter}{Escape}");
+    expect(searched).toHaveBeenCalledExactlyOnceWith("東京");
+    expect(cleared).toHaveBeenCalledOnce();
   });
 
   it("keeps the clear button until a controlled owner accepts the empty value", async () => {

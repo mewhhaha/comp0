@@ -1,3 +1,4 @@
+import { fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { render, setup } from "../../test/render.js";
 import { Editable } from "./Editable.js";
@@ -28,6 +29,29 @@ describe("editable composition", () => {
     expect(document.activeElement).toBe(input);
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe("Quarterly report".length);
+  });
+
+  it("leaves the draft open while Enter or Escape is composing", async () => {
+    const changed = vi.fn();
+    const { container, user } = setup(
+      <Editable defaultValue="Draft" onChange={changed}>
+        <EditableView />
+        <EditableInput aria-label="Document title" />
+      </Editable>,
+    );
+    await user.click(container.querySelector("button")!);
+    const input = container.querySelector("input")!;
+    fireEvent.change(input, { target: { value: "東京" } });
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input, { key: "Escape", keyCode: 229 });
+
+    expect(document.activeElement).toBe(input);
+    expect(input.hidden).toBe(false);
+    expect(input.value).toBe("東京");
+    expect(changed).not.toHaveBeenCalled();
+
+    await user.keyboard("{Enter}");
+    expect(changed).toHaveBeenCalledExactlyOnceWith("東京");
   });
 
   it("commits the draft on Enter, firing onChange once and refocusing the view", async () => {

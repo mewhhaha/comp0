@@ -1,5 +1,6 @@
 import { type ChangeEvent, type ComponentProps, type FocusEvent, type KeyboardEvent } from "react";
 import { useComposedRefs, dataAttr } from "@comp0/core";
+import { isComposingKey } from "../internal/ime.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useEditableContext } from "./editable-shared.js";
 
@@ -37,7 +38,7 @@ export function EditableInput({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || !editable.open) return;
+        if (event.defaultPrevented || !editable.open || isComposingKey(event)) return;
         if (event.key === "Enter") {
           // Consumed so committing does not also submit an enclosing form.
           event.preventDefault();

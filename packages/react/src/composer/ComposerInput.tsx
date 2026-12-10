@@ -1,5 +1,6 @@
 import { type ChangeEvent, type ComponentProps, type KeyboardEvent } from "react";
 import { composeRefs } from "@comp0/core";
+import { isComposingKey } from "../internal/ime.js";
 import { useComposerContext } from "./composer-shared.js";
 
 export type ComposerInputProps = Omit<ComponentProps<"textarea">, "value" | "defaultValue">;
@@ -29,8 +30,7 @@ export function ComposerInput({ onChange, onKeyDown, ref, ...props }: ComposerIn
         onKeyDown?.(event);
         if (event.defaultPrevented || event.key !== "Enter") return;
         if (event.shiftKey || event.altKey) return;
-        // keyCode 229 is how browsers report the Enter that confirms an IME composition.
-        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+        if (isComposingKey(event)) return;
         event.preventDefault();
         composer.submit();
       }}
