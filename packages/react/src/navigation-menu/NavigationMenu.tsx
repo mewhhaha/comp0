@@ -127,12 +127,15 @@ export function NavigationMenu({
       clearTimers();
       setValue("");
     },
-    scheduleOpen(next) {
+    scheduleOpen(next, trigger) {
       clearTimers();
       // Hover intent: switching from an already-open panel is quick, while a
       // cold hover waits longer so a passing pointer opens nothing.
       const delay = value === "" ? 300 : 150;
-      openTimer.current = window.setTimeout(() => setValue(next), delay);
+      // Checked when the delay ends, since the trigger can be disabled meanwhile.
+      openTimer.current = window.setTimeout(() => {
+        if (!trigger.matches(':disabled, [aria-disabled="true"]')) setValue(next);
+      }, delay);
     },
     cancelOpen() {
       window.clearTimeout(openTimer.current);

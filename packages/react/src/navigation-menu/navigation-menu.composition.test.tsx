@@ -1,4 +1,4 @@
-import { type AnchorHTMLAttributes } from "react";
+import { act, type AnchorHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../test/render.js";
 import { NavigationMenu } from "./NavigationMenu.js";
@@ -279,6 +279,41 @@ describe("navigation menu composition", () => {
     filter.focus();
     await user.keyboard("{ArrowDown}");
     expect(document.activeElement).toBe(filter);
+  });
+
+  it("opens enabled triggers on hover while disabled triggers stay closed", async () => {
+    const menus = (disableEnabled = false) => (
+      <NavigationMenu aria-label="Main">
+        <NavigationMenuItem value="disabled">
+          <NavigationMenuTrigger disabled>Disabled</NavigationMenuTrigger>
+          <NavigationMenuPanel>Disabled panel</NavigationMenuPanel>
+        </NavigationMenuItem>
+        <NavigationMenuItem value="enabled">
+          <NavigationMenuTrigger disabled={disableEnabled}>Enabled</NavigationMenuTrigger>
+          <NavigationMenuPanel>Enabled panel</NavigationMenuPanel>
+        </NavigationMenuItem>
+      </NavigationMenu>
+    );
+    const { container, rerender, user } = setup(menus());
+    const disabled = triggerNamed(container, "Disabled");
+    const enabled = triggerNamed(container, "Enabled");
+    // A cold hover waits 300ms before it opens anything.
+    const hoverIntent = () => act(() => new Promise((resolve) => setTimeout(resolve, 350)));
+
+    await user.hover(disabled);
+    await hoverIntent();
+    expect(disabled.getAttribute("aria-expanded")).toBe("false");
+
+    await user.hover(enabled);
+    rerender(menus(true));
+    await hoverIntent();
+    expect(enabled.getAttribute("aria-expanded")).toBe("false");
+
+    await user.unhover(enabled);
+    rerender(menus());
+    await user.hover(enabled);
+    await hoverIntent();
+    expect(enabled.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("warns about a missing item value and keeps that item closed", async () => {
