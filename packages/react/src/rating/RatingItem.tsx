@@ -1,6 +1,7 @@
-import { useId, type ComponentProps, type PointerEvent } from "react";
-import { dataAttr, useFocusRing } from "@comp0/core";
+import { useId, useRef, type ComponentProps, type PointerEvent } from "react";
+import { dataAttr, useComposedRefs, useFocusRing } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useFormReset } from "../internal/form-control-state.js";
 import { useWarnOnce } from "../internal/dev.js";
 import { visuallyHiddenInputStyle } from "../internal/visually-hidden-input.js";
 import { useRatingContext } from "./rating-shared.js";
@@ -32,6 +33,18 @@ export function RatingItem({
     disabled: rating.disabled,
   });
   const selected = rating.value === value;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const ref = useComposedRefs(inputProps?.ref, inputRef);
+  useFormReset({
+    controlRef: inputRef,
+    form: inputProps?.form,
+    state: rating.selectedState,
+    readValue: (element) => {
+      const group = element.form?.elements.namedItem(element.name);
+      if (group instanceof RadioNodeList) return Number(group.value);
+      return element.checked ? value : 0;
+    },
+  });
   const active = value <= (rating.highlight ?? rating.value);
 
   if (!Number.isFinite(value) || value <= 0) {
@@ -62,6 +75,7 @@ export function RatingItem({
       <>
         <input
           {...inputProps}
+          ref={ref}
           id={inputProps?.id ?? id}
           style={{ ...visuallyHiddenInputStyle, ...inputProps?.style }}
           type="radio"

@@ -1,3 +1,4 @@
+import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, setup } from "../../test/render.js";
 import { Rating, type RatingProps } from "./Rating.js";
@@ -97,5 +98,29 @@ describe("rating composition", () => {
       ),
     );
     error.mockRestore();
+  });
+  it("restores the checked radio and styling hooks to the uncontrolled default on reset", async () => {
+    const onChange = vi.fn();
+    const { container, user } = setup(
+      <form>
+        <Stars name="stay" defaultValue={2} onChange={onChange} />
+      </form>,
+    );
+    const form = container.querySelector("form")!;
+    const assertRating = (value: string, active: number) => {
+      expect(form.querySelector<HTMLInputElement>("input:checked")?.value).toBe(value);
+      expect(form.querySelector<HTMLInputElement>("[data-selected] input")?.value).toBe(value);
+      expect(new FormData(form).get("stay")).toBe(value);
+      expect(activeStars(container)).toBe(active);
+    };
+
+    await user.click(form.querySelector<HTMLInputElement>('input[value="4"]')!);
+    assertRating("4", 4);
+    await act(async () => {
+      form.reset();
+      await Promise.resolve();
+    });
+    assertRating("2", 2);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(4);
   });
 });

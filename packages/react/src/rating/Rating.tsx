@@ -32,7 +32,11 @@ export function Rating({
   ...props
 }: RatingProps) {
   const generatedName = useId();
-  const [selected, setSelected] = useControllableState({ value, defaultValue, onChange });
+  const [selected, setSelected, selectedState] = useControllableState({
+    value,
+    defaultValue,
+    onChange,
+  });
   const [highlight, setHighlight] = useState<number | null>(null);
   const resolvedDisabled = Boolean(disabled);
   const resolvedReadOnly = Boolean(readOnly);
@@ -43,6 +47,13 @@ export function Rating({
       value={{
         name: name ?? generatedName,
         value: selected,
+        selectedState: {
+          ...selectedState,
+          reset() {
+            selectedState.reset();
+            setHighlight(null);
+          },
+        },
         highlight,
         disabled: resolvedDisabled,
         required: Boolean(required),
