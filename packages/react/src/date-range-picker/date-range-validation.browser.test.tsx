@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, Fragment } from "react";
 import { page } from "vitest/browser";
 import { describe, expect, it, vi } from "vitest";
 import { checkValidity, render } from "../../test/render.js";
@@ -108,6 +108,25 @@ describe("date range order validation", () => {
 
     expect(end.validity.stepMismatch).toBe(false);
     expect(end.validity.valid).toBe(true);
+    unmount();
+  });
+
+  it("keeps reporting a reversed range on a replaced end input", async () => {
+    const ui = (key: string) => (
+      <form>
+        <DateRangePicker defaultValue={["2026-09-10", "2026-09-08"]}>
+          <DateRangePickerStartField />
+          <DateRangePickerEndField as={Fragment}>
+            <input key={key} />
+          </DateRangePickerEndField>
+        </DateRangePicker>
+      </form>
+    );
+    const { container, rerender, unmount } = render(ui("first"));
+    rerender(ui("second"));
+    const end = container.querySelectorAll<HTMLInputElement>('[data-comp0="date-field"]')[1]!;
+
+    expect(end.validity.customError).toBe(true);
     unmount();
   });
 });
