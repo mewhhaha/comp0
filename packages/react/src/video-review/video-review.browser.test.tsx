@@ -47,6 +47,26 @@ it("moves the playhead with the scrubber and keeps its value text current", asyn
   await expectNoAxeViolations(container, "video review after scrubbing");
 });
 
+it("lets the host localize the announced time", async () => {
+  render(
+    <VideoReview>
+      <VideoReviewMedia src={clip} preload="auto" />
+      <VideoReviewScrubber aria-label="Position" aria-valuetext="Zwei Sekunden" />
+      <VideoReviewMarker
+        value="note"
+        annotation={{ kind: "frame", time: 2 }}
+        aria-description="Einzelbild bei 2 Sekunden"
+      >
+        Note
+      </VideoReviewMarker>
+    </VideoReview>,
+  );
+  await expect.element(page.getByRole("slider")).toHaveAttribute("aria-valuetext", "Zwei Sekunden");
+  await expect
+    .element(page.getByRole("button", { name: "Note" }))
+    .toHaveAccessibleDescription("Einzelbild bei 2 Sekunden");
+});
+
 it("captures the actual playhead when another seek supersedes the scrubber's", async () => {
   const create = vi.fn();
   const { container } = render(

@@ -4,7 +4,7 @@ import { formatTime, useVideoReviewContext } from "./video-review-shared.js";
 
 export type VideoReviewScrubberProps = Omit<
   ComponentProps<"input">,
-  "type" | "min" | "max" | "value" | "defaultValue" | "aria-valuetext"
+  "type" | "min" | "max" | "value" | "defaultValue"
 > &
   AsProp;
 
@@ -20,6 +20,7 @@ export function VideoReviewScrubber({
   return (
     <Part
       data-comp0="video-review-scrubber"
+      aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
       {...props}
       type="range"
       min={0}
@@ -27,7 +28,6 @@ export function VideoReviewScrubber({
       step={step}
       value={time}
       disabled={disabled || duration === 0}
-      aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         onChange?.(event);
         if (!event.defaultPrevented) seek(event.currentTarget.valueAsNumber);

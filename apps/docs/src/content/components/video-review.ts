@@ -59,7 +59,7 @@ export default component({
     p(
       "VideoReviewScrubber",
       "input",
-      "Labelled native range input for the playback position, in seconds. The default step is any.",
+      "Labelled native range input for the playback position, in seconds. The default step is any. Pass aria-valuetext to localize the announced times.",
     ),
     p(
       "VideoReviewCapture",
