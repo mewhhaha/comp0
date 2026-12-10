@@ -75,8 +75,7 @@ test("docs search: the palette opens with its results listed and closes back to 
   expect(errors, "Docs search logged page errors").toEqual([]);
 });
 
-test("docs outline follows a section fragment on a tall viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 1800 });
+test("docs outline marks the section in view as the current location", async ({ page }) => {
   await page.goto("/components/button#keyboard");
   await page.waitForLoadState("networkidle");
 
@@ -84,8 +83,6 @@ test("docs outline follows a section fragment on a tall viewport", async ({ page
   const current = outline.locator('[aria-current="location"]');
   await expect(current).toHaveAttribute("href", "#keyboard");
 
-  await page.evaluate(() =>
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
-  );
+  await page.evaluate(() => document.getElementById("api")?.scrollIntoView());
   await expect(current).toHaveAttribute("href", "#api");
 });

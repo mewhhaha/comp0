@@ -832,21 +832,3 @@
   mix-blend-mode: multiply;
   transform: translateX(var(--shift)) rotate(-26deg);
 }
-
-.component-outline-links a[aria-current="location"] {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-@supports (scroll-target-group: auto) and selector(:target-current) {
-  .component-outline-links {
-    scroll-target-group: auto;
-  }
-
-  .component-outline-links:not(:has([aria-current])) a:target-current {
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}

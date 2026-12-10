@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const sections = [
   ["example", "Example"],
@@ -11,6 +11,58 @@ const sections = [
   ["api", "API reference"],
 ] as const;
 
+// The page mounts two outlines (the compact one and the sidebar), so the current section is one
+// shared store fed by a single IntersectionObserver, started with the first outline and stopped
+// with the last. A section is current once its top has passed a line a third of the way down the
+// viewport (the observed region reaches far above the viewport, so every passed section counts)
+// and the last passed section wins.
+const listeners = new Set<() => void>();
+let current: string | undefined;
+let stopObserving: (() => void) | undefined;
+
+function setCurrent(next: string | undefined) {
+  if (next === current) return;
+  current = next;
+  for (const listener of listeners) listener();
+}
+
+function startObserving() {
+  const targets = sections.flatMap(([id]) => document.getElementById(id) ?? []);
+  const passed = new Set<Element>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) passed.add(entry.target);
+        else passed.delete(entry.target);
+      }
+      let next = targets[0]?.id;
+      for (const target of targets) if (passed.has(target)) next = target.id;
+      setCurrent(next);
+    },
+    { rootMargin: "100000px 0px -66% 0px" },
+  );
+  for (const target of targets) observer.observe(target);
+  return () => {
+    observer.disconnect();
+    current = undefined;
+  };
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  stopObserving ??= startObserving();
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size > 0) return;
+    stopObserving?.();
+    stopObserving = undefined;
+  };
+}
+
+function readCurrent() {
+  return current;
+}
+
 export type ComponentOutlineProps = {
   title: string;
   className?: string | undefined;
@@ -18,69 +70,14 @@ export type ComponentOutlineProps = {
 };
 
 export function ComponentOutline({ title, className, compact = false }: ComponentOutlineProps) {
-  const [active, setActive] = useState<string>();
-
-  useEffect(() => {
-    const targets = sections
-      .map(([id]) => document.getElementById(id))
-      .filter((target) => target !== null);
-    const first = targets[0];
-    if (!first) return;
-
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const scrollMargin = Number.parseFloat(window.getComputedStyle(first).scrollMarginTop);
-      const readingLine = Math.max(scrollMargin, window.innerHeight / 3);
-      const fragment = targets.find((target) => `#${target.id}` === window.location.hash);
-      // A fragment can land below its scroll margin as the example hydrates.
-      const fragmentTop = fragment?.getBoundingClientRect().top;
-      if (
-        fragment &&
-        fragmentTop !== undefined &&
-        fragmentTop >= scrollMargin - 1 &&
-        fragmentTop <= readingLine
-      ) {
-        setActive(fragment.id);
-        return;
-      }
-      const scrollingElement = document.scrollingElement;
-      const atEnd =
-        scrollingElement !== null &&
-        window.scrollY > 0 &&
-        scrollingElement.scrollHeight - window.scrollY - window.innerHeight < 2;
-      let current = first.id;
-      for (const target of targets) {
-        const top = target.getBoundingClientRect().top;
-        if (top > (atEnd ? window.innerHeight : readingLine)) break;
-        current = target.id;
-      }
-      setActive(current);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    const observer = new ResizeObserver(schedule);
-    for (const target of targets) observer.observe(target);
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    window.addEventListener("hashchange", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("hashchange", schedule);
-    };
-  }, []);
+  const active = useSyncExternalStore(subscribe, readCurrent, () => undefined);
 
   const links = (
-    <ol className="component-outline-links grid gap-1" role="list">
+    <ol className="grid gap-1" role="list">
       {sections.map(([id, label]) => (
         <li key={id}>
           <a
-            className="flex min-w-0 rounded-md px-2 py-1.5 text-base/7 text-zinc-500 outline-none hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:outline-teal-400"
+            className="flex min-w-0 rounded-md px-2 py-1.5 text-base/7 text-zinc-500 outline-none hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:outline-teal-400 aria-[current=location]:font-bold aria-[current=location]:text-zinc-950 aria-[current=location]:underline aria-[current=location]:underline-offset-4 dark:aria-[current=location]:text-white"
             href={`#${id}`}
             aria-current={active === id ? "location" : undefined}
           >
