@@ -101,7 +101,7 @@ export function RangeSliderThumb({
       }}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         onPointerDown?.(event);
-        if (event.defaultPrevented || disabled) return;
+        if (event.defaultPrevented || disabled || event.button !== 0) return;
         event.preventDefault();
         drag.current = { pointerId: event.pointerId };
         setDragging(true);

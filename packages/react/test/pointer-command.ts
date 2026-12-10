@@ -10,8 +10,8 @@ import type { BrowserCommand } from "vitest/node";
 export type PointerStep =
   | { type: "move"; selector: string; x?: number; y?: number; steps?: number }
   | { type: "moveOutsideFrame" }
-  | { type: "down" }
-  | { type: "up" };
+  | { type: "down"; button?: "left" | "right" | "middle" }
+  | { type: "up"; button?: "left" | "right" | "middle" };
 
 /**
  * Drives Playwright's mouse through `steps`, so Chromium does its own hit testing, pointer
@@ -21,8 +21,10 @@ export type PointerStep =
 export const pointerSequence: BrowserCommand<[steps: PointerStep[]]> = async (context, steps) => {
   const { page } = context;
   for (const step of steps) {
-    if (step.type === "down") await page.mouse.down();
-    else if (step.type === "up") await page.mouse.up();
+    if (step.type === "down")
+      await page.mouse.down(step.button ? { button: step.button } : undefined);
+    else if (step.type === "up")
+      await page.mouse.up(step.button ? { button: step.button } : undefined);
     else if (step.type === "move") {
       const box = await context.iframe.locator(step.selector).boundingBox();
       if (!box) throw new Error(`pointerSequence: nothing visible matches ${step.selector}`);
