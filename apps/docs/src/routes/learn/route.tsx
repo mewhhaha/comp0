@@ -2,6 +2,7 @@ import { Link, redirect } from "react-router";
 import {
   Callout,
   CodeBlock,
+  CoreHookRecipe,
   DesktopOutline,
   InlineOutline,
   LessonPager,
@@ -9,17 +10,6 @@ import {
   SectionLinks,
 } from "../../components/teaching/index.js";
 import { learnBySlug, learnDocs } from "../../content/index.js";
-import {
-  CollectionNavigationRecipe,
-  PressAndFocusRecipe,
-  TypeaheadRecipe,
-} from "../../components/teaching/CoreHookRecipes.js";
-
-const demos = {
-  "press-and-focus": PressAndFocusRecipe,
-  "collection-navigation": CollectionNavigationRecipe,
-  typeahead: TypeaheadRecipe,
-};
 
 type LearnRouteProps = {
   params: { slug?: string | undefined };
@@ -99,15 +89,11 @@ export function ServerComponent({ params }: LearnRouteProps) {
               <p className="mt-3 max-w-[66ch] text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
                 {section.explanation}
               </p>
-              {section.demo &&
-                (() => {
-                  const Demo = demos[section.demo];
-                  return (
-                    <div className="mt-6">
-                      <Demo />
-                    </div>
-                  );
-                })()}
+              {section.demo && (
+                <div className="mt-6">
+                  <CoreHookRecipe name={section.demo} />
+                </div>
+              )}
               {section.code && (
                 <CodeBlock
                   className="mt-6"

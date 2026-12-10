@@ -1,3 +1,6 @@
+import collectionNavigationSource from "../examples/recipes/collection-navigation.tsx?raw";
+import pressAndFocusSource from "../examples/recipes/press-and-focus.tsx?raw";
+import typeaheadSource from "../examples/recipes/typeahead.tsx?raw";
 import type { LearnDoc } from "./types.js";
 
 export const learnDocs: LearnDoc[] = [
@@ -271,7 +274,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Style press and keyboard focus",
         explanation:
           "Tab to the button and hold Space. useFocusRing exposes keyboard focus and usePress exposes the held press. The native button still fires its click when you release Space. Use CSS :focus-visible and :active when you only need to style the button itself.",
-        code: 'import { mergeProps, useFocusRing, usePress } from "@comp0/core";\n\nconst { pressProps, isPressed } = usePress<HTMLButtonElement>();\nconst { focusProps, isFocusVisible } = useFocusRing<HTMLButtonElement>();\n\n<button\n  {...mergeProps(pressProps, focusProps)}\n  type="button"\n  data-active={isPressed || undefined}\n  data-keyboard-focus={isFocusVisible || undefined}\n  onClick={toggleSaved}\n>\n  Save for later\n</button>;',
+        code: pressAndFocusSource.trimEnd(),
         language: "tsx",
         demo: "press-and-focus",
       },
@@ -280,7 +283,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Move focus inside a toolbar",
         explanation:
           "Tab into the alignment toolbar, then use Left, Right, Home, or End to move. The resolver returns an item key. Your toolbar focuses the button and updates its one tab stop. Space or Enter still activates the native button.",
-        code: 'import { useCollectionNavigation } from "@comp0/core";\n\nconst navigate = useCollectionNavigation();\nconst key = navigate(event.key, items, focusedKey, {\n  orientation: "horizontal",\n  loop: true,\n  typeahead: false,\n});\nif (key) {\n  event.preventDefault();\n  focusButton(key);\n}',
+        code: collectionNavigationSource.trimEnd(),
         language: "tsx",
         note: "Toolbar already supplies arrow navigation when you use the comp0 component.",
         demo: "collection-navigation",
@@ -290,7 +293,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Find an item by its visible text",
         explanation:
           "Focus one of the shortcuts and type di to reach Dialog. useTypeaheadSearch accumulates printable keys briefly and findTypeaheadMatch searches enabled labels. The links keep their native Tab order and Enter navigation.",
-        code: 'import { findTypeaheadMatch, useTypeaheadSearch } from "@comp0/core";\n\nconst search = useTypeaheadSearch();\n// Run for unmodified printable keys outside an IME composition.\nconst key = findTypeaheadMatch(items, search(event.key), focusedKey);\nif (key) {\n  event.preventDefault();\n  focusLink(key);\n}',
+        code: typeaheadSource.trimEnd(),
         language: "tsx",
         note: "Native select already searches its options with printable keys. ListBox and Menu also provide typeahead.",
         demo: "typeahead",
