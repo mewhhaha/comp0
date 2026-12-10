@@ -46,8 +46,11 @@ export function useControllableState({
   const onChangeStable = useEventCallback(onChange);
   const currentValueRef = useRef(currentValue);
   const controlledRef = useRef(controlled);
+  const committedValueRef = useRef(currentValue);
+  const settlingRef = useRef(false);
   useLayoutEffect(() => {
     currentValueRef.current = currentValue;
+    committedValueRef.current = currentValue;
     controlledRef.current = controlled;
   }, [currentValue, controlled]);
 
@@ -61,7 +64,20 @@ export function useControllableState({
 
       if (Object.is(resolvedValue, previousValue)) return;
       currentValueRef.current = resolvedValue;
-      if (!controlledRef.current) setUncontrolledValue(resolvedValue);
+      if (controlledRef.current) {
+        // A controlled proposal stays visible to chained functional updates in
+        // this tick, then falls back to the committed value. Otherwise a
+        // rejected value would make retrying it a no-op.
+        if (!settlingRef.current) {
+          settlingRef.current = true;
+          queueMicrotask(() => {
+            settlingRef.current = false;
+            if (controlledRef.current) currentValueRef.current = committedValueRef.current;
+          });
+        }
+      } else {
+        setUncontrolledValue(resolvedValue);
+      }
       onChangeStable(resolvedValue);
     },
     [onChangeStable],
