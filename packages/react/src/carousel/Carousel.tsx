@@ -10,6 +10,7 @@ import { dataAttr, useControllableState } from "@comp0/core";
 import { useCollectionPass, useCollectionSeed } from "../internal/collection-pass.js";
 import { createOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useCarouselNavigationFocus } from "./carousel-focus.js";
 import { CarouselContext } from "./carousel-shared.js";
 
 export type CarouselProps = Omit<ComponentProps<"section">, "defaultValue" | "onChange" | "value"> &
@@ -41,6 +42,7 @@ export function Carousel({
   onChange,
   loop,
   autoplay,
+  onBlur,
   onFocus,
   onPointerEnter,
   onPointerLeave,
@@ -91,6 +93,7 @@ export function Carousel({
     if (resolvedLoop) setCurrentIndex(count - 1);
   };
 
+  const focus = useCarouselNavigationFocus();
   const pass = useCollectionPass(seed, children);
   const Part = partElement(as, "section");
   return (
@@ -124,8 +127,13 @@ export function Carousel({
           onPointerLeave?.(event);
           if (!event.defaultPrevented) setHovered(false);
         }}
+        onBlur={(event: FocusEvent<HTMLElement>) => {
+          onBlur?.(event);
+          focus.onBlur(event);
+        }}
         onFocus={(event: FocusEvent<HTMLElement>) => {
           onFocus?.(event);
+          focus.onFocus(event);
           // Pointer activation can focus the rotation button before click.
           // Do not turn its Pause action into Play on that focus event.
           if (!event.defaultPrevented && autoplay && event.target.matches(":focus-visible")) {
