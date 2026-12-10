@@ -81,6 +81,7 @@ export const groupOrder = {
     "resizer",
     "connect",
     "floating-panel",
+    "image-review",
     "inventory",
     "grid-list",
     "table",
