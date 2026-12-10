@@ -41,4 +41,22 @@ describe("number field browser interactions", () => {
     expect(submitted).not.toHaveBeenCalled();
     unmount();
   });
+  it("does not step a read-only input when either button is activated", async () => {
+    const onChange = vi.fn();
+    const { unmount } = render(
+      <NumberField defaultValue={5} step={0.25} onChange={onChange}>
+        <NumberFieldInput aria-label="Quantity" readOnly />
+        <NumberFieldIncrement />
+        <NumberFieldDecrement />
+      </NumberField>,
+    );
+    const input = page.getByRole("spinbutton", { name: "Quantity" }).element() as HTMLInputElement;
+
+    await act(async () => page.getByRole("button", { name: "Increase value" }).click());
+    expect(input.valueAsNumber).toBe(5);
+    await act(async () => page.getByRole("button", { name: "Decrease value" }).click());
+    expect(input.valueAsNumber).toBe(5);
+    expect(onChange).not.toHaveBeenCalled();
+    unmount();
+  });
 });
