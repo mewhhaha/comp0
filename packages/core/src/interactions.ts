@@ -142,6 +142,9 @@ export function usePress<TElement extends HTMLElement = HTMLElement>(
     onKeyUp() {
       setPressed(false);
     },
+    onBlur() {
+      setPressed(false);
+    },
   };
 
   return { pressProps, isPressed };
