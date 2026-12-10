@@ -91,6 +91,35 @@ describe("Connect browser interactions", () => {
     expect(document.activeElement).toBe(page.getByRole("button", { name: "After" }).element());
   });
 
+  it("redraws a requested wire as its input registers, resizes, and disappears", async () => {
+    function Graph({ width }: { width?: number }) {
+      return (
+        <Connect defaultValue={[{ from: "color", to: "color" }]} style={{ display: "flex" }}>
+          <ConnectLines />
+          <ConnectCard value="source" label="Source">
+            <ConnectOutput value="color" label="Color" kind="color" style={{ width }}>
+              Output
+            </ConnectOutput>
+          </ConnectCard>
+          <ConnectCard value="target" label="Target">
+            {width !== undefined && <ConnectInput value="color" label="Color" kind="color" />}
+          </ConnectCard>
+        </Connect>
+      );
+    }
+
+    const { container, rerender } = render(<Graph />);
+    const path = () => container.querySelector("svg path");
+    expect(path()).toBeNull();
+    rerender(<Graph width={90} />);
+    await expect.poll(() => path()?.getAttribute("d")).toBeTruthy();
+    const initial = path()!.getAttribute("d");
+    rerender(<Graph width={160} />);
+    await expect.poll(() => path()?.getAttribute("d")).not.toBe(initial);
+    rerender(<Graph />);
+    await expect.poll(() => path() === null).toBe(true);
+  });
+
   it("draws narrow connections toward the input without doubling back", async () => {
     const { container } = render(
       <Connect

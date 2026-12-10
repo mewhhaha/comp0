@@ -5,7 +5,7 @@ import { useWarnOnce } from "../internal/dev.js";
 
 export type ConnectConnection = { from: string; to: string };
 
-/** A registered port; `key` is `${direction}:${value}` so inputs and outputs may share a value. */
+/** A registered port; `key` is `connectPortKey(direction, value)` so inputs and outputs may share a value. */
 export type ConnectPort = CollectionItem & {
   value: string;
   label: string;
@@ -61,6 +61,10 @@ export const [ConnectCardContext, useConnectCardContext] =
 export const [ConnectInputContext, useConnectInputContext] =
   createRequiredContext<ConnectInputContextValue>("ConnectInput");
 
+export function connectPortKey(direction: ConnectPort["direction"], value: string) {
+  return `${direction}:${value}`;
+}
+
 export function useConnectPort(
   port: Omit<ConnectPort, "key" | "textValue" | "element" | "anchor">,
   element: HTMLElement | null,
@@ -78,7 +82,7 @@ export function useConnectPort(
       );
       return;
     }
-    const key = `${direction}:${value}`;
+    const key = connectPortKey(direction, value);
     if (
       portCollection.get(key)?.element !== undefined &&
       portCollection.get(key)?.element !== element
