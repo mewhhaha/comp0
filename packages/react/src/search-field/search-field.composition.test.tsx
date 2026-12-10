@@ -1,6 +1,5 @@
-import { fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { setup } from "../../test/render.js";
+import { fireKeyDown, setup } from "../../test/render.js";
 import { SearchField } from "./SearchField.js";
 import { SearchFieldClear } from "./SearchFieldClear.js";
 import { SearchFieldInput } from "./SearchFieldInput.js";
@@ -41,8 +40,10 @@ describe("search field composition", () => {
     );
     const input = container.querySelector("input")!;
     await user.click(input);
-    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
-    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    // oxlint-disable-next-line comp0/no-synthetic-events -- Safari reports the confirming key as keyCode 229.
+    fireKeyDown(input, "Enter", { keyCode: 229 });
+    // oxlint-disable-next-line comp0/no-synthetic-events -- userEvent cannot mark a keydown as IME composition.
+    fireKeyDown(input, "Escape", { isComposing: true });
 
     expect(input.value).toBe("東京");
     expect(searched).not.toHaveBeenCalled();
