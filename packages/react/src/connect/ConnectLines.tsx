@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState, type ComponentProps } from "react";
 import { composeRefs } from "@comp0/core";
-import { useConnectContext } from "./connect-shared.js";
+import { connectPortKey, useConnectContext } from "./connect-shared.js";
 
 export type ConnectLinesProps = Omit<ComponentProps<"svg">, "children">;
 
@@ -18,8 +18,8 @@ export function ConnectLines({ ref, ...props }: ConnectLinesProps) {
       const matrix = svg!.getScreenCTM()?.inverse();
       if (!matrix) return;
       const next = connections.flatMap(({ from, to }) => {
-        const output = portCollection.get(`output:${from}`);
-        const input = portCollection.get(`input:${to}`);
+        const output = portCollection.get(connectPortKey("output", from));
+        const input = portCollection.get(connectPortKey("input", to));
         if (!output || !input) return [];
         const outputBounds = output.element.getBoundingClientRect();
         const inputBounds = input.anchor.getBoundingClientRect();
