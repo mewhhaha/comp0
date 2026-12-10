@@ -24,7 +24,7 @@ export function RangeSliderTrack({ as, onPointerDown, ref, ...props }: RangeSlid
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         onPointerDown?.(event);
         // A pointer down on a thumb prevents default; the thumb owns that drag.
-        if (event.defaultPrevented || context.disabled) return;
+        if (event.defaultPrevented || context.disabled || event.button !== 0) return;
         const next = valueAtPointer(
           event,
           event.currentTarget.getBoundingClientRect(),
