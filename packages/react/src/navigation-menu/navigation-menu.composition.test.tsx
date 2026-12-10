@@ -1,4 +1,3 @@
-import { fireEvent } from "@testing-library/react";
 import { act, type AnchorHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../test/render.js";
@@ -282,7 +281,7 @@ describe("navigation menu composition", () => {
     expect(document.activeElement).toBe(filter);
   });
 
-  it("opens enabled triggers on hover while disabled triggers stay closed", () => {
+  it("opens enabled triggers on hover while disabled triggers stay closed", async () => {
     const menus = (disableEnabled = false) => (
       <NavigationMenu aria-label="Main">
         <NavigationMenuItem value="disabled">
@@ -295,28 +294,26 @@ describe("navigation menu composition", () => {
         </NavigationMenuItem>
       </NavigationMenu>
     );
-    const { container, rerender } = setup(menus());
+    const { container, rerender, user } = setup(menus());
     const disabled = triggerNamed(container, "Disabled");
     const enabled = triggerNamed(container, "Enabled");
-    vi.useFakeTimers();
-    try {
-      fireEvent.pointerOver(disabled, { relatedTarget: document.body });
-      act(() => vi.advanceTimersByTime(300));
-      expect(disabled.getAttribute("aria-expanded")).toBe("false");
+    // A cold hover waits 300ms before it opens anything.
+    const hoverIntent = () => act(() => new Promise((resolve) => setTimeout(resolve, 350)));
 
-      fireEvent.pointerOver(enabled, { relatedTarget: document.body });
-      rerender(menus(true));
-      act(() => vi.advanceTimersByTime(300));
-      expect(enabled.getAttribute("aria-expanded")).toBe("false");
+    await user.hover(disabled);
+    await hoverIntent();
+    expect(disabled.getAttribute("aria-expanded")).toBe("false");
 
-      fireEvent.pointerOut(enabled, { relatedTarget: document.body });
-      rerender(menus());
-      fireEvent.pointerOver(enabled, { relatedTarget: document.body });
-      act(() => vi.advanceTimersByTime(300));
-      expect(enabled.getAttribute("aria-expanded")).toBe("true");
-    } finally {
-      vi.useRealTimers();
-    }
+    await user.hover(enabled);
+    rerender(menus(true));
+    await hoverIntent();
+    expect(enabled.getAttribute("aria-expanded")).toBe("false");
+
+    await user.unhover(enabled);
+    rerender(menus());
+    await user.hover(enabled);
+    await hoverIntent();
+    expect(enabled.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("warns about a missing item value and keeps that item closed", async () => {
