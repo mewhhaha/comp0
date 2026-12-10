@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   ToastContext,
   type ToastContextValue,
@@ -25,21 +33,33 @@ export function ToastProvider({ children }: ToastProviderProps) {
   const nextToastNumber = useRef(0);
   const timers = useRef(new Map<string, ToastTimer>());
   const pauseCount = useRef(0);
-  const dismissListeners = useRef(new Set<(id: string) => void>());
+  const pending = useRef(new Set<string>());
+  const dismissListeners = useRef(new Set<(id: string, pending: ReadonlySet<string>) => void>());
+  useLayoutEffect(() => {
+    const present = new Set(toasts.map((toast) => toast.id));
+    for (const id of pending.current) {
+      if (!present.has(id)) pending.current.delete(id);
+    }
+  }, [toasts]);
   // Stable so regions can keep their subscription across queue updates.
-  const subscribeDismiss = useCallback((listener: (id: string) => void) => {
-    const listeners = dismissListeners.current;
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
-  }, []);
+  const subscribeDismiss = useCallback(
+    (listener: (id: string, pending: ReadonlySet<string>) => void) => {
+      const listeners = dismissListeners.current;
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    [],
+  );
 
   const dismiss = (id: string) => {
     const timer = timers.current.get(id);
     if (timer && timer.handle !== null) window.clearTimeout(timer.handle);
     timers.current.delete(id);
-    for (const listener of dismissListeners.current) listener(id);
+    if (pending.current.has(id)) return;
+    pending.current.add(id);
+    for (const listener of dismissListeners.current) listener(id, pending.current);
     setToasts((previous) => previous.filter((toast) => toast.id !== id));
   };
 

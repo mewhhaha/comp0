@@ -22,7 +22,7 @@ export type ToastContextValue = {
   toasts: ToastRecord[];
   notify: (content: ReactNode, options?: ToastOptions) => string;
   dismiss: (id: string) => void;
-  subscribeDismiss: (listener: (id: string) => void) => () => void;
+  subscribeDismiss: (listener: (id: string, pending: ReadonlySet<string>) => void) => () => void;
   /** Suspends every auto-dismiss timer; each pause holds until a matching resume. */
   pause: () => void;
   /** Releases one pause; timers restart with their remaining time once all pauses release. */

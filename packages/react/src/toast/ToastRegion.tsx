@@ -42,15 +42,15 @@ export function ToastRegion({
   const collection = useCollection();
   const { subscribeDismiss } = context;
   useLayoutEffect(() => {
-    return subscribeDismiss((id) => {
+    return subscribeDismiss((id, pending) => {
       const toast = collection.get(id)?.element;
       if (!toast?.contains(toast.ownerDocument.activeElement)) return;
 
       const items = collection.items();
       const index = items.findIndex((item) => item.key === id);
       const neighbors = [...items.slice(index + 1), ...items.slice(0, index).reverse()];
-      for (const { element } of neighbors) {
-        if (!element?.isConnected) continue;
+      for (const { key, element } of neighbors) {
+        if (pending.has(key) || !element?.isConnected) continue;
         for (const candidate of focusableWithin(element)) {
           if (candidate.closest('[aria-disabled="true"], [inert]')) continue;
           candidate.focus();
