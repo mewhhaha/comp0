@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Ref, type SyntheticEvent } from "react";
+import { flushSync } from "react-dom";
 import { useComposedRefs, useEventCallback } from "@comp0/core";
 import { mayMoveFocus, useBusy } from "../busy.js";
 import { listenDialogCommands } from "./dialog-commands.js";
@@ -16,7 +17,10 @@ type ModalDialogOptions = {
  * `showModal()` on open, `close()` on close, focus restored to the previously focused
  * element, and Escape / native close routed back through `setOpen(false)`. Native invoker
  * commands aimed at the dialog are routed the same way, so the owner can reject them.
-
+ *
+ * A native close request asks the owner first and then proceeds on its own, so the browser
+ * applies the request's return value. An owner that closes later gets no return value from it.
+ *
  * Inside a busy region the native modal waits unless the user just asked for it:
  * `showModal()` always moves focus, so a dialog that opens on its own stays unshown
  * until the region settles, then opens and takes focus as usual.
@@ -26,10 +30,7 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
-  // The first close request in flight, applied once the owner accepts it. Whether a request is
-  // pending is the object, not its value, because an invoker may carry no value.
-  const pendingCloseRef = useRef<{ value: string | undefined } | null>(null);
-  const requestCloseRef = useRef<{ invoker: HTMLElement | null } | null>(null);
+  const nativeCloseRef = useRef(false);
   const dismissingRef = useRef(false);
   const wasOpenRef = useRef(false);
   const composedRef = useComposedRefs(dialogRef, setDialog, ref);
@@ -37,29 +38,30 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
 
   const isOpen = useEventCallback(() => open);
   const requestOpen = useEventCallback(() => setOpen(true));
-  const onCloseCommand = useEventCallback((invoker: HTMLElement | null) => {
-    if (!pendingCloseRef.current) pendingCloseRef.current = { value: invokerValue(invoker) };
-    setOpen(false);
-  });
-  const onRequestCloseCommand = useEventCallback((invoker: HTMLElement | null) => {
-    const request = { invoker };
-    requestCloseRef.current = request;
-    // The cancel event is synchronous with the command. A command another listener cancelled
-    // produces none, so the request must not wait for a later Escape.
+
+  /**
+   * Asks the owner to close and returns whether it did. `native` leaves closing the element to
+   * the default action of the event that asked, which also applies its return value.
+   */
+  const requestClose = (native: boolean) => {
+    nativeCloseRef.current = native;
+    // That default action follows at once, so the owner has to answer now.
+    flushSync(() => setOpen(false));
+    nativeCloseRef.current = false;
+    if (isOpen()) return false;
     setTimeout(() => {
-      if (requestCloseRef.current === request) requestCloseRef.current = null;
+      // Another listener cancelled the default action after the owner had accepted.
+      const element = dialogRef.current;
+      if (element?.open && !isOpen()) closeDialog(element, restoreFocusRef.current);
     }, 0);
-  });
+    return true;
+  };
+  const onCloseCommand = useEventCallback(() => requestClose(true));
 
   useEffect(() => {
     if (dialog?.localName !== "dialog") return;
-    return listenDialogCommands(dialog, {
-      isOpen,
-      open: requestOpen,
-      close: onCloseCommand,
-      requestClose: onRequestCloseCommand,
-    });
-  }, [dialog, isOpen, requestOpen, onCloseCommand, onRequestCloseCommand]);
+    return listenDialogCommands(dialog, { isOpen, open: requestOpen, close: onCloseCommand });
+  }, [dialog, isOpen, requestOpen, onCloseCommand]);
 
   useEffect(() => {
     const element = dialogRef.current;
@@ -79,11 +81,8 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
     }
     if (!wasOpenRef.current) return;
     wasOpenRef.current = false;
-    if (element.open && typeof element.close === "function")
-      element.close(pendingCloseRef.current?.value);
-    else element.removeAttribute("open");
-    pendingCloseRef.current = null;
-    restoreFocusRef.current?.focus();
+    // A native close in progress also restores focus.
+    if (!nativeCloseRef.current) closeDialog(element, restoreFocusRef.current);
   }, [open, busy]);
 
   return {
@@ -91,24 +90,12 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
     onCancel(event: SyntheticEvent<HTMLDialogElement>) {
       // React bubbles a nested dialog's cancel through the tree; only this dialog's own counts.
       if (event.target !== event.currentTarget) return;
-      // The invoker's value is read after the command's listeners ran and before cancel's.
-      // Escape and other dismissals carry none and drop a result left by a request nobody
-      // accepted. A veto drops only what this request added.
-      const request = requestCloseRef.current;
-      requestCloseRef.current = null;
-      const added = request !== null && !pendingCloseRef.current;
-      if (!request) pendingCloseRef.current = null;
-      else if (added) pendingCloseRef.current = { value: invokerValue(request.invoker) };
       onCancel?.(event);
-      if (event.defaultPrevented) {
-        if (added) pendingCloseRef.current = null;
-        return;
-      }
-      // Keep the native element synchronized with controlled state. The state owner decides
-      // whether the request is accepted; a rejected request must leave the dialog open.
-      event.preventDefault();
+      if (event.defaultPrevented) return;
       dismissingRef.current = true;
-      setOpen(false);
+      // The state owner decides whether the request is accepted; a rejected request must leave
+      // the dialog open. Only a browser's own cancel event goes on to close the dialog.
+      if (!requestClose(event.nativeEvent.isTrusted)) event.preventDefault();
       queueMicrotask(() => {
         dismissingRef.current = false;
       });
@@ -122,13 +109,14 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       onClose?.(event);
       // A close the owner requested was already applied by the effect above.
       if (!wasOpenRef.current) return;
-      pendingCloseRef.current = null;
       if (open && !dismissingRef.current) setOpen(false);
       restoreFocusRef.current?.focus();
     },
   };
 }
 
-function invokerValue(source: HTMLElement | null) {
-  return source?.getAttribute("value") ?? undefined;
+function closeDialog(element: HTMLDialogElement, restoreFocus: HTMLElement | null) {
+  if (element.open && typeof element.close === "function") element.close();
+  else element.removeAttribute("open");
+  restoreFocus?.focus();
 }

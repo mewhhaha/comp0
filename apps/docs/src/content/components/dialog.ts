@@ -66,7 +66,7 @@ export default component({
     },
     { attribute: ":open", on: "DialogContent", meaning: "Native pseudo-class equivalent." },
   ],
-  form: "No native form behavior; forms may live inside DialogContent.",
+  form: "No native form behavior; forms may live inside DialogContent. A close request sets the dialog's returnValue when onOpenChange closes the Dialog right away; a controlled Dialog that closes later sets returnValue on the element itself.",
   accessibility: [
     "Give DialogContent an accessible name.",
     "Keep focus inside the modal until it closes.",
