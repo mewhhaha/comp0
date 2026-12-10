@@ -1,39 +1,7 @@
-import { createElement, useEffect, useState } from "react";
-
-const pickerStyles = `
-@supports (appearance: base-select) and selector(::picker(select)) {
-  .native-select-example:has(> button > selectedcontent),
-  .native-select-example:has(> button > selectedcontent)::picker(select) {
-    appearance: base-select;
-  }
-
-  .native-select-example:has(> button > selectedcontent)::picker(select) {
-    background: Canvas;
-    color: CanvasText;
-    border: 1px solid GrayText;
-    border-radius: 0.5rem;
-  }
-
-  .native-select-example:has(> button > selectedcontent) option {
-    padding: 0.5rem 0.75rem;
-  }
-}
-`;
+import { createElement, useState } from "react";
 
 export function Example() {
-  const [customizable, setCustomizable] = useState(false);
   const [submitted, setSubmitted] = useState("");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setCustomizable(
-        CSS.supports("appearance", "base-select") &&
-          CSS.supports("selector(::picker(select))") &&
-          "HTMLSelectedContentElement" in window,
-      );
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   return (
     <form
@@ -43,16 +11,15 @@ export function Example() {
         setSubmitted(String(new FormData(event.currentTarget).get("delivery") ?? ""));
       }}
     >
-      <style>{pickerStyles}</style>
       <label className="grid w-full gap-1 text-sm font-medium">
         Delivery speed
         <select
-          className="native-select-example min-h-11 w-full rounded border border-zinc-400 px-3 py-2 text-base outline-teal-600 focus-visible:outline-2 dark:border-white/30 dark:outline-teal-400"
+          className="min-h-11 w-full rounded border border-zinc-400 bg-white px-3 py-2 text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 dark:border-white/30 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-teal-400 [&::picker(select)]:rounded-lg [&::picker(select)]:border [&::picker(select)]:border-zinc-400 [&::picker(select)]:bg-white [&::picker(select)]:text-zinc-950 [&::picker(select)]:[appearance:base-select] dark:[&::picker(select)]:border-white/30 dark:[&::picker(select)]:bg-zinc-900 dark:[&::picker(select)]:text-zinc-50 [&_option]:px-3 [&_option]:py-2 [appearance:base-select]"
           defaultValue=""
           name="delivery"
           required
         >
-          {customizable && <button type="button">{createElement("selectedcontent")}</button>}
+          <button type="button">{createElement("selectedcontent")}</button>
           <option value="">Choose delivery</option>
           <option value="standard">Standard</option>
           <option value="express">Express</option>
