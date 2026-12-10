@@ -162,6 +162,11 @@ describe("TextReview", () => {
     await userEvent.keyboard("{Enter}");
     await expect.poll(() => scrollport.scrollTop).toBeGreaterThan(0);
     await expect.element(page.getByRole("button", { name: "Open review comment" })).toHaveFocus();
+    // The scrollport fixture is deliberately not focusable, so check the activated button.
+    await expectNoAxeViolations(
+      page.getByRole("button", { name: "Open review comment" }).element(),
+      "text review after revealing a comment",
+    );
   });
   it("maps keyboard selection through CRLF and keeps focus after adding", async () => {
     const add = vi.fn();
@@ -196,6 +201,32 @@ describe("TextReview", () => {
     await userEvent.tab();
     await expect.element(page.getByRole("button", { name: "Next control" })).toHaveFocus();
     expect((button.element() as HTMLButtonElement).disabled).toBe(true);
+    await expectNoAxeViolations(document.body, "text review after adding an annotation");
+  });
+
+  it("anchors a partial keyboard selection after CRLF to the original text", async () => {
+    const add = vi.fn();
+    render(
+      <TextReview annotations={[]} onCreate={add}>
+        <TextReviewPassage>{"Alpha\r\nBeta"}</TextReviewPassage>
+        <TextReviewSelection aria-label="Select text" />
+        <TextReviewAdd>Add highlight</TextReviewAdd>
+      </TextReview>,
+    );
+    const source = page.getByRole("textbox", { name: "Select text" });
+    await userEvent.tab();
+    await expect.element(source).toHaveFocus();
+    // The textarea shows "Alpha\nBeta", so "Beta" is 6 to 10 there and 7 to 11 in the passage.
+    (source.element() as HTMLTextAreaElement).setSelectionRange(6, 10);
+    await userEvent.keyboard("{Shift}");
+    await userEvent.click(page.getByRole("button", { name: "Add highlight" }));
+    expect(add).toHaveBeenCalledExactlyOnceWith({
+      start: 7,
+      end: 11,
+      exact: "Beta",
+      prefix: "Alpha\r\n",
+      suffix: "",
+    });
   });
 
   it("reveals a horizontally clipped passage without moving focus", async () => {
