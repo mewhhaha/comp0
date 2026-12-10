@@ -74,4 +74,40 @@ describe("date range order validation", () => {
     );
     unmount();
   });
+
+  it("focuses the trigger when the end field is disabled and the range is reversed", async () => {
+    const submitted = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const { unmount } = render(
+      <form onSubmit={submitted}>
+        <DateRangePicker name="trip" value={["2026-09-10", "2026-09-08"]}>
+          <Label>Trip dates</Label>
+          <DateRangePickerStartField />
+          <DateRangePickerEndField disabled />
+          <DateRangePickerTrigger />
+        </DateRangePicker>
+        <button type="submit">Continue</button>
+      </form>,
+    );
+
+    await act(async () => page.getByRole("button", { name: "Continue" }).click());
+    expect(submitted).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(
+      page.getByRole("button", { name: "Choose dates" }).element(),
+    );
+    unmount();
+  });
+
+  it("keeps the step base of a consumer min on the end field", async () => {
+    const { container, unmount } = render(
+      <DateRangePicker defaultValue={["2026-09-10", "2026-09-15"]}>
+        <DateRangePickerStartField />
+        <DateRangePickerEndField min="2026-09-01" step={7} />
+      </DateRangePicker>,
+    );
+    const end = container.querySelectorAll<HTMLInputElement>('[data-comp0="date-field"]')[1]!;
+
+    expect(end.validity.stepMismatch).toBe(false);
+    expect(end.validity.valid).toBe(true);
+    unmount();
+  });
 });
