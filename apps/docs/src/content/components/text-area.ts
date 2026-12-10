@@ -58,7 +58,7 @@ export default component({
   form: "TextArea submits its native name and multi-line value.",
   accessibility: [
     "Give the multi-line box a visible Label.",
-    "Use field-sizing: content to grow the text area as people type. Set a maximum height so longer notes scroll, and set rows for browsers that use fixed sizing.",
+    "Use field-sizing: content to grow the text area as people type. Set a maximum height so longer notes scroll.",
     "Explain character limits in Description when they matter.",
     "Use FieldError to state what needs fixing.",
   ],
