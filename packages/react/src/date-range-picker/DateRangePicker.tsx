@@ -104,13 +104,14 @@ export function DateRangePicker({
     event.preventDefault();
     event.currentTarget.ownerDocument.getElementById(popover.triggerId)?.focus();
   };
-  // A reversed range focuses the visible end field when there is one, so submit never fails silently.
-  const focusEndOnInvalid = (event: React.InvalidEvent<HTMLInputElement>) => {
-    const document = event.currentTarget.ownerDocument;
-    const endField = orderInvalid ? document.getElementById(endFieldId) : null;
-    if (!endField) return focusTriggerOnInvalid(event);
+  // A reversed range with a visible end field leaves focus and the message to that field, which
+  // is invalid itself; without one, the trigger takes focus so submit never fails silently.
+  const focusTriggerUnlessEndField = (event: React.InvalidEvent<HTMLInputElement>) => {
+    if (!orderInvalid || !event.currentTarget.ownerDocument.getElementById(endFieldId)) {
+      focusTriggerOnInvalid(event);
+      return;
+    }
     event.preventDefault();
-    endField.focus();
   };
 
   const Root = rootElement(as);
@@ -171,7 +172,7 @@ export function DateRangePicker({
                 tabIndex={-1}
                 style={visuallyHiddenInputStyle}
                 onChange={() => undefined}
-                onInvalid={focusEndOnInvalid}
+                onInvalid={focusTriggerUnlessEndField}
               />
             </>
           </Root>
