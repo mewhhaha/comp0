@@ -10,10 +10,11 @@ function fireFileDrag(
   element: Element,
   type: "dragenter" | "dragleave" | "dragover" | "drop",
   files: DragFile[],
+  protectedMode = false,
 ) {
   const dataTransfer = {
     dropEffect: "",
-    files,
+    files: protectedMode ? [] : files,
     items: files.map((file) => ({ kind: "file", type: file.type })),
     types: ["Files"],
   };
@@ -71,6 +72,31 @@ describe("DropZone", () => {
     expect(dropped).not.toHaveBeenCalled();
     expect(rejected).toHaveBeenCalledWith([text]);
     expect(dropZone.hasAttribute("data-drop-target")).toBe(false);
+  });
+
+  it("defers extension validation until protected drag data exposes the filename", () => {
+    const dropped = vi.fn();
+    const rejected = vi.fn();
+    const image = new File(["image"], "profile.png", { type: "image/png" });
+    const text = new File(["text"], "profile.txt", { type: "text/plain" });
+    const { container } = render(
+      <DropZone accept=".png" onDrop={dropped} onDropRejected={rejected} />,
+    );
+    const dropZone = container.querySelector<HTMLElement>("[data-comp0='drop-zone']")!;
+
+    for (const file of [image, text]) {
+      fireFileDrag(dropZone, "dragenter", [file], true);
+      const over = fireFileDrag(dropZone, "dragover", [file], true);
+      expect(over.dataTransfer.dropEffect).toBe("copy");
+      expect(dropZone.hasAttribute("data-drop-target")).toBe(true);
+      expect(dropZone.hasAttribute("data-accept")).toBe(false);
+      expect(dropZone.hasAttribute("data-reject")).toBe(false);
+      fireFileDrag(dropZone, "drop", [file]);
+      expect(dropZone.hasAttribute("data-drop-target")).toBe(false);
+    }
+
+    expect(dropped).toHaveBeenCalledExactlyOnceWith([image]);
+    expect(rejected).toHaveBeenCalledExactlyOnceWith([text]);
   });
 
   it("clears drag state only after the pointer leaves the outer drop zone", () => {
