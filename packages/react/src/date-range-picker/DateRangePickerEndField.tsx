@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { useFieldContext } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
@@ -15,16 +14,12 @@ export function DateRangePickerEndField({ disabled, ref, ...props }: DateRangePi
   let ariaLabel = props["aria-label"];
   if (ariaLabel === undefined && props["aria-labelledby"] === undefined) ariaLabel = "End date";
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const composedRef = useComposedRefs(ref, inputRef);
   // Reported as a custom error rather than a raised `min`, which would also move the step base
-  // of a consumer-supplied `min` and `step`.
-  const { orderInvalid } = picker;
-  useEffect(() => {
-    inputRef.current?.setCustomValidity(
-      orderInvalid ? "The end date must not be before the start date." : "",
-    );
-  }, [orderInvalid]);
+  // of a consumer-supplied `min` and `step`. A ref callback also covers a replaced input element.
+  const message = picker.orderInvalid ? "The end date must not be before the start date." : "";
+  const composedRef = useComposedRefs(ref, (input: HTMLInputElement | null) => {
+    input?.setCustomValidity(message);
+  });
 
   return (
     <FieldProvider
