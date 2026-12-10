@@ -3,19 +3,17 @@ type DialogRequests = {
   isOpen: () => boolean | undefined;
   /** A native open that the owner's state has not made: ask the owner instead. */
   open: () => void;
-  /** The `close` command. */
-  close: (invoker: HTMLElement | null) => void;
-  /** The `request-close` command; the native `cancel` event follows it synchronously. */
-  requestClose: (invoker: HTMLElement | null) => void;
+  /** The `close` command; returns whether the owner closed, which lets the native close proceed. */
+  close: () => boolean | undefined;
 };
 
 /**
- * Routes native opening and invoker commands (`commandfor` + `command`) aimed at a modal dialog
- * to its owner, so the owner's state performs them and may reject them. An unrequested native
- * open is cancelled in `beforetoggle`, which runs only after every `command` listener let the
- * default action proceed, so a listener that cancels `show-modal` still vetoes it. `close`
- * is cancelled and reported when this listener runs, and a later `command` listener cannot
- * veto it. `request-close` keeps its native default action, which fires `cancel` next.
+ * Routes native opening and the `close` invoker command (`commandfor` + `command`) aimed at a
+ * modal dialog to its owner, so the owner's state performs them and may reject them. An
+ * unrequested native open is cancelled in `beforetoggle`, which runs only after every `command`
+ * listener let the default action proceed, so a listener that cancels `show-modal` still vetoes
+ * it. A `command` listener added after this one cannot veto `close`, which has no such event.
+ * `request-close` needs nothing here: its native default action fires `cancel`.
  */
 export function listenDialogCommands(dialog: HTMLDialogElement, requests: DialogRequests) {
   function onBeforeToggle(nativeEvent: Event) {
@@ -26,15 +24,8 @@ export function listenDialogCommands(dialog: HTMLDialogElement, requests: Dialog
   }
   function onCommand(nativeEvent: Event) {
     const event = nativeEvent as CommandEvent;
-    if (event.defaultPrevented || event.target !== dialog) return;
-    const view = dialog.ownerDocument.defaultView;
-    const invoker = view && event.source instanceof view.HTMLElement ? event.source : null;
-    if (event.command === "close") {
-      event.preventDefault();
-      requests.close(invoker);
-    } else if (event.command === "request-close") {
-      requests.requestClose(invoker);
-    }
+    if (event.defaultPrevented || event.target !== dialog || event.command !== "close") return;
+    if (!requests.close()) event.preventDefault();
   }
   dialog.addEventListener("beforetoggle", onBeforeToggle);
   dialog.addEventListener("command", onCommand);

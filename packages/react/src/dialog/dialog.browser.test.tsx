@@ -115,46 +115,6 @@ describe("Dialog invoker commands", () => {
     expect(document.activeElement).toBe(opener);
   });
 
-  it("retains a close command's value until a controlled owner accepts it", async () => {
-    const changed = vi.fn();
-    const closed = vi.fn();
-    const app = (open: boolean) => (
-      <Dialog id="details" open={open} onOpenChange={changed}>
-        <DialogTrigger>Managed open</DialogTrigger>
-        <button type="button" {...{ commandfor: "details-content", command: "show-modal" }}>
-          Native open
-        </button>
-        <DialogContent
-          aria-label="Details"
-          onClose={(event) => closed(event.currentTarget.returnValue)}
-        >
-          <button type="button" {...{ commandfor: "details-content", command: "request-close" }}>
-            Request close
-          </button>
-          <button
-            type="button"
-            {...{ commandfor: "details-content", command: "close" }}
-            value="done"
-          >
-            Native close
-          </button>
-        </DialogContent>
-      </Dialog>
-    );
-    const { rerender } = render(app(true));
-    const { content, closer, expectOpen } = dialogParts();
-
-    await invokeCommand(closer, content);
-    expectOpen(true);
-    expect(content.returnValue).toBe("");
-    expect(changed).toHaveBeenCalledExactlyOnceWith(false);
-    expect(closed).not.toHaveBeenCalled();
-    rerender(app(false));
-    expectOpen(false);
-    expect(content.returnValue).toBe("done");
-    await expect.poll(() => closed.mock.calls).toEqual([["done"]]);
-  });
-
   it("ignores a close event delivered after the dialog opened again", async () => {
     const changed = vi.fn();
     render(<Fixture onChange={changed} />);
@@ -271,32 +231,6 @@ describe("Dialog invoker commands", () => {
     await invokeCommand(opener, content);
     expectOpen(false);
     expect(changed.mock.calls).toEqual([[true]]);
-  });
-
-  it("keeps the first pending close result when its invoker carries no value", async () => {
-    const closed = vi.fn();
-    const { rerender } = render(<Requests open onOpenChange={vi.fn()} onClose={closed} />);
-    const { content, request } = dialogParts();
-    const saved = content.querySelector<HTMLButtonElement>('[value="saved"]')!;
-
-    await invokeCommand(request, content);
-    await invokeCommand(saved, content);
-    rerender(<Requests open={false} onOpenChange={vi.fn()} onClose={closed} />);
-    await expect.poll(() => closed.mock.calls).toEqual([[""]]);
-  });
-
-  it("keeps an earlier pending result when a later request is vetoed", async () => {
-    const closed = vi.fn();
-    const { rerender } = render(<Requests open onOpenChange={vi.fn()} onClose={closed} />);
-    const { content } = dialogParts();
-    const saved = content.querySelector<HTMLButtonElement>('[value="saved"]')!;
-    const other = content.querySelector<HTMLButtonElement>('[value="other"]')!;
-
-    await invokeCommand(saved, content);
-    rerender(<Requests open veto onOpenChange={vi.fn()} onClose={closed} />);
-    await invokeCommand(other, content);
-    rerender(<Requests open={false} onOpenChange={vi.fn()} onClose={closed} />);
-    await expect.poll(() => closed.mock.calls).toEqual([["saved"]]);
   });
 });
 
