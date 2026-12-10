@@ -1,7 +1,7 @@
 import { act } from "react";
 import { page } from "vitest/browser";
 import { describe, expect, it, vi } from "vitest";
-import { render } from "../../test/render.js";
+import { checkValidity, render } from "../../test/render.js";
 import {
   DateRangePicker,
   DateRangePickerEndField,
@@ -31,6 +31,12 @@ describe("date range order validation", () => {
     const submit = page.getByRole("button", { name: "Continue" });
 
     await act(async () => page.elementLocator(end!).fill("2026-09-08"));
+    act(() => start!.focus());
+    expect(checkValidity(form)).toBe(false);
+    expect(document.activeElement).toBe(start);
+    act(() => expect(form.reportValidity()).toBe(false));
+    expect(document.activeElement).toBe(end);
+
     await act(async () => submit.click());
     expect(submitted).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(end);

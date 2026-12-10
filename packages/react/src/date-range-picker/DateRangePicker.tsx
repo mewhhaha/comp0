@@ -162,19 +162,9 @@ export function DateRangePicker({
                 style={visuallyHiddenInputStyle}
                 onChange={() => undefined}
                 onInvalid={(event) => {
-                  if (orderInvalid) {
-                    const field = event.currentTarget.ownerDocument.getElementById(endFieldId);
-                    if (
-                      field instanceof HTMLInputElement &&
-                      !field.disabled &&
-                      field.willValidate
-                    ) {
-                      event.preventDefault();
-                      field.focus();
-                      return;
-                    }
-                  }
-                  focusTriggerOnInvalid(event);
+                  // The visible end field lets the browser handle interactive validation.
+                  if (orderInvalid) event.preventDefault();
+                  else focusTriggerOnInvalid(event);
                 }}
               />
             </>
