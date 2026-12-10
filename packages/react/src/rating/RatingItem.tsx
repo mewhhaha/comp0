@@ -40,7 +40,9 @@ export function RatingItem({
     form: inputProps?.form,
     state: rating.selectedState,
     readValue: (element) => {
-      const group = element.form?.elements.namedItem(element.name);
+      // Standalone ratings already keep their React selection in the back-forward cache.
+      if (!element.form) return rating.value;
+      const group = element.form.elements.namedItem(element.name);
       if (group instanceof RadioNodeList) return Number(group.value);
       return element.checked ? value : 0;
     },

@@ -123,4 +123,15 @@ describe("rating composition", () => {
     assertRating("2", 2);
     expect(onChange).toHaveBeenCalledExactlyOnceWith(4);
   });
+
+  it("preserves a standalone selection when the page is restored", async () => {
+    const { container, user } = setup(<Stars defaultValue={2} />);
+    const selected = container.querySelector<HTMLInputElement>('input[value="4"]')!;
+    await user.click(selected);
+
+    act(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+
+    expect(selected.checked).toBe(true);
+    expect(selected.closest("[data-selected]")).not.toBeNull();
+  });
 });
