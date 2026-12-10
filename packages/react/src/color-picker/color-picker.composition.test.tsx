@@ -1,6 +1,6 @@
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, setup } from "../../test/render.js";
+import { fireKeyDown, render, setup } from "../../test/render.js";
 import { ColorArea } from "./ColorArea.js";
 import { ColorAreaThumb } from "./ColorAreaThumb.js";
 import { ColorPicker } from "./ColorPicker.js";
@@ -254,5 +254,24 @@ describe("color picker validation", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
     await user.keyboard("{Escape}");
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("keeps the typed hex draft while Enter is an IME composition key", async () => {
+    const { container, user, onChange } = renderPicker();
+    await user.click(container.querySelector("button")!);
+    const input = container.querySelector<HTMLInputElement>("input[type='text']")!;
+
+    await user.click(input);
+    await user.clear(input);
+    await user.type(input, "#12");
+    // oxlint-disable-next-line comp0/no-synthetic-events -- userEvent cannot mark a keydown as IME composition.
+    fireKeyDown(input, "Enter", { isComposing: true });
+
+    expect(input.value).toBe("#12");
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+
+    await user.keyboard("{Enter}");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

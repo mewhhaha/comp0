@@ -1,6 +1,6 @@
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, setup } from "../../test/render.js";
+import { fireKeyDown, render, setup } from "../../test/render.js";
 import { ListBox } from "../list-box/ListBox.js";
 import { Tag } from "../tag-group/Tag.js";
 import { TagGroup } from "../tag-group/TagGroup.js";
@@ -239,5 +239,17 @@ describe("tag picker composition", () => {
     expect(new FormData(form).getAll("framework")).toEqual(["react"]);
     expect(container.querySelector("[role='row']")?.textContent).toBe("react");
     expect(input.value).toBe("");
+  });
+
+  it("keeps focus in the input while a Backspace is an IME composition key", async () => {
+    const { container, user } = setup(<FrameworkPicker defaultValue={["react", "vue"]} />);
+    const input = container.querySelector<HTMLInputElement>("input[aria-label='Add framework']")!;
+
+    await user.click(input);
+    // oxlint-disable-next-line comp0/no-synthetic-events -- Safari reports the confirming key as keyCode 229.
+    fireKeyDown(input, "Backspace", { keyCode: 229 });
+
+    expect(document.activeElement).toBe(input);
+    expect(container.querySelectorAll("[role='row']")).toHaveLength(2);
   });
 });

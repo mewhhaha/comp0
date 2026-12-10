@@ -10,7 +10,7 @@ import {
   TextArea,
   TextField,
 } from "../index.js";
-import { setup } from "../../test/render.js";
+import { fireKeyDown, setup } from "../../test/render.js";
 
 function CityOptions() {
   return (
@@ -521,5 +521,33 @@ describe("Autocomplete with a ListBox", () => {
     expect(clicked).toHaveBeenCalledOnce();
     expect(input.value).toBe("ark");
     expect(document.activeElement).toBe(input);
+  });
+
+  it("keeps the active option while an IME composition key is pressed", async () => {
+    const { container, user } = setup(
+      <Autocomplete>
+        <SearchField>
+          <SearchFieldInput aria-label="Framework" />
+        </SearchField>
+        <ListBox aria-label="Frameworks">
+          <ListBoxOption id="react-option" value="react">
+            React
+          </ListBoxOption>
+          <ListBoxOption id="vue-option" value="vue">
+            Vue
+          </ListBoxOption>
+        </ListBox>
+      </Autocomplete>,
+    );
+    const input = container.querySelector<HTMLInputElement>("input")!;
+
+    await user.type(input, "r");
+    expect(input.getAttribute("aria-activedescendant")).toBe("react-option");
+    // oxlint-disable-next-line comp0/no-synthetic-events -- Safari reports the confirming key as keyCode 229.
+    fireKeyDown(input, "ArrowDown", { keyCode: 229 });
+    expect(input.getAttribute("aria-activedescendant")).toBe("react-option");
+
+    await user.keyboard("{ArrowDown}");
+    expect(input.getAttribute("aria-activedescendant")).toBe("vue-option");
   });
 });

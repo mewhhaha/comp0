@@ -1,5 +1,6 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useCollectionNavigation, useControllableState, type Collection } from "@comp0/core";
+import { isComposingKey } from "../internal/ime.js";
 import { AutocompleteContext, type AutocompleteContextValue } from "./autocomplete-shared.js";
 
 export type AutocompleteProps = {
@@ -76,7 +77,7 @@ export function Autocomplete({
   };
 
   const handleInputKeyDown: AutocompleteContextValue["handleInputKeyDown"] = (event) => {
-    if (disableVirtualFocus || event.nativeEvent.isComposing) return;
+    if (disableVirtualFocus || isComposingKey(event)) return;
     if (
       event.key === "ArrowLeft" ||
       event.key === "ArrowRight" ||
