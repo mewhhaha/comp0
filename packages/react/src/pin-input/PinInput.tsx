@@ -111,7 +111,10 @@ export function PinInput({
   };
 
   const clearCharacter = (index: number) => {
-    commit(pinValue.slice(0, index) + pinValue.slice(index + 1));
+    // Edit only the digits shown in enabled fields so a hidden trailing digit cannot reappear.
+    const count = collection.enabledItems().length;
+    const shown = count > 0 ? pinValue.slice(0, count) : pinValue;
+    commit(shown.slice(0, index) + shown.slice(index + 1));
   };
 
   const pasteCode = (index: number, text: string) => {
