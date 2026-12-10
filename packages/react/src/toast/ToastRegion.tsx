@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useCollection } from "@comp0/core";
+import { mayMoveFocus, useBusy } from "../internal/busy.js";
 import { focusableWithin } from "../internal/focusable.js";
 import { useOverlaySurface } from "../internal/overlay/index.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -41,8 +42,11 @@ export function ToastRegion({
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const collection = useCollection();
   const { subscribeDismiss } = context;
+  const busy = useBusy();
   useLayoutEffect(() => {
     return subscribeDismiss((id, pending) => {
+      // A dismissal that is not the user's own (a streamed or timed call) leaves focus alone.
+      if (!mayMoveFocus(busy)) return;
       const toast = collection.get(id)?.element;
       if (!toast?.contains(toast.ownerDocument.activeElement)) return;
 
@@ -59,7 +63,7 @@ export function ToastRegion({
       const restore = restoreFocusRef.current;
       if (restore?.isConnected && !toast.contains(restore)) restore.focus();
     });
-  }, [collection, subscribeDismiss]);
+  }, [busy, collection, subscribeDismiss]);
   const contextRef = useRef(context);
   const pointerPauseRef = useRef(false);
   const focusPauseRef = useRef(false);
