@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { act } from "react";
 import { setup } from "../../test/render.js";
 import { PinInput } from "./PinInput.js";
 import { PinInputField } from "./PinInputField.js";
@@ -174,6 +175,31 @@ describe("pin input composition", () => {
     await user.click(fields[1]!);
     await user.paste("123");
     expect(onChange).toHaveBeenLastCalledWith("9123");
+    expect(document.activeElement).toBe(fields[3]);
+  });
+
+  it("distributes a multi-character replacement delivered in one input event", async () => {
+    const onComplete = vi.fn();
+    const { fields, user } = renderPin({ onComplete });
+    const first = fields[0]!;
+    await user.click(first);
+
+    // userEvent honours maxLength, so it cannot deliver a multi-character replacement
+    // (autofill or IME) in one input event; dispatch the native event directly.
+    act(() => {
+      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      setValue?.call(first, "5678");
+      first.dispatchEvent(
+        new InputEvent("input", {
+          bubbles: true,
+          inputType: "insertReplacementText",
+          data: "5678",
+        }),
+      );
+    });
+
+    expect(fields.map((field) => field.value)).toEqual(["5", "6", "7", "8"]);
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith("5678");
     expect(document.activeElement).toBe(fields[3]);
   });
 
