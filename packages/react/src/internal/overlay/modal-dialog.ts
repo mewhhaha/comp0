@@ -24,6 +24,7 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const dismissingRef = useRef(false);
+  const stateCloseEvents = useRef(0);
   const wasOpenRef = useRef(false);
   const composedRef = useComposedRefs(dialogRef, ref);
   const busy = useBusy();
@@ -46,8 +47,11 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
     }
     if (!wasOpenRef.current) return;
     wasOpenRef.current = false;
-    if (element.open && typeof element.close === "function") element.close();
-    else element.removeAttribute("open");
+    if (element.open && typeof element.close === "function") {
+      // The eventual native event acknowledges a change the owner already made.
+      stateCloseEvents.current += 1;
+      element.close();
+    } else element.removeAttribute("open");
     restoreFocusRef.current?.focus();
   }, [open, busy]);
 
@@ -71,6 +75,11 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       // Likewise a nested dialog's close must not close or refocus this one.
       if (event.target !== event.currentTarget) return;
       onClose?.(event);
+      if (stateCloseEvents.current > 0) {
+        stateCloseEvents.current -= 1;
+        return;
+      }
+      if (event.currentTarget.open) return;
       if (open && !dismissingRef.current) setOpen(false);
       restoreFocusRef.current?.focus();
     },

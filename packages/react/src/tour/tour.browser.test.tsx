@@ -33,4 +33,35 @@ describe("Tour browser behavior", () => {
     expect(activated).not.toHaveBeenCalled();
     unmount();
   });
+
+  it("ignores an earlier close event when the target has already returned", async () => {
+    const changed = vi.fn();
+    const steps = [{ target: "changing", title: "Current step" }];
+    const example = (present: boolean) => (
+      <Tour steps={steps} defaultValue={0} onChange={changed}>
+        {present && <div data-tour-target="changing">Target</div>}
+        <TourContent aria-label="Tour step">Current step</TourContent>
+      </Tour>
+    );
+    const warning = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { rerender, unmount } = render(example(true));
+    const element = document.querySelector<HTMLDialogElement>('dialog[aria-label="Tour step"]')!;
+    expect(element.open).toBe(true);
+
+    await act(async () => rerender(example(false)));
+    expect(element.open).toBe(false);
+    await act(async () => rerender(example(true)));
+    expect(element.open).toBe(true);
+    // Model the browser delivering the previous close after the new opening.
+    await act(async () => {
+      element.dispatchEvent(new Event("close"));
+    });
+    expect(changed).not.toHaveBeenCalled();
+    expect(element.open).toBe(true);
+    expect(
+      document.querySelector('[data-tour-target="changing"]')?.hasAttribute("data-tour-active"),
+    ).toBe(true);
+    unmount();
+    warning.mockRestore();
+  });
 });
