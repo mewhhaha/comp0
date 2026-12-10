@@ -285,4 +285,35 @@ describe("pin input composition", () => {
     await user.keyboard("{Backspace}");
     expect(onChange).not.toHaveBeenCalled();
   });
+  it.each([false, true])(
+    "resets uncontrolled digits for an external form (%s)",
+    async (external) => {
+      const pin = (
+        <PinInput name="pin" form={external ? "pin-form" : undefined} defaultValue="12">
+          <PinInputField aria-label="Digit 1" />
+          <PinInputField aria-label="Digit 2" />
+        </PinInput>
+      );
+      const { container, user } = setup(
+        <>
+          <form id="pin-form">
+            {!external && pin}
+            <button type="reset">Reset</button>
+          </form>
+          {external && pin}
+        </>,
+      );
+      const form = container.querySelector("form")!;
+      const first = container.querySelector<HTMLInputElement>("input[aria-label='Digit 1']")!;
+      const second = container.querySelector<HTMLInputElement>("input[aria-label='Digit 2']")!;
+      await user.click(first);
+      await user.keyboard("9");
+      expect(first.value).toBe("9");
+      expect(new FormData(form).get("pin")).toBe("92");
+
+      await user.click(form.querySelector("button")!);
+      expect([first.value, second.value]).toEqual(["1", "2"]);
+      expect(new FormData(form).get("pin")).toBe("12");
+    },
+  );
 });

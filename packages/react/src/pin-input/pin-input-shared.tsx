@@ -8,6 +8,7 @@ export type PinInputContextValue = {
   type: PinInputType;
   mask: boolean;
   disabled: boolean;
+  form: string | undefined;
   collection: Collection;
   /** Field keys in document order; a field's position in it is its character index. */
   order: string[];

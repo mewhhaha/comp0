@@ -27,12 +27,14 @@ function FrameworkPicker({
   defaultValue,
   onChange,
   name,
+  form,
   disabled,
 }: {
   value?: string[] | undefined;
   defaultValue?: string[] | undefined;
   onChange?: ((value: string[]) => void) | undefined;
   name?: string | undefined;
+  form?: string | undefined;
   disabled?: boolean | undefined;
 }) {
   return (
@@ -41,6 +43,7 @@ function FrameworkPicker({
       defaultValue={defaultValue}
       onChange={onChange}
       name={name}
+      form={form}
       disabled={disabled}
     >
       {({ value: selected }) => (
@@ -215,5 +218,26 @@ describe("tag picker composition", () => {
     await user.click(container.querySelector<HTMLElement>("[role='option'][data-value='vue']")!);
     expect(changed).not.toHaveBeenCalled();
     expect(container.querySelectorAll("[role='row']")).toHaveLength(2);
+  });
+  it("resets tags and the draft query through an external form", async () => {
+    const { container, user } = setup(
+      <>
+        <form id="framework-form">
+          <button type="reset">Reset</button>
+        </form>
+        <FrameworkPicker defaultValue={["react"]} name="framework" form="framework-form" />
+      </>,
+    );
+    const form = container.querySelector("form")!;
+    const input = container.querySelector<HTMLInputElement>("input[aria-label='Add framework']")!;
+    await user.click(container.querySelector<HTMLElement>("[role='option'][data-value='vue']")!);
+    await user.type(input, "draft");
+    expect(new FormData(form).getAll("framework")).toEqual(["react", "vue"]);
+    expect(input.value).toBe("draft");
+
+    await user.click(form.querySelector("button")!);
+    expect(new FormData(form).getAll("framework")).toEqual(["react"]);
+    expect(container.querySelector("[role='row']")?.textContent).toBe("react");
+    expect(input.value).toBe("");
   });
 });

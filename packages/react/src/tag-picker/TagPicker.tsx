@@ -190,6 +190,7 @@ export function TagPicker({
           value={{
             ...state,
             disabled: resolvedDisabled,
+            form,
             inputRef,
             addOption,
             registerOptionLabel,
