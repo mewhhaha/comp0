@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, Profiler } from "react";
 import { describe, expect, it } from "vitest";
 import { render } from "../../test/render.js";
 import { mockPointerGeometry, renderInventory } from "../../test/inventory-fixtures.js";
@@ -9,6 +9,39 @@ import { InventoryPreview } from "./InventoryPreview.js";
 import { InventoryResizeHandle } from "./InventoryResizeHandle.js";
 
 describe("inventory pointer gestures", () => {
+  it("does not re-render while the pointer stays inside one cell", () => {
+    let commits = 0;
+    const { container } = render(
+      <Profiler id="inventory" onRender={() => commits++}>
+        <Inventory
+          columns={3}
+          rows={1}
+          defaultValue={[{ value: "card", column: 1, row: 1, columnSpan: 1, rowSpan: 1 }]}
+        >
+          <InventoryItem value="card">
+            <InventoryMoveHandle />
+          </InventoryItem>
+        </Inventory>
+      </Profiler>,
+    );
+    const handle = container.querySelector("button")!;
+    mockPointerGeometry(container.querySelector("ol")!, handle, { width: 300, height: 100 });
+    const pointer = (type: string, clientX: number) => {
+      act(() => {
+        handle.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX }));
+      });
+    };
+
+    pointer("pointerdown", 0);
+    pointer("pointermove", 101);
+    // React may render once more before it bails out of an unchanged state update.
+    pointer("pointermove", 102);
+    const settled = commits;
+    pointer("pointermove", 103);
+    pointer("pointermove", 120);
+    expect(commits).toBe(settled);
+  });
+
   it("moves with captured pointer geometry and restores a cancelled layout", async () => {
     const { container, onChange } = renderInventory();
     const inventory = container.querySelector<HTMLOListElement>("ol")!;

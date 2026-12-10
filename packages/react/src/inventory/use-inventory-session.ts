@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { type InventoryInteraction, type InventoryLayoutEntry } from "./inventory-layout.js";
+import {
+  hasSamePlacement,
+  type InventoryInteraction,
+  type InventoryLayoutEntry,
+} from "./inventory-layout.js";
 
 /**
  * The visible state of the move or resize in progress: which item and kind,
@@ -21,7 +25,8 @@ export function useInventorySession() {
   };
 
   const preview = (entry: InventoryLayoutEntry, invalid: boolean) => {
-    setPreviewEntry(entry);
+    // Every pointer move builds a fresh entry; keep the old one while the placement is unchanged.
+    if (!previewEntry || !hasSamePlacement(previewEntry, entry)) setPreviewEntry(entry);
     setPreviewInvalid(invalid);
   };
 

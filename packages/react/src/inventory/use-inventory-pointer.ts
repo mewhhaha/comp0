@@ -114,11 +114,12 @@ export function useInventoryPointer(
     if (!update) return;
     current.previewInvalid = update.status === "invalid";
     session.preview(update.entry, current.previewInvalid);
+    if (hasSamePlacement(current.latestEntry, update.entry)) return;
     if (update.status === "changed" && update.layout) {
       setLayout(update.layout);
       current.latestEntry = update.entry;
     }
-    if (update.status === "unchanged" && !hasSamePlacement(current.latestEntry, update.entry)) {
+    if (update.status === "unchanged") {
       setLayout(current.layout);
       current.latestEntry = update.entry;
     }
