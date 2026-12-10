@@ -57,8 +57,7 @@ export function RangeCalendar({
     defaultValue: defaultValue ?? ["", ""],
     onChange,
   });
-  const adoptsPicker =
-    picker !== null && value === undefined && defaultValue === undefined && onChange === undefined;
+  const adoptsPicker = picker !== null && value === undefined && defaultValue === undefined;
   let range = ownValue;
   if (adoptsPicker && picker) range = picker.value;
   const [start, end] = range;
@@ -86,7 +85,9 @@ export function RangeCalendar({
 
   const setRange = (next: DateRange) => {
     if (adoptsPicker && picker) {
+      const changed = next[0] !== picker.value[0] || next[1] !== picker.value[1];
       picker.setValue(next);
+      if (changed) onChange?.(next);
       return;
     }
     setOwnValue(next);

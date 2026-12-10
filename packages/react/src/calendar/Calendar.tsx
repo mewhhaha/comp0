@@ -45,8 +45,7 @@ export function Calendar({
     defaultValue: defaultValue ?? "",
     onChange,
   });
-  const adoptsPicker =
-    picker !== null && value === undefined && defaultValue === undefined && onChange === undefined;
+  const adoptsPicker = picker !== null && value === undefined && defaultValue === undefined;
   let selected = ownValue;
   if (adoptsPicker && picker) selected = picker.value;
   const today = todayISODate();
@@ -69,7 +68,9 @@ export function Calendar({
 
   const setValue = (iso: string) => {
     if (adoptsPicker && picker) {
+      const changed = iso !== picker.value;
       picker.setValue(iso);
+      if (changed) onChange?.(iso);
       return;
     }
     setOwnValue(iso);
