@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useCollection } from "@comp0/core";
+import { focusableWithin } from "../internal/focusable.js";
 import { useOverlaySurface } from "../internal/overlay/index.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { ToastRegionContext, useToastContext, type ToastRecord } from "./toast-shared.js";
@@ -39,6 +40,26 @@ export function ToastRegion({
   const context = useToastContext("ToastRegion");
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const collection = useCollection();
+  const { subscribeDismiss } = context;
+  useLayoutEffect(() => {
+    return subscribeDismiss((id, pending) => {
+      const toast = collection.get(id)?.element;
+      if (!toast?.contains(toast.ownerDocument.activeElement)) return;
+
+      const items = collection.items();
+      const index = items.findIndex((item) => item.key === id);
+      const neighbors = [...items.slice(index + 1), ...items.slice(0, index).reverse()];
+      for (const { key, element } of neighbors) {
+        if (pending.has(key) || !element?.isConnected) continue;
+        for (const candidate of focusableWithin(element)) {
+          candidate.focus();
+          if (candidate.ownerDocument.activeElement === candidate) return;
+        }
+      }
+      const restore = restoreFocusRef.current;
+      if (restore?.isConnected && !toast.contains(restore)) restore.focus();
+    });
+  }, [collection, subscribeDismiss]);
   const contextRef = useRef(context);
   const pointerPauseRef = useRef(false);
   const focusPauseRef = useRef(false);
@@ -71,7 +92,7 @@ export function ToastRegion({
   if (!mounted) return null;
   const Part = partElement(as, "div");
   return (
-    <ToastRegionContext value={{ collection, regionRef, restoreFocusRef }}>
+    <ToastRegionContext value={{ collection }}>
       <Part
         data-comp0="toast-region"
         {...props}

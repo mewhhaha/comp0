@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
+import { useLayoutEffect, useState, type ComponentProps } from "react";
 import { composeRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
@@ -13,7 +13,6 @@ export type ToastProps = ComponentProps<"div"> &
   };
 
 export function Toast({ as, children, ref, toast, ...props }: ToastProps) {
-  const itemRef = useRef<HTMLDivElement | null>(null);
   const [element, setElement] = useState<HTMLElement | null>(null);
   const collection = useOptionalToastRegionContext()?.collection;
   const id = toast.id;
@@ -30,11 +29,11 @@ export function Toast({ as, children, ref, toast, ...props }: ToastProps) {
   // browsers announce that reliably for toasts appended one at a time.
   const Part = partElement(as, "div");
   return (
-    <ToastItemContext value={{ itemRef, toast }}>
+    <ToastItemContext value={{ toast }}>
       <Part
         data-comp0="toast"
         {...props}
-        ref={composeRefs(itemRef, setElement, ref)}
+        ref={composeRefs(setElement, ref)}
         role={role}
         data-kind={toast.kind}
       >

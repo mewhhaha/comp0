@@ -1,4 +1,4 @@
-import { act, type ReactNode } from "react";
+import { act, useRef, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { setup } from "../../test/render.js";
 import { Toast } from "./Toast.js";
@@ -24,11 +24,23 @@ function App() {
         {(toast) => (
           <Toast toast={toast}>
             {toast.content}
+            <button type="button" disabled>
+              Disabled action
+            </button>
             <ToastClose />
           </Toast>
         )}
       </ToastRegion>
     </ToastProvider>
+  );
+}
+
+function DismissAction({ id }: { id: string }) {
+  const { dismiss } = useToast();
+  return (
+    <button type="button" onClick={() => dismiss(id)}>
+      Dismiss via API
+    </button>
   );
 }
 
@@ -61,6 +73,83 @@ describe("toast dismissal", () => {
 
     expect(document.querySelectorAll("[role='status']")).toHaveLength(1);
     expect(document.activeElement).toBe(buttons[1]);
+  });
+
+  it("restores outside focus when a focused toast action calls dismiss", async () => {
+    const { getByRole, user } = setup(
+      <ToastProvider>
+        <NotifyButton content="Saved" />
+        <ToastRegion>
+          {(toast) => (
+            <Toast toast={toast}>
+              <DismissAction id={toast.id} />
+            </Toast>
+          )}
+        </ToastRegion>
+      </ToastProvider>,
+    );
+    const notify = getByRole("button", { name: "Notify" });
+    await user.click(notify);
+    const action = getByRole("button", { name: "Dismiss via API" });
+    act(() => action.focus());
+    await user.keyboard("{Enter}");
+
+    expect(action.isConnected).toBe(false);
+    expect(document.activeElement).toBe(notify);
+  });
+
+  it("skips a previously dismissed toast when two dismissals are batched", async () => {
+    function Notifications() {
+      const { notify, dismiss } = useToast();
+      const lastTwo = useRef<string[]>([]);
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              notify("First", { timeout: null });
+              lastTwo.current = [
+                notify("Second", { timeout: null }),
+                notify("Third", { timeout: null }),
+              ];
+            }}
+          >
+            Notify three
+          </button>
+          <ToastRegion>
+            {(toast) => {
+              let action = <ToastClose aria-label={`Close ${toast.content}`} />;
+              if (toast.content === "Second") {
+                action = (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      for (const id of lastTwo.current) dismiss(id);
+                    }}
+                  >
+                    Dismiss two
+                  </button>
+                );
+              }
+              return <Toast toast={toast}>{action}</Toast>;
+            }}
+          </ToastRegion>
+        </>
+      );
+    }
+    const { user, getByRole, queryByRole } = setup(
+      <ToastProvider>
+        <Notifications />
+      </ToastProvider>,
+    );
+    await user.click(getByRole("button", { name: "Notify three" }));
+    const dismiss = getByRole("button", { name: "Dismiss two" });
+    act(() => dismiss.focus());
+    await user.keyboard("{Enter}");
+
+    expect(queryByRole("button", { name: "Dismiss two" })).toBeNull();
+    expect(queryByRole("button", { name: "Close Third" })).toBeNull();
+    expect(document.activeElement).toBe(getByRole("button", { name: "Close First" }));
   });
 
   it("dismissing an unfocused toast leaves focus alone", async () => {
