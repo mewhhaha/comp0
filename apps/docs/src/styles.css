@@ -1,4 +1,20 @@
 @import "tailwindcss";
+
+dialog.contain-modal-scroll:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.contain-modal-scroll:modal::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Some engines pass backdrop scrolling to the root even when it is contained. */
+html:has(dialog.contain-modal-scroll:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 @font-face {
   font-family: "Inter Variable";
   font-style: normal;
