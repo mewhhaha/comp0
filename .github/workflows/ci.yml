@@ -14,10 +14,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # One place to bump when Playwright moves; the browser cache key follows the lockfile.
-  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.playwright-browsers
-
 jobs:
   static:
     name: Format, lint, typecheck
@@ -60,6 +56,11 @@ jobs:
   browser:
     name: Browser tests
     runs-on: ubuntu-latest
+    # Playwright's image holds the browsers' system libraries, so no job depends on the runner's
+    # apt mirrors. Bump it with Playwright in pnpm-workspace.yaml.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-resolute@sha256:b12142793c89073ba625e38174cb5b5b3229b67ab03748cba8e304acf352029b
+      options: --user 1001 --ipc=host
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
@@ -73,13 +74,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@v6.1.0
-        id: playwright-cache
-        with:
-          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install chromium
       - run: pnpm test:browser
 
   package:
@@ -116,6 +112,10 @@ jobs:
     name: Docs runtime (Playwright, ${{ matrix.browser }})
     needs: package
     runs-on: ubuntu-latest
+    # Keep in step with the image in the browser job.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-resolute@sha256:b12142793c89073ba625e38174cb5b5b3229b67ab03748cba8e304acf352029b
+      options: --user 1001 --ipc=host
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -138,13 +138,8 @@ jobs:
           name: docs-build
           # The artifact holds the output directory's contents, so put them back where they were.
           path: apps/docs/.cloudflare/output
-      - uses: actions/cache@v6.1.0
-        with:
-          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
-          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('pnpm-lock.yaml') }}
-      # --with-deps installs the engine's system libraries, which the browser cache does not hold.
       - name: Install ${{ matrix.browser }}
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+        run: pnpm exec playwright install ${{ matrix.browser }}
       - run: pnpm test:e2e --project ${{ matrix.browser }}
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
