@@ -124,6 +124,10 @@ export function PinInput({
   };
 
   const Part = partElement(as, "div");
+  // Only the digits shown in enabled fields are submitted; a longer controlled value is kept.
+  let submitted = pinValue;
+  if (order !== null) submitted = pinValue.slice(0, order.length);
+
   return (
     <PinInputContext
       value={{
@@ -143,12 +147,7 @@ export function PinInput({
       <Part {...props} role="group" data-disabled={dataAttr(resolvedDisabled)}>
         <>
           {children}
-          <FormValue
-            name={name}
-            form={form}
-            value={order === null ? pinValue : pinValue.slice(0, order.length)}
-            disabled={resolvedDisabled}
-          />
+          <FormValue name={name} form={form} value={submitted} disabled={resolvedDisabled} />
         </>
       </Part>
     </PinInputContext>
