@@ -184,6 +184,8 @@ describe("pin input composition", () => {
     const first = fields[0]!;
     await user.click(first);
 
+    // userEvent honours maxLength, so it cannot deliver a multi-character replacement
+    // (autofill or IME) in one input event; dispatch the native event directly.
     act(() => {
       const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
       setValue?.call(first, "5678");
