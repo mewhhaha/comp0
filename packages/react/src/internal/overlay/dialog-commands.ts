@@ -13,9 +13,9 @@ type DialogRequests = {
  * Routes native opening and invoker commands (`commandfor` + `command`) aimed at a modal dialog
  * to its owner, so the owner's state performs them and may reject them. An unrequested native
  * open is cancelled in `beforetoggle`, which runs only after every `command` listener let the
- * default action proceed, so a listener that cancels `show-modal` still vetoes it. `close`
- * is cancelled and reported when this listener runs, and a later `command` listener cannot
- * veto it. `request-close` keeps its native default action, which fires `cancel` next.
+ * default action proceed, so a listener that cancels `show-modal` still vetoes it. `close` has
+ * no such event, so its command is handled after every other `command` listener and left alone
+ * if one cancelled it. `request-close` keeps its native default action, which fires `cancel` next.
  */
 export function listenDialogCommands(dialog: HTMLDialogElement, requests: DialogRequests) {
   function onBeforeToggle(nativeEvent: Event) {
@@ -36,10 +36,17 @@ export function listenDialogCommands(dialog: HTMLDialogElement, requests: Dialog
       requests.requestClose(invoker);
     }
   }
+  function onCommandCapture(event: Event) {
+    if (event.target !== dialog) return;
+    // Moves the listener behind any added since, so it sees whether they cancelled the command.
+    dialog.removeEventListener("command", onCommand);
+    dialog.addEventListener("command", onCommand);
+  }
   dialog.addEventListener("beforetoggle", onBeforeToggle);
-  dialog.addEventListener("command", onCommand);
+  dialog.addEventListener("command", onCommandCapture, true);
   return () => {
     dialog.removeEventListener("beforetoggle", onBeforeToggle);
+    dialog.removeEventListener("command", onCommandCapture, true);
     dialog.removeEventListener("command", onCommand);
   };
 }

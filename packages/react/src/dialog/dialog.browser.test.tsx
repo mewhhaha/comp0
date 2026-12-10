@@ -222,6 +222,27 @@ describe("Dialog invoker commands", () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
+  it("lets a command listener added after mount veto a close", async () => {
+    const changed = vi.fn();
+    render(<Fixture onChange={changed} />);
+    const { content, opener, closer, expectOpen } = dialogParts();
+    await invokeCommand(opener, content);
+    expectOpen(true);
+    await invokeCommand(closer, content);
+    expectOpen(false);
+    await invokeCommand(opener, content);
+    changed.mockClear();
+
+    content.addEventListener("command", (event) => event.preventDefault(), { once: true });
+    await invokeCommand(closer, content);
+    expectOpen(true);
+    expect(changed).not.toHaveBeenCalled();
+
+    await invokeCommand(closer, content);
+    expectOpen(false);
+    expect(changed.mock.calls).toEqual([[false]]);
+  });
+
   it("restores focus to the button that opened the dialog, not a rejected invoker", async () => {
     const changed = vi.fn();
     const { rerender } = render(<Requests open={false} onOpenChange={changed} />);
