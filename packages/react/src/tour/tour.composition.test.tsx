@@ -1,3 +1,4 @@
+import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, setup } from "../../test/render.js";
 import { Tour } from "./Tour.js";
@@ -69,6 +70,43 @@ describe("Tour composition", () => {
     expect(overlay.dataset["target"]).toBe("create");
     expect(overlay.dataset["step"]).toBe("1");
     expect(overlay.style.getPropertyValue("position-area")).toBe("right");
+  });
+
+  it("binds a late target and transfers the anchor when it is replaced", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const renderTour = (generation?: number) => (
+        <Tour steps={[{ target: "late", title: "Find the target" }]} defaultValue={0}>
+          {generation !== undefined && (
+            <button type="button" key={generation} data-tour-target="late">
+              Target {generation}
+            </button>
+          )}
+          <TourContent aria-label="Project tour">Step</TourContent>
+        </Tour>
+      );
+      const { container, rerender } = render(renderTour());
+      const overlay = document.querySelector<HTMLDialogElement>("[data-comp0='tour-content']")!;
+      expect(overlay.open).toBe(false);
+
+      await act(async () => rerender(renderTour(1)));
+      const original = container.querySelector<HTMLElement>("[data-tour-target]")!;
+      const anchor = original.style.getPropertyValue("anchor-name");
+      expect(anchor).toMatch(/^--comp0-anchor-/);
+      expect(original.hasAttribute("data-tour-active")).toBe(true);
+      expect(overlay.open).toBe(true);
+
+      await act(async () => rerender(renderTour(2)));
+      const replacement = container.querySelector<HTMLElement>("[data-tour-target]")!;
+      expect(replacement).not.toBe(original);
+      expect(original.hasAttribute("data-tour-active")).toBe(false);
+      expect(original.style.getPropertyValue("anchor-name")).toBe("");
+      expect(replacement.hasAttribute("data-tour-active")).toBe(true);
+      expect(replacement.style.getPropertyValue("anchor-name")).toBe(anchor);
+      expect(overlay.open).toBe(true);
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it("finishes on the last step and restores focus to the tour trigger", async () => {
