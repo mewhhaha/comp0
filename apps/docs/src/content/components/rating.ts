@@ -13,11 +13,11 @@ export default component({
       "Add one RatingItem per step with its number as value and a star glyph as children.",
     behavior:
       "Style the stars through [data-active], which covers every step up to the hovered or selected one; use readOnly to display a score without allowing changes.",
-    code: '<Rating name="stay" defaultValue={3}>\n  <RatingItem value={1} inputProps={{ "aria-label": "1 of 5 stars" }}>\n    ★\n  </RatingItem>\n</Rating>;',
+    code: '<Rating aria-label="Rate your stay" name="stay" defaultValue={3}>\n  <RatingItem value={1} inputProps={{ "aria-label": "1 of 5 stars" }}>\n    ★\n  </RatingItem>\n</Rating>;',
   },
   imports: ["Rating", "RatingItem"],
   snippet:
-    '<Rating name="stay" defaultValue={3}>\n  <RatingItem value={1}>★</RatingItem>\n  <RatingItem value={2}>★</RatingItem>\n  <RatingItem value={3}>★</RatingItem>\n</Rating>;',
+    '<Rating aria-label="Rate your stay" name="stay" defaultValue={3}>\n  <RatingItem value={1}>★</RatingItem>\n  <RatingItem value={2}>★</RatingItem>\n  <RatingItem value={3}>★</RatingItem>\n</Rating>;',
   parts: [
     p("Rating", "root", "Container that names and manages the star radios.", true, false, [
       prop("name", "string", "Shared submission name for the item radios; generated when absent."),
@@ -58,6 +58,7 @@ export default component({
   ],
   form: "The checked radio submits Rating.name and its value.",
   accessibility: [
+    "Rating is a radiogroup: name it with aria-label, or point aria-labelledby at its visible label.",
     "Give each hidden radio a spoken name such as 3 of 5 stars via inputProps.",
     "Show the picked score with more than color; the glyphs themselves should fill.",
     "Use readOnly for a score people can inspect but not change; it stays focusable.",

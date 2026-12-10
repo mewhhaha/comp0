@@ -35,6 +35,12 @@ describe("rating composition", () => {
     expect(new FormData(container.querySelector("form")!).get("stay")).toBe("3");
   });
 
+  it("exposes the stars as one named radio group", () => {
+    const { getByRole } = render(<Stars />);
+    const group = getByRole("radiogroup", { name: "Rate your stay" });
+    expect(group.querySelectorAll("input[type='radio']")).toHaveLength(5);
+  });
+
   it("selects a new rating uncontrolled and reports the number", async () => {
     const onChange = vi.fn();
     const { container, user } = setup(<Stars defaultValue={1} onChange={onChange} />);

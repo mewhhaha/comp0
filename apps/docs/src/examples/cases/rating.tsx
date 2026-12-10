@@ -1,15 +1,25 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Rating, RatingItem } from "@comp0/react";
 
 export function Example() {
   const [stars, setStars] = useState(3);
+  const labelId = useId();
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100">
+      <span
+        id={labelId}
+        className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100"
+      >
         Rate your stay
       </span>
-      <Rating className="flex w-fit" name="stay" value={stars} onChange={setStars}>
+      <Rating
+        aria-labelledby={labelId}
+        className="flex w-fit"
+        name="stay"
+        value={stars}
+        onChange={setStars}
+      >
         {[1, 2, 3, 4, 5].map((star) => (
           <RatingItem
             key={star}
