@@ -40,6 +40,9 @@ export function VideoReview({
   ...props
 }: VideoReviewProps) {
   const media = useRef<HTMLVideoElement | null>(null);
+  // WebKit keeps reporting the previous currentTime until a seek finishes, so the
+  // requested position stands in for it until the matching seeked event.
+  const pendingSeek = useRef<number | null>(null);
   const [{ duration, time }, setTiming] = useState(emptyMedia);
   const [draft, setDraft] = useState(firstFrame);
   const [selected, setSelected] = useControllableState({ value, defaultValue, onChange });
@@ -65,6 +68,7 @@ export function VideoReview({
       for (const event of mediaEvents) element.removeEventListener(event, sync);
       if (media.current === element) {
         media.current = null;
+        pendingSeek.current = null;
         setTiming(emptyMedia);
       }
     };
@@ -74,6 +78,7 @@ export function VideoReview({
     const video = media.current;
     if (!video || duration === 0) return;
     const target = clipTime(next, duration);
+    pendingSeek.current = video.currentTime === target && !video.seeking ? null : target;
     video.currentTime = target;
     setTiming({ duration, time: target });
   }
@@ -82,7 +87,11 @@ export function VideoReview({
     const video = media.current;
     if (!video || duration === 0) return;
     video.pause();
-    const next = captureAnnotation(draft, edge, clipTime(video.currentTime, duration));
+    const next = captureAnnotation(
+      draft,
+      edge,
+      clipTime(pendingSeek.current ?? video.currentTime, duration),
+    );
     setDraft(next);
     onCreate?.(next);
   }
