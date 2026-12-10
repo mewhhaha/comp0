@@ -104,6 +104,28 @@ describe("pin input composition", () => {
     expect(document.activeElement).toBe(fields[0]);
   });
 
+  it("preserves read-only digits on Backspace and paste while allowing arrow navigation", async () => {
+    const onChange = vi.fn();
+    const { user, getByRole } = setup(
+      <PinInput aria-label="Verification code" defaultValue="12" onChange={onChange}>
+        <PinInputField aria-label="Digit 1" readOnly />
+        <PinInputField aria-label="Digit 2" readOnly />
+      </PinInput>,
+    );
+    const first = getByRole("textbox", { name: "Digit 1" });
+    const second = getByRole("textbox", { name: "Digit 2" });
+    await user.click(first);
+    await user.keyboard("{Backspace}");
+    await user.paste("98");
+
+    expect(first).toHaveProperty("value", "1");
+    expect(second).toHaveProperty("value", "2");
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(second);
+  });
+
   it("mirrors field arrows in right-to-left layouts", async () => {
     const { container, fields, user } = renderPin();
     container.querySelector<HTMLElement>("[role='group']")!.style.direction = "rtl";
