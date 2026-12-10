@@ -5,7 +5,7 @@ import { useConnectContext } from "./connect-shared.js";
 export type ConnectLinesProps = Omit<ComponentProps<"svg">, "children">;
 
 export function ConnectLines({ ref, ...props }: ConnectLinesProps) {
-  const { connections, ports, element } = useConnectContext("ConnectLines");
+  const { connections, ports, portCollection, element } = useConnectContext("ConnectLines");
   const [svg, setSvg] = useState<SVGSVGElement | null>(null);
   const [paths, setPaths] = useState<{ from: string; to: string; d: string }[]>([]);
 
@@ -18,8 +18,8 @@ export function ConnectLines({ ref, ...props }: ConnectLinesProps) {
       const matrix = svg!.getScreenCTM()?.inverse();
       if (!matrix) return;
       const next = connections.flatMap(({ from, to }) => {
-        const output = ports.find((port) => port.direction === "output" && port.value === from);
-        const input = ports.find((port) => port.direction === "input" && port.value === to);
+        const output = portCollection.get(`output:${from}`);
+        const input = portCollection.get(`input:${to}`);
         if (!output || !input) return [];
         const outputBounds = output.element.getBoundingClientRect();
         const inputBounds = input.anchor.getBoundingClientRect();
@@ -82,7 +82,7 @@ export function ConnectLines({ ref, ...props }: ConnectLinesProps) {
       element.ownerDocument.removeEventListener("scroll", schedule, true);
       window.cancelAnimationFrame(frame);
     };
-  }, [connections, ports, element, svg]);
+  }, [connections, ports, portCollection, element, svg]);
 
   return (
     <svg
