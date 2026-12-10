@@ -1,3 +1,6 @@
+import collectionNavigationSource from "../examples/recipes/collection-navigation.tsx?raw";
+import pressAndFocusSource from "../examples/recipes/press-and-focus.tsx?raw";
+import typeaheadSource from "../examples/recipes/typeahead.tsx?raw";
 import type { LearnDoc } from "./types.js";
 
 export const learnDocs: LearnDoc[] = [
@@ -257,6 +260,43 @@ export const learnDocs: LearnDoc[] = [
           "ListBox, GridList, TabList, and Menubar decide which item is the tab stop before the browser has any elements to look at. To do that, on the server and while hydrating they render their children once more inside a hidden div, where items only report themselves. The div is removed after hydration. Your own components between the root and its items therefore render twice and must be pure, and a hard-coded id inside them appears twice in server HTML until hydration. Do not render these parts as table elements on the server, because a div is not valid there. If a Suspense boundary sits among the items, two items can be tab stops until that boundary hydrates.",
         code: '<ListBox aria-label="Fruit" defaultValue="plum">\n  {/* Rendered twice on the server: keep it free of side effects */}\n  <Section>\n    <ListBoxOption value="apple">Apple</ListBoxOption>\n    <ListBoxOption value="plum">Plum</ListBoxOption>\n  </Section>\n</ListBox>;',
         language: "tsx",
+      },
+    ],
+  },
+  {
+    slug: "interaction-hooks",
+    order: 8,
+    title: "Core interaction hooks",
+    summary: "Add interaction state and keyboard navigation to controls you own.",
+    sections: [
+      {
+        id: "press-and-focus",
+        title: "Style press and keyboard focus",
+        explanation:
+          "Tab to the button and hold Space. useFocusRing exposes keyboard focus and usePress exposes the held press. The native button still fires its click when you release Space. Use CSS :focus-visible and :active when you only need to style the button itself.",
+        code: pressAndFocusSource.trimEnd(),
+        language: "tsx",
+        demo: "press-and-focus",
+      },
+      {
+        id: "collection-navigation",
+        title: "Move focus inside a toolbar",
+        explanation:
+          "Tab into the alignment toolbar, then use Left, Right, Home, or End to move. The resolver returns an item key. Your toolbar focuses the button and updates its one tab stop. Space or Enter still activates the native button.",
+        code: collectionNavigationSource.trimEnd(),
+        language: "tsx",
+        note: "Toolbar already supplies arrow navigation when you use the comp0 component.",
+        demo: "collection-navigation",
+      },
+      {
+        id: "typeahead",
+        title: "Find an item by its visible text",
+        explanation:
+          "Focus one of the shortcuts and type di to reach Dialog. useTypeaheadSearch accumulates printable keys briefly and findTypeaheadMatch searches enabled labels. The links keep their native Tab order and Enter navigation.",
+        code: typeaheadSource.trimEnd(),
+        language: "tsx",
+        note: "Native select already searches its options with printable keys. ListBox and Menu also provide typeahead.",
+        demo: "typeahead",
       },
     ],
   },

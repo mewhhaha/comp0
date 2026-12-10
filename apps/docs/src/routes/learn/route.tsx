@@ -2,6 +2,7 @@ import { Link, redirect } from "react-router";
 import {
   Callout,
   CodeBlock,
+  CoreHookRecipe,
   DesktopOutline,
   InlineOutline,
   LessonPager,
@@ -88,6 +89,11 @@ export function ServerComponent({ params }: LearnRouteProps) {
               <p className="mt-3 max-w-[66ch] text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
                 {section.explanation}
               </p>
+              {section.demo && (
+                <div className="mt-6">
+                  <CoreHookRecipe name={section.demo} />
+                </div>
+              )}
               {section.code && (
                 <CodeBlock
                   className="mt-6"

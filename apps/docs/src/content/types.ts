@@ -122,6 +122,7 @@ type LearnSection = {
   language?: CodeLanguage | undefined;
   note?: string | undefined;
   links?: DocLink[] | undefined;
+  demo?: "press-and-focus" | "collection-navigation" | "typeahead" | undefined;
 };
 
 export type LearnDoc = {

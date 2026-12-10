@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.17.0",
+    "@comp0/core": "workspace:*",
     "@comp0/genui": "workspace:*",
     "@comp0/react": "workspace:*",
     "@fontsource-variable/inter": "5.3.1",
