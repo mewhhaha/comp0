@@ -19,7 +19,11 @@ export function DateRangePickerStartField({ disabled, ...props }: DateRangePicke
         setValue: picker.setStart,
       }}
     >
-      <DateField {...props} disabled={Boolean(disabled || picker.disabled)} />
+      <DateField
+        {...props}
+        disabled={Boolean(disabled || picker.disabled)}
+        form={picker.form ?? props.form}
+      />
     </FieldProvider>
   );
 }

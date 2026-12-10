@@ -54,4 +54,24 @@ describe("date range order validation", () => {
     ]);
     unmount();
   });
+
+  it("focuses the trigger when a reversed range has no visible end field", async () => {
+    const submitted = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const { unmount } = render(
+      <form onSubmit={submitted}>
+        <DateRangePicker name="trip" value={["2026-09-10", "2026-09-08"]}>
+          <Label>Trip dates</Label>
+          <DateRangePickerTrigger />
+        </DateRangePicker>
+        <button type="submit">Continue</button>
+      </form>,
+    );
+
+    await act(async () => page.getByRole("button", { name: "Continue" }).click());
+    expect(submitted).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(
+      page.getByRole("button", { name: "Choose dates" }).element(),
+    );
+    unmount();
+  });
 });

@@ -15,10 +15,8 @@ export function DateRangePickerEndField({ disabled, ...props }: DateRangePickerE
   if (ariaLabel === undefined && props["aria-labelledby"] === undefined) ariaLabel = "End date";
 
   let min = props.min;
-  const start = picker.value[0];
-  if (isValidISODate(start) && (!isValidISODate(min ?? "") || isBefore(min ?? "", start))) {
-    min = start;
-  }
+  const { endMin } = picker;
+  if (endMin && (!isValidISODate(min ?? "") || isBefore(min ?? "", endMin))) min = endMin;
 
   return (
     <FieldProvider

@@ -63,8 +63,9 @@ export function DateRangePicker({
     onChange,
   });
   const [start, end] = range;
-  const validStart = isValidISODate(start);
-  const orderInvalid = validStart && isValidISODate(end) && isBefore(end, start);
+  // The one place that decides whether the end date may precede the start.
+  const endMin = isValidISODate(start) ? start : undefined;
+  const orderInvalid = endMin !== undefined && isValidISODate(end) && isBefore(end, endMin);
   const resolvedDisabled = Boolean(disabled);
   const resolvedRequired = Boolean(required);
   const resolvedInvalid = Boolean(invalid);
@@ -103,6 +104,14 @@ export function DateRangePicker({
     event.preventDefault();
     event.currentTarget.ownerDocument.getElementById(popover.triggerId)?.focus();
   };
+  // A reversed range focuses the visible end field when there is one, so submit never fails silently.
+  const focusEndOnInvalid = (event: React.InvalidEvent<HTMLInputElement>) => {
+    const document = event.currentTarget.ownerDocument;
+    const endField = orderInvalid ? document.getElementById(endFieldId) : null;
+    if (!endField) return focusTriggerOnInvalid(event);
+    event.preventDefault();
+    endField.focus();
+  };
 
   const Root = rootElement(as);
   return (
@@ -113,6 +122,7 @@ export function DateRangePicker({
             value: range,
             startFieldId,
             endFieldId,
+            endMin,
             orderInvalid,
             form,
             disabled: resolvedDisabled,
@@ -155,17 +165,13 @@ export function DateRangePicker({
                 form={form}
                 name={name ? `${name}-end` : undefined}
                 value={end}
-                min={validStart ? start : undefined}
+                min={endMin}
                 disabled={resolvedDisabled}
                 required={resolvedRequired}
                 tabIndex={-1}
                 style={visuallyHiddenInputStyle}
                 onChange={() => undefined}
-                onInvalid={(event) => {
-                  // The visible end field lets the browser handle interactive validation.
-                  if (orderInvalid) event.preventDefault();
-                  else focusTriggerOnInvalid(event);
-                }}
+                onInvalid={focusEndOnInvalid}
               />
             </>
           </Root>

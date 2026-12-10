@@ -6,6 +6,7 @@ export type DateRangePickerContextValue = {
   value: DateRange;
   startFieldId: string;
   endFieldId: string;
+  endMin: string | undefined;
   orderInvalid: boolean;
   form: string | undefined;
   disabled: boolean;
