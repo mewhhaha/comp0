@@ -12,6 +12,19 @@ import { createOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { CarouselContext } from "./carousel-shared.js";
 
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(notify: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(reducedMotionQuery);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
+
+function readReducedMotion() {
+  return typeof window.matchMedia === "function" && window.matchMedia(reducedMotionQuery).matches;
+}
+
 export type CarouselProps = Omit<ComponentProps<"section">, "defaultValue" | "onChange" | "value"> &
   AsProp & {
     /** Controlled index of the current slide. */
@@ -29,10 +42,11 @@ export type CarouselProps = Omit<ComponentProps<"section">, "defaultValue" | "on
 /**
  * APG grouped carousel root. Needs an accessible name: pass aria-label (or
  * aria-labelledby) naming the content, such as "Featured articles". With
- * autoplay set, rotation advances cyclically but pauses on hover. Keyboard
- * focus stops rotation until the user restarts it with CarouselAutoplayToggle.
- * Slides register in document order, so
- * each announces its "N of M" position automatically.
+ * autoplay set, rotation advances cyclically but pauses on hover. Reduced
+ * motion starts autoplay stopped, and CarouselAutoplayToggle still starts it.
+ * Keyboard focus stops rotation until the user restarts it with the toggle.
+ * Slides register in document order, so each announces its "N of M" position
+ * automatically.
  */
 export function Carousel({
   as,
@@ -58,11 +72,26 @@ export function Carousel({
   const [stopped, setStopped] = useState(false);
   const [hovered, setHovered] = useState(false);
 
+  const autoplayEnabled = Boolean(autoplay);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    readReducedMotion,
+    () => false,
+  );
+  // Reduced motion stops rotation whenever it turns on, but stays user state rather than a derived
+  // value so that pressing Play afterwards can still start rotation.
+  const reducedAutoplay = autoplayEnabled && reducedMotion;
+  const [seenReducedAutoplay, setSeenReducedAutoplay] = useState(false);
+  if (reducedAutoplay !== seenReducedAutoplay) {
+    setSeenReducedAutoplay(reducedAutoplay);
+    if (reducedAutoplay) setStopped(true);
+  }
+
   // The root renders ahead of its collection pass, so on the server and while hydrating it knows
   // no slides yet and does not rotate; the parts that render the count read it after the pass.
   const count = useSyncExternalStore(slides.subscribe, slides.size, () => 0);
   const resolvedLoop = Boolean(loop);
-  const rotating = Boolean(autoplay) && !stopped && !hovered && count > 1;
+  const rotating = autoplayEnabled && !stopped && !hovered && count > 1;
 
   useEffect(() => {
     if (!rotating || !autoplay) return;
