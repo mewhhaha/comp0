@@ -74,3 +74,18 @@ test("docs search: the palette opens with its results listed and closes back to 
   await expect(opener).toBeFocused();
   expect(errors, "Docs search logged page errors").toEqual([]);
 });
+
+test("docs outline follows a section fragment on a tall viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1800 });
+  await page.goto("/components/button#keyboard");
+  await page.waitForLoadState("networkidle");
+
+  const outline = page.getByRole("navigation", { name: "On this Button page" });
+  const current = outline.locator('[aria-current="location"]');
+  await expect(current).toHaveAttribute("href", "#keyboard");
+
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+  );
+  await expect(current).toHaveAttribute("href", "#api");
+});

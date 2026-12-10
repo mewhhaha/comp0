@@ -32,6 +32,18 @@ export function ComponentOutline({ title, className, compact = false }: Componen
       frame = 0;
       const scrollMargin = Number.parseFloat(window.getComputedStyle(first).scrollMarginTop);
       const readingLine = Math.max(scrollMargin, window.innerHeight / 3);
+      const fragment = targets.find((target) => `#${target.id}` === window.location.hash);
+      // A fragment can land below its scroll margin as the example hydrates.
+      const fragmentTop = fragment?.getBoundingClientRect().top;
+      if (
+        fragment &&
+        fragmentTop !== undefined &&
+        fragmentTop >= scrollMargin - 1 &&
+        fragmentTop <= readingLine
+      ) {
+        setActive(fragment.id);
+        return;
+      }
       const scrollingElement = document.scrollingElement;
       const atEnd =
         scrollingElement !== null &&
