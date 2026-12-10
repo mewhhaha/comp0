@@ -79,17 +79,24 @@ export function RangeSliderThumb({
         let increase = step;
         if (orientation === "horizontal" && isRtl(event.currentTarget)) increase = -step;
         let next: number | undefined;
+        let snap = true;
         if (event.key === "ArrowRight") next = ownValue + increase;
         if (event.key === "ArrowLeft") next = ownValue - increase;
         if (event.key === "ArrowUp") next = ownValue + step;
         if (event.key === "ArrowDown") next = ownValue - step;
         if (event.key === "PageUp") next = ownValue + step * 10;
         if (event.key === "PageDown") next = ownValue - step * 10;
-        if (event.key === "Home") next = ownMin;
-        if (event.key === "End") next = ownMax;
+        // Home and End report the exact announced bounds, which may sit between steps.
+        if (event.key === "Home") {
+          next = ownMin;
+          snap = false;
+        }
+        if (event.key === "End") {
+          next = ownMax;
+          snap = false;
+        }
         if (next === undefined) return;
         event.preventDefault();
-        const snap = event.key !== "Home" && event.key !== "End";
         setThumbValue(thumb, next, snap);
       }}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
