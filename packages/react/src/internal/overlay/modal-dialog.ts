@@ -26,9 +26,9 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const invokerRef = useRef<HTMLElement | null>(null);
-  // The return value of the close request in flight, applied once the owner accepts it.
+  // The return value of the first close request in flight, applied once the owner accepts it.
   const closeValueRef = useRef<string | undefined>(undefined);
-  const commandCancelRef = useRef(false);
+  const requestCloseSourceRef = useRef<HTMLElement | null>(null);
   const dismissingRef = useRef(false);
   const wasOpenRef = useRef(false);
   const composedRef = useComposedRefs(dialogRef, ref);
@@ -40,10 +40,13 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       setOpen(true);
       return;
     }
-    closeValueRef.current = source?.getAttribute("value") ?? undefined;
-    // request-close fires `cancel` synchronously next, which finishes the request.
-    commandCancelRef.current = command === "request-close";
-    if (command === "close") setOpen(false);
+    if (command === "request-close") {
+      // Its `cancel` event follows synchronously and finishes the request.
+      requestCloseSourceRef.current = source;
+      return;
+    }
+    closeValueRef.current ??= source?.getAttribute("value") ?? undefined;
+    setOpen(false);
   });
 
   useEffect(() => {
@@ -82,9 +85,12 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
     onCancel(event: SyntheticEvent<HTMLDialogElement>) {
       // React bubbles a nested dialog's cancel through the tree; only this dialog's own counts.
       if (event.target !== event.currentTarget) return;
-      // Escape and other dismissals carry no invoker value.
-      if (!commandCancelRef.current) closeValueRef.current = undefined;
-      commandCancelRef.current = false;
+      // The invoker's value is read after the command's listeners ran and before cancel's.
+      // Escape and other dismissals carry none, and drop one left by a request nobody accepted.
+      const source = requestCloseSourceRef.current;
+      requestCloseSourceRef.current = null;
+      if (source) closeValueRef.current ??= source.getAttribute("value") ?? undefined;
+      else closeValueRef.current = undefined;
       onCancel?.(event);
       if (event.defaultPrevented) {
         closeValueRef.current = undefined;
