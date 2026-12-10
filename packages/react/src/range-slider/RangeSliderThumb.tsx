@@ -89,7 +89,8 @@ export function RangeSliderThumb({
         if (event.key === "End") next = ownMax;
         if (next === undefined) return;
         event.preventDefault();
-        setThumbValue(thumb, next);
+        const snap = event.key !== "Home" && event.key !== "End";
+        setThumbValue(thumb, next, snap);
       }}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         onPointerDown?.(event);

@@ -15,7 +15,7 @@ export type RangeSliderContextValue = {
   trackRef: RefObject<HTMLDivElement | null>;
   registerThumb: (thumb: RangeSliderThumbKind, element: HTMLElement | null) => void;
   focusThumb: (thumb: RangeSliderThumbKind) => void;
-  setThumbValue: (thumb: RangeSliderThumbKind, next: number) => void;
+  setThumbValue: (thumb: RangeSliderThumbKind, next: number, snap?: boolean) => void;
 };
 
 export const [RangeSliderContext, useRangeSliderContext] =
