@@ -4,6 +4,7 @@ import { DialogContext, popoverAnchorName } from "../internal/overlay/index.js";
 import { useWarnOnce } from "../internal/dev.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { TourContext, type TourState, type TourStep } from "./tour-shared.js";
+import { bindTourTarget } from "./tour-target.js";
 export type { TourState, TourStep } from "./tour-shared.js";
 
 export type TourProps = RootProps<{
@@ -73,46 +74,13 @@ export function Tour({
       return;
     }
     const ownerDocument = triggerElement.current?.ownerDocument ?? document;
-    const matches = Array.from(
-      ownerDocument.querySelectorAll<HTMLElement>("[data-tour-target]"),
-    ).filter((element) => element.getAttribute("data-tour-target") === targetName);
-    if (matches.length !== 1) {
-      let outcome = "The first match was used.";
-      if (matches.length === 0) outcome = "The step stays hidden.";
-      warn(
-        `Tour:target-matches:${targetName}:${matches.length}`,
-        `Tour target "${targetName}" must match exactly one element; found ${matches.length}. ${outcome}`,
-      );
-    }
-
-    const target = matches[0];
-    if (!target) {
-      setTargetElement(null);
-      return;
-    }
-    const previousAnchorName = target.style.getPropertyValue("anchor-name");
-    const previousAnchorPriority = target.style.getPropertyPriority("anchor-name");
-    const hadActiveAttribute = target.hasAttribute("data-tour-active");
-    const previousActiveAttribute = target.getAttribute("data-tour-active");
-    target.style.setProperty("anchor-name", anchorName);
-    target.setAttribute("data-tour-active", "");
-    target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-    setTargetElement(target);
-
-    return () => {
-      if (target.style.getPropertyValue("anchor-name") === anchorName) {
-        if (previousAnchorName) {
-          target.style.setProperty("anchor-name", previousAnchorName, previousAnchorPriority);
-        } else {
-          target.style.removeProperty("anchor-name");
-        }
-      }
-      if (hadActiveAttribute) {
-        target.setAttribute("data-tour-active", previousActiveAttribute ?? "");
-      } else {
-        target.removeAttribute("data-tour-active");
-      }
-    };
+    return bindTourTarget({
+      ownerDocument,
+      targetName,
+      anchorName,
+      warn,
+      onTarget: setTargetElement,
+    });
   }, [anchorName, targetName, warn]);
 
   useLayoutEffect(() => {
