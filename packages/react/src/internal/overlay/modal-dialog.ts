@@ -58,9 +58,10 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
     onCancel(event: SyntheticEvent<HTMLDialogElement>) {
       // React bubbles a nested dialog's cancel through the tree; only this dialog's own counts.
       if (event.target !== event.currentTarget) return;
+      const closeRequest = requestCloseValue.readCancel();
       onCancel?.(event);
-      requestCloseValue.recordCancel(!event.defaultPrevented);
       if (event.defaultPrevented) return;
+      requestCloseValue.recordCancel(closeRequest);
       // Keep the native element synchronized with controlled state. The state owner decides
       // whether the request is accepted; a rejected request must leave the dialog open.
       event.preventDefault();

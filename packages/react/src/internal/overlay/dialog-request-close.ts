@@ -1,30 +1,46 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 
+type CloseRequest = { value: string | undefined };
+
 /** Preserve the command value until the owner actually accepts a close. */
 export function useDialogRequestCloseValue(
   dialogRef: RefObject<HTMLDialogElement | null>,
   open: boolean,
 ) {
-  const dispatched = useRef<{ event: CommandEvent; value: string | undefined } | null>(null);
-  const pending = useRef<string | undefined>(undefined);
+  const dispatched = useRef<CommandEvent | null>(null);
+  const immediate = useRef<CloseRequest | null>(null);
+  const pending = useRef<CloseRequest | null>(null);
   // Stable so it does not retrigger the dialog's native synchronization.
   const [values] = useState(() => ({
-    recordCancel(accepted: boolean) {
-      const current = dispatched.current;
+    readCancel(): CloseRequest {
+      const command = dispatched.current;
       dispatched.current = null;
-      if (accepted) {
-        pending.current = current && !current.event.defaultPrevented ? current.value : undefined;
-      }
+      // The command's other listeners have run. Native request-close reads
+      // the invoker value before notifying cancel handlers.
+      const value =
+        command && !command.defaultPrevented ? command.source?.getAttribute("value") : null;
+      return { value: value ?? undefined };
+    },
+    recordCancel(request: CloseRequest) {
+      immediate.current = request;
+      // Repeated requests may be coalesced by a controlled owner. The first
+      // outstanding one supplies the value when that close commits later.
+      pending.current ??= request;
+      setTimeout(() => {
+        if (immediate.current === request) immediate.current = null;
+      }, 0);
     },
   }));
 
   useLayoutEffect(() => {
     if (open) return;
     const element = dialogRef.current;
+    const request = immediate.current ?? pending.current;
     // The modal effect closes after layout; its native close event must see
     // the value from the accepted request.
-    if (element?.open && pending.current !== undefined) element.returnValue = pending.current;
-    pending.current = undefined;
+    if (element?.open && request?.value !== undefined) element.returnValue = request.value;
+    immediate.current = null;
+    pending.current = null;
   }, [dialogRef, open]);
 
   useLayoutEffect(() => {
@@ -33,11 +49,10 @@ export function useDialogRequestCloseValue(
     function onCommand(nativeEvent: Event) {
       const event = nativeEvent as CommandEvent;
       if (event.target !== element || event.command !== "request-close") return;
-      const request = { event, value: event.source?.getAttribute("value") ?? undefined };
-      dispatched.current = request;
+      dispatched.current = event;
       // The command's default action dispatches cancel synchronously.
       setTimeout(() => {
-        if (dispatched.current === request) dispatched.current = null;
+        if (dispatched.current === event) dispatched.current = null;
       }, 0);
     }
     element.addEventListener("command", onCommand);
