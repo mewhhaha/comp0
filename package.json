@@ -17,6 +17,7 @@
     "test:all": "vitest run",
     "test:browser": "vitest run --project browser",
     "test:a11y": "vitest run --project browser accessibility-regressions",
+    "test:apg": "vitest run --project browser .apg.browser",
     "bench": "vitest run -c vitest.bench.config.ts",
     "test:e2e": "playwright test",
     "test:wcag": "playwright test e2e/wcag.spec.ts",
