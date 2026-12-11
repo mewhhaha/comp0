@@ -1,4 +1,4 @@
-import { type ReactElement } from "react";
+import { act, type ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent, type Locator } from "vitest/browser";
 import { expectNoAxeViolations } from "../axe.js";
@@ -91,7 +91,7 @@ export async function press(keys: string) {
 }
 
 export function focus(locator: Locator) {
-  (locator.element() as HTMLElement).focus();
+  act(() => (locator.element() as HTMLElement).focus());
 }
 
 /** Moves focus into the component the way a keyboard user does, from the element before it. */
