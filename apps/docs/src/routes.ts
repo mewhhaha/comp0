@@ -16,6 +16,7 @@ export default [
   route("labs/genui-rsc/ask", "routes/labs/genui-rsc/ask.tsx"),
   route("labs/genui-edits", "routes/labs/genui-edits/route.tsx"),
   route("labs/genui-edits/turn", "routes/labs/genui-edits/turn.tsx"),
+  route("media/:file", "routes/media/video.ts"),
   route("components", "routes/components-index/route.tsx"),
   route("components/:slug", "routes/components/route.tsx"),
 ] satisfies RouteConfig;

@@ -76,6 +76,17 @@ test("captures video timestamps and returns to a saved comment by keyboard", asy
   expect(await wcagAxeFindings(page, example)).toEqual([]);
 });
 
+test("serves the clip in parts, which Safari needs to seek", async ({ request }) => {
+  const url = "/media/video-review-demo.webm";
+  const part = await request.get(url, { headers: { range: "bytes=1000-1999" } });
+  expect(part.status()).toBe(206);
+  expect(part.headers()["content-range"]).toMatch(/^bytes 1000-1999\/\d+$/);
+  expect(await part.body()).toHaveLength(1000);
+  const whole = await request.get("/video-review-demo.webm");
+  expect((await part.body()).equals((await whole.body()).subarray(1000, 2000))).toBe(true);
+  expect((await request.get("/media/favicon.svg")).status()).toBe(404);
+});
+
 test("drags a span on the timeline and comments on it", async ({ page }) => {
   const example = await visitExample(page, "video-review");
   const media = example.locator("video");

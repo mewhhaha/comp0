@@ -146,7 +146,7 @@ export function Example() {
     >
       <VideoReviewMedia
         ref={video}
-        src="/video-review-demo.webm"
+        src="/media/video-review-demo.webm"
         poster="/video-review-demo.webp"
         preload="metadata"
         controls={false}
