@@ -55,11 +55,18 @@ export default component({
       ],
     ),
     p("TagList", "region", "Grid of selected Tag rows.", true, false),
-    p("Tag", "item", "Selected tag; may contain a pointer-reachable remove button.", true, false, [
-      prop("value", "string", "Selected value removed by the picker state."),
-      prop("disabled", "boolean", "Makes the tag unreachable by keyboard navigation."),
-      prop("textValue", "string", "Overrides the text crawled from children for typeahead."),
-    ]),
+    p(
+      "Tag",
+      "item",
+      "Selected tag; may contain a pointer-reachable remove button. Its content sits in an inner [role=gridcell], so put its layout there.",
+      true,
+      false,
+      [
+        prop("value", "string", "Selected value removed by the picker state."),
+        prop("disabled", "boolean", "Makes the tag unreachable by keyboard navigation."),
+        prop("textValue", "string", "Overrides the text crawled from children for typeahead."),
+      ],
+    ),
     p("TextField", "root", "Optional field wiring around the editable input.", false, true, [
       prop(
         "id",
