@@ -29,7 +29,7 @@ export type ResizerProps = Omit<ComponentProps<"span">, "onResize"> &
 
 /**
  * An APG window splitter: a separator that resizes its neighbor with drag,
- * arrows, Home, and End. Standalone it is its own tab stop; inside a
+ * arrows, Home, End, and Enter. Standalone it is its own tab stop; inside a
  * resizable TableColumn the grid's ArrowLeft/ArrowRight reach it instead,
  * plain arrows keep navigating, and Shift+Arrow resizes via the header.
  */
@@ -53,6 +53,8 @@ export function Resizer({
   const selfRef = useRef<HTMLElement | null>(null);
   const composedRef = useComposedRefs(selfRef, ref);
   const drag = useRef<{ pointerId: number; start: number; startSize: number } | null>(null);
+  /** The size Enter restores after collapsing the pane. */
+  const expandedSize = useRef<number | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
 
   const clamp = (next: number) => Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min, next));
@@ -84,6 +86,13 @@ export function Resizer({
     return () => observer.disconnect();
   }, [column, orientation, size, target]);
 
+  const [paneId, setPaneId] = useState<string | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (inColumn) return;
+    const pane = target?.current ?? selfRef.current?.parentElement;
+    setPaneId(pane?.id || undefined);
+  }, [inColumn, target]);
+
   const Part = partElement(as, "span");
   return (
     <Part
@@ -91,6 +100,7 @@ export function Resizer({
       {...props}
       ref={composedRef}
       role="separator"
+      aria-controls={props["aria-controls"] ?? paneId}
       aria-orientation={orientation}
       aria-valuemin={min}
       aria-valuemax={max}
@@ -122,6 +132,17 @@ export function Resizer({
         if (event.key === "End" && max !== undefined) {
           event.preventDefault();
           emit(max);
+        }
+        if (event.key === "Enter" && !inColumn && !event.repeat) {
+          const current = size ?? measure();
+          if (current === undefined) return;
+          event.preventDefault();
+          if (current > min) {
+            expandedSize.current = current;
+            emit(min);
+          } else if (expandedSize.current !== undefined) {
+            emit(expandedSize.current);
+          }
         }
       }}
       onPointerDown={(event: PointerEvent<HTMLSpanElement>) => {

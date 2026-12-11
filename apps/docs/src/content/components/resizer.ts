@@ -48,6 +48,11 @@ export default component({
     { keys: ["ArrowUp"], action: "Shrinks a horizontal split." },
     { keys: ["Home"], action: "Jumps to the minimum size." },
     { keys: ["End"], action: "Jumps to the maximum size." },
+    {
+      keys: ["Enter"],
+      action: "Collapses the pane to the minimum size, or restores it.",
+      scope: "outside a table column",
+    },
   ],
   stateHooks: [
     { attribute: "[data-dragging]", on: "Resizer", meaning: "A pointer drag is in progress." },
@@ -57,6 +62,7 @@ export default component({
   accessibility: [
     "Keep the handle large enough to grab; style the drag state via data-dragging.",
     "Pass size so assistive technology hears the separator position.",
+    "Give the resized pane an id, so aria-controls can point at it.",
     "Inside a resizable TableColumn the handle hides itself; keyboard resizing stays on the header.",
   ],
   related: ["table"],

@@ -39,6 +39,25 @@ describe("resizer composition", () => {
     expect(onResize).toHaveBeenLastCalledWith(320);
   });
 
+  it("leaves Enter to the header inside a resizable column", async () => {
+    const onResize = vi.fn();
+    const { container, user } = setup(
+      <Table aria-label="People">
+        <TableHeader>
+          <TableRow>
+            <TableColumn onResize={onResize}>
+              Name
+              <Resizer aria-label="Resize name" size={120} min={100} />
+            </TableColumn>
+          </TableRow>
+        </TableHeader>
+      </Table>,
+    );
+    act(() => container.querySelector<HTMLElement>("[role='separator']")!.focus());
+    await user.keyboard("{Enter}");
+    expect(onResize).not.toHaveBeenCalled();
+  });
+
   it("joins the arrow-key path inside a resizable column without a tab stop", async () => {
     const onResize = vi.fn();
     const { container, user } = setup(
