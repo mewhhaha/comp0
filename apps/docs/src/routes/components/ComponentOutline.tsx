@@ -36,7 +36,7 @@ function startObserving() {
   let atEnd = false;
   let landing = 0;
   let fragment = targets.find((target) => `#${target.id}` === window.location.hash);
-  let reachedFragment = false;
+  let furthest = 0;
 
   function stopFollowingFragment() {
     fragment = undefined;
@@ -45,13 +45,15 @@ function startObserving() {
 
   function update() {
     // Smooth navigation and late layout can expose other headings on the way
-    // to the fragment. Keep its selection while approaching or at its landing.
+    // to the fragment. Keep its selection until the reader scrolls past it, or
+    // back up. A short last section may never reach its landing.
     if (fragment) {
       const top = fragment.getBoundingClientRect().top;
-      if (top < 0 || (reachedFragment && top > landing)) {
+      furthest = Math.max(furthest, window.scrollY);
+      const scrolledUp = window.scrollY < furthest - 1;
+      if (top < 0 || (scrolledUp && top > landing)) {
         stopFollowingFragment();
       } else {
-        reachedFragment ||= top <= landing;
         setCurrent(fragment.id);
         return;
       }

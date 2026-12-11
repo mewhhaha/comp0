@@ -121,3 +121,19 @@ for (const holdHydration of [false, true]) {
     }
   });
 }
+
+test("the outline lets go of a section too short to reach the top", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 2600 });
+  await page.goto("/components/button#api");
+  const nav = page.locator(outline);
+  const api = page.locator("#api");
+  await expect(nav.locator("[aria-current]")).toHaveAttribute("href", "#api");
+  // The page ends before the heading can reach the top, where a fragment link lands it.
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  expect(await api.evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThan(400);
+
+  await page.locator("#example").evaluate((element) => {
+    element.scrollIntoView({ behavior: "instant" });
+  });
+  await expect(nav.locator("[aria-current]")).toHaveAttribute("href", "#example");
+});
