@@ -1,4 +1,4 @@
-import { act, Fragment } from "react";
+import { act, Fragment, useState } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { expectNoAxeViolations } from "../../test/axe.js";
@@ -10,6 +10,7 @@ import {
   VideoReviewMedia,
   VideoReviewPreview,
   VideoReviewScrubber,
+  type VideoReviewAnnotation,
 } from "./index.js";
 
 let clip: string;
@@ -140,6 +141,67 @@ it("captures a frame and builds a segment from either boundary", async () => {
   await userEvent.click(page.getByRole("button", { name: "Use frame" }));
   expect(video.paused).toBe(true);
   await expectNoAxeViolations(container, "video review after capturing");
+});
+
+it("captures into a draft the host also edits", async () => {
+  const create = vi.fn();
+  function Review() {
+    const [draft, setDraft] = useState<VideoReviewAnnotation>({ kind: "frame", time: 0 });
+    return (
+      <VideoReview
+        draft={draft}
+        onCreate={(next) => {
+          create(next);
+          setDraft(next);
+        }}
+      >
+        <VideoReviewMedia src={clip} preload="auto" />
+        <VideoReviewScrubber aria-label="Video position" step={1} />
+        <button type="button" onClick={() => setDraft({ kind: "segment", start: 1, end: 8 })}>
+          Select the opening
+        </button>
+        <VideoReviewCapture edge="start">Set start</VideoReviewCapture>
+        <VideoReviewPreview data-testid="preview" />
+      </VideoReview>
+    );
+  }
+  const { container } = render(<Review />);
+  const slider = page.getByRole("slider");
+  await expect.element(slider).toBeEnabled();
+  const preview = page.getByTestId("preview");
+  await expect.element(preview).toHaveAttribute("data-kind", "frame");
+  await userEvent.click(page.getByRole("button", { name: "Select the opening" }));
+  await expect.element(preview).toHaveAttribute("data-kind", "segment");
+
+  focus("Video position", "slider");
+  await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+  await expect.element(slider).toHaveValue("2");
+  await userEvent.click(page.getByRole("button", { name: "Set start" }));
+  expect(create).toHaveBeenCalledExactlyOnceWith({ kind: "segment", start: 2, end: 8 });
+  await expectNoAxeViolations(container, "video review with a host draft");
+});
+
+it("falls back to the first frame when the host's draft is invalid", async () => {
+  const create = vi.fn();
+  const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(
+    <VideoReview draft={{ kind: "segment", start: 1, end: Number.NaN }} onCreate={create}>
+      <VideoReviewMedia src={clip} preload="auto" />
+      <VideoReviewScrubber aria-label="Video position" step={1} />
+      <VideoReviewCapture edge="start">Set start</VideoReviewCapture>
+      <VideoReviewPreview data-testid="preview" />
+    </VideoReview>,
+  );
+  const slider = page.getByRole("slider");
+  await expect.element(slider).toBeEnabled();
+  await expect.element(page.getByTestId("preview")).toHaveAttribute("data-kind", "frame");
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining("VideoReview requires a draft"));
+  warn.mockRestore();
+  focus("Video position", "slider");
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(slider).toHaveValue("1");
+  await userEvent.click(page.getByRole("button", { name: "Set start" }));
+  expect(create).toHaveBeenCalledExactlyOnceWith({ kind: "segment", start: 1, end: 1 });
 });
 
 it("selects a marker, pauses, and seeks to its start", async () => {

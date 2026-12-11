@@ -1,9 +1,11 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useControllableState } from "@comp0/core";
+import { useWarnOnce } from "../internal/dev.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import {
   captureAnnotation,
   clipTime,
+  isValidAnnotation,
   VideoReviewContext,
   type VideoReviewAnnotation,
   type VideoReviewEdge,
@@ -26,6 +28,8 @@ export type VideoReviewProps = RootProps<{
   value?: string | null | undefined;
   defaultValue?: string | null | undefined;
   onChange?: ((value: string | null) => void) | undefined;
+  /** Captured frame or segment, for a host that also edits it with its own control. */
+  draft?: VideoReviewAnnotation | undefined;
   /** Reports the captured frame or segment so the host can collect a comment and save it. */
   onCreate?: ((annotation: VideoReviewAnnotation) => void) | undefined;
 }>;
@@ -36,6 +40,7 @@ export function VideoReview({
   value,
   defaultValue = null,
   onChange,
+  draft: draftProp,
   onCreate,
   ...props
 }: VideoReviewProps) {
@@ -44,7 +49,19 @@ export function VideoReview({
   // requested position stands in for it until the matching seeked event.
   const pendingSeek = useRef<number | null>(null);
   const [{ duration, time }, setTiming] = useState(emptyMedia);
-  const [draft, setDraft] = useState(firstFrame);
+  const warn = useWarnOnce();
+  const [storedDraft, setDraft] = useControllableState<VideoReviewAnnotation>({
+    value: draftProp,
+    defaultValue: firstFrame,
+  });
+  let draft = storedDraft;
+  if (!isValidAnnotation(draft)) {
+    warn(
+      "video-review-draft",
+      "VideoReview requires a draft with finite, nonnegative times and an ordered segment.",
+    );
+    draft = firstFrame;
+  }
   const [selected, setSelected] = useControllableState({ value, defaultValue, onChange });
 
   // The media element connects through a ref callback. Its identity stays stable so
