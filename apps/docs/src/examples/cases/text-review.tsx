@@ -1,121 +1,166 @@
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
+  Button,
+  Label,
   TextReview,
   TextReviewAdd,
-  TextReviewPassage,
   TextReviewComment,
+  TextReviewPassage,
   TextReviewSelection,
   type TextReviewAnnotation,
 } from "@comp0/react";
 
-type Note = TextReviewAnnotation & { comments: readonly string[] };
+type Message = { author: string; text: string };
+type Note = TextReviewAnnotation & { messages: readonly Message[] };
 
 const passage =
-  "The first field reports arrived in spring. The team recorded water levels and compared them with the previous season.";
-const startingNotes: Note[] = [
-  {
-    value: "water",
-    anchor: {
-      start: passage.indexOf("water levels"),
-      end: passage.indexOf("water levels") + "water levels".length,
-      exact: "water levels",
-      prefix: "spring. The team recorded ",
-      suffix: " and compared them with the",
-    },
-    comments: ["Add the dates of the measurements."],
-  },
+  "We sailed from the harbour at six, just as the wind turned west. By the time the lighthouse came on, the whole bay was the colour of copper, and nobody wanted to be the first to say we should head home.";
+
+function note(value: string, exact: string, messages: readonly Message[]): Note {
+  const start = passage.indexOf(exact);
+  const end = start + exact.length;
+  const prefix = passage.slice(start - 24, start);
+  const suffix = passage.slice(end, end + 24);
+  return { value, anchor: { start, end, exact, prefix, suffix }, messages };
+}
+
+const startingNotes = [
+  note("wind", "the wind turned west", [
+    { author: "Maya", text: "The log says south-west. Worth a check?" },
+  ]),
+  note("copper", "the colour of copper", [
+    { author: "Jon", text: "Beautiful. Keep this exactly as it is." },
+  ]),
 ];
 
-const border = "rounded border border-zinc-400 px-3 py-2 dark:border-zinc-600";
-const button =
-  "rounded border border-zinc-400 px-3 py-2 enabled:hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-600 dark:enabled:hover:bg-zinc-800";
+type CardProps = { item: Note; open: boolean; onSend: (text: string) => void };
+
+function Card({ item, open, onSend }: CardProps) {
+  const isNew = item.messages.length === 0;
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isNew) input.current?.focus();
+  }, [isNew]);
+
+  return (
+    <li
+      data-open={open || undefined}
+      className="rounded-xl border border-zinc-950/10 text-sm transition-shadow data-open:border-amber-500 data-open:shadow-lg dark:border-white/15 dark:data-open:border-amber-400"
+    >
+      <TextReviewComment
+        value={item.value}
+        aria-expanded={open}
+        className="grid w-full grid-cols-1 gap-2 rounded-xl p-3 text-left outline-teal-600 focus-visible:outline-2"
+      >
+        <span className="border-l-3 border-amber-400 pl-2 text-zinc-600 dark:text-zinc-400">
+          {item.anchor.exact}
+        </span>
+        {item.messages.map((message, index) => (
+          <span key={index} className="text-zinc-800 dark:text-zinc-200">
+            <b className="font-semibold text-zinc-950 dark:text-white">{message.author}</b>{" "}
+            {message.text}
+          </span>
+        ))}
+      </TextReviewComment>
+      {open && (
+        <form
+          className="flex gap-2 px-3 pb-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const text = new FormData(form).get("text");
+            if (typeof text !== "string" || !text.trim()) return;
+            onSend(text.trim());
+            form.reset();
+          }}
+        >
+          <input
+            ref={input}
+            name="text"
+            required
+            autoComplete="off"
+            aria-label={`Comment on “${item.anchor.exact}”`}
+            placeholder={isNew ? "Add a comment" : "Reply"}
+            className="min-w-0 flex-1 rounded-full border border-zinc-950/15 bg-transparent px-3 py-1.5 text-base text-zinc-950 outline-teal-600 placeholder:text-zinc-500 focus-visible:outline-2 sm:text-sm dark:border-white/20 dark:text-white dark:placeholder:text-zinc-400"
+          />
+          <Button
+            type="submit"
+            className="rounded-full bg-teal-700 px-3 py-1.5 font-medium text-white outline-offset-2 outline-teal-600 hover:bg-teal-800 focus-visible:outline-2 dark:bg-teal-400 dark:text-zinc-950 dark:hover:bg-teal-300"
+          >
+            Send
+          </Button>
+        </form>
+      )}
+    </li>
+  );
+}
 
 export function Example() {
   const id = useId();
-  const [annotations, setAnnotations] = useState(startingNotes);
+  const [notes, setNotes] = useState(startingNotes);
   const [selected, setSelected] = useState<string | null>(null);
-  const active = annotations.find((item) => item.value === selected);
 
-  function addComment(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const comment = new FormData(form).get("comment");
-    if (typeof comment !== "string" || !comment.trim() || !active) return;
-    setAnnotations((items) =>
-      items.map((item) =>
-        item.value === active.value
-          ? { ...item, comments: [...item.comments, comment.trim()] }
-          : item,
+  function send(value: string, text: string) {
+    const message = { author: "You", text };
+    setNotes((all) =>
+      all.map((item) =>
+        item.value === value ? { ...item, messages: [...item.messages, message] } : item,
       ),
     );
-    form.reset();
   }
 
   return (
     <TextReview
       as="div"
-      className="grid w-full max-w-xl gap-4"
-      annotations={annotations}
+      className="grid w-full max-w-2xl grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_15rem]"
+      annotations={notes}
       value={selected}
       onChange={setSelected}
       onCreate={(anchor) => {
         const value = crypto.randomUUID();
-        setAnnotations((items) => [...items, { value, anchor, comments: [] }]);
+        setNotes((all) => [...all, { value, anchor, messages: [] }]);
         setSelected(value);
       }}
     >
       <style>
         {[
-          "::highlight(comp0-text-review) { background-color: #fef08a; color: #242014; }",
+          "::highlight(comp0-text-review) { background-color: #fde68a; color: #242014; }",
           "::highlight(comp0-text-review-active) { background-color: #fbbf24; color: #242014; }",
           "@media (forced-colors: active) { ::highlight(comp0-text-review), ::highlight(comp0-text-review-active) { background-color: Highlight; color: HighlightText; } }",
         ].join("\n")}
       </style>
-      <TextReviewPassage as="p" className="leading-relaxed">
-        The first field reports arrived in spring. The team recorded <strong>water levels</strong>{" "}
-        and compared them with the previous season.
-      </TextReviewPassage>
-      <label className="grid gap-1" htmlFor={`${id}-selection`}>
-        Select text with the keyboard
-        <TextReviewSelection id={`${id}-selection`} rows={3} className={border} />
-      </label>
-      <TextReviewAdd className={button}>Add highlight</TextReviewAdd>
-      <ul className="grid list-none gap-2 p-0" aria-label="Highlights and comments">
-        {annotations.map((item) => (
-          <li key={item.value}>
-            <TextReviewComment
-              value={item.value}
-              className={`${button} data-selected:bg-amber-100 dark:data-selected:bg-amber-950`}
-              aria-controls={id}
-            >
-              {item.anchor.exact} ({item.comments.length})
-            </TextReviewComment>
-          </li>
+      <div className="grid content-start justify-items-start gap-4">
+        <TextReviewPassage as="p" className="text-base leading-8 text-zinc-900 dark:text-zinc-100">
+          {passage}
+        </TextReviewPassage>
+        <TextReviewAdd className="rounded-full border border-zinc-950/15 px-3.5 py-2 text-sm font-medium text-zinc-950 outline-teal-600 enabled:hover:bg-zinc-100 focus-visible:outline-2 disabled:text-zinc-500 dark:border-white/20 dark:text-white dark:enabled:hover:bg-white/10 dark:disabled:text-zinc-400">
+          Comment on selection
+        </TextReviewAdd>
+        <details className="w-full text-sm text-zinc-600 dark:text-zinc-400">
+          <summary className="w-fit cursor-pointer rounded outline-offset-2 outline-teal-600 focus-visible:outline-2">
+            Select with the keyboard
+          </summary>
+          <Label htmlFor={`${id}-selection`} className="mt-3 mb-1.5 block">
+            Hold Shift and press the arrow keys
+          </Label>
+          <TextReviewSelection
+            id={`${id}-selection`}
+            rows={4}
+            className="block w-full rounded-lg border border-zinc-950/15 bg-transparent p-3 text-zinc-950 outline-teal-600 focus-visible:outline-2 dark:border-white/20 dark:text-white"
+          />
+        </details>
+      </div>
+      <ul aria-label="Comments" className="grid grid-cols-1 content-start gap-2">
+        {notes.map((item) => (
+          <Card
+            key={item.value}
+            item={item}
+            open={item.value === selected}
+            onSend={(text) => send(item.value, text)}
+          />
         ))}
       </ul>
-      <section id={id} aria-label="Comments" hidden={!active}>
-        {active && (
-          <div className="grid gap-3">
-            <h3 className="font-semibold">Comments on “{active.anchor.exact}”</h3>
-            {active.comments.length > 0 && (
-              <ul className="list-disc ps-6">
-                {active.comments.map((comment, index) => (
-                  <li key={index}>{comment}</li>
-                ))}
-              </ul>
-            )}
-            <form onSubmit={addComment} className="grid gap-2">
-              <label className="grid gap-1">
-                Comment
-                <textarea className={border} name="comment" rows={2} required />
-              </label>
-              <button type="submit" className={button}>
-                Post comment
-              </button>
-            </form>
-          </div>
-        )}
-      </section>
     </TextReview>
   );
 }

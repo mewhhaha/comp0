@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react";
+import { useRef, type ComponentProps } from "react";
 import { isInteractiveTarget } from "../internal/interactive-target.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
@@ -31,8 +31,10 @@ export function ImageReviewSurface({
   getPositionText = positionText,
   onFocus,
   onBlur,
+  onClickCapture,
   onKeyDown,
   onPointerDown,
+  onPointerDownCapture,
   onPointerMove,
   onPointerUp,
   onPointerCancel,
@@ -43,6 +45,9 @@ export function ImageReviewSurface({
   const draft = useAnnotationDraft(mode, onCreate);
   const { activeTool, regionAnchor } = draft;
   const canCreate = activeTool !== undefined;
+  // A tap sends its click after pointerup, to whatever is under the finger by then: the marker
+  // the host has just rendered for that tap. That click must not select or close it.
+  const placedByPointer = useRef(false);
 
   const Part = partElement(as, "div");
   return (
@@ -78,6 +83,19 @@ export function ImageReviewSurface({
             event.preventDefault();
             if (!event.repeat) draft.accept(draft.cursor);
           }
+        }}
+        onPointerDownCapture={(event) => {
+          placedByPointer.current = false;
+          onPointerDownCapture?.(event);
+        }}
+        onClickCapture={(event) => {
+          if (placedByPointer.current && event.detail > 0) {
+            placedByPointer.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          onClickCapture?.(event);
         }}
         onPointerDown={(event) => {
           onPointerDown?.(event);
@@ -128,6 +146,7 @@ export function ImageReviewSurface({
           const point = pointAt(event);
           if (!point) return;
           draft.setCursor(point);
+          placedByPointer.current = true;
           draft.accept(point, movedPastThreshold(start, event) ? start.point : regionAnchor);
         }}
         onPointerCancel={(event) => {

@@ -21,8 +21,8 @@ export function Example() {
   return (
     <DateRangePicker name="stay" value={value} onChange={setValue} invalid={invalid}>
       <Label className="mb-2 block text-sm font-medium">Stay dates</Label>
-      <div className="flex flex-wrap items-end gap-2">
-        <span className="grid w-36 gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+      <div className="flex items-end gap-2">
+        <span className="grid min-w-0 max-w-36 flex-1 gap-1 text-xs text-zinc-600 dark:text-zinc-400">
           Check-in
           <span className="overflow-hidden rounded border border-zinc-950/15 bg-white outline-teal-600 focus-within:outline-2 dark:border-white/15 dark:bg-zinc-900 dark:outline-teal-400">
             <DateRangePickerStartField
@@ -31,7 +31,7 @@ export function Example() {
             />
           </span>
         </span>
-        <span className="grid w-36 gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+        <span className="grid min-w-0 max-w-36 flex-1 gap-1 text-xs text-zinc-600 dark:text-zinc-400">
           Check-out
           <span className="overflow-hidden rounded border border-zinc-950/15 bg-white outline-teal-600 focus-within:outline-2 dark:border-white/15 dark:bg-zinc-900 dark:outline-teal-400">
             <DateRangePickerEndField

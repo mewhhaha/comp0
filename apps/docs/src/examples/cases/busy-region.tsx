@@ -1,57 +1,78 @@
 import { useEffect, useState } from "react";
+import { ArrowPathIcon } from "@heroicons/react/16/solid";
 import { BusyRegion, Button, Status } from "@comp0/react";
 
-const answerLines = [
-  "Check the color contrast of the primary button.",
-  "Give every icon-only control an accessible name.",
-  "Keep focus where it is while the answer is written.",
+const notes = [
+  { title: "Faster start", body: "The app opens in half the time on older phones." },
+  { title: "Offline drafts", body: "Keep writing on the train. We sync when you are back." },
+  { title: "Quieter alerts", body: "One summary each morning instead of twelve pings." },
 ];
 
 export function Example() {
-  const [lines, setLines] = useState(0);
-  const [asked, setAsked] = useState(false);
-  const writing = asked && lines < answerLines.length;
+  const [shown, setShown] = useState(notes.length);
+  const [finished, setFinished] = useState(false);
+  const writing = shown < notes.length;
 
   useEffect(() => {
     if (!writing) return;
-    const timer = setTimeout(() => setLines((current) => current + 1), 700);
+    const timer = setTimeout(() => {
+      setShown(shown + 1);
+      setFinished(shown + 1 === notes.length);
+    }, 900);
     return () => clearTimeout(timer);
-  }, [writing, lines]);
+  }, [writing, shown]);
 
-  function ask() {
+  function rewrite() {
     if (writing) return;
-    setLines(0);
-    setAsked(true);
+    setShown(0);
+    setFinished(false);
   }
 
-  let announcement = "";
-  if (!writing && lines > 0) announcement = "Answer ready.";
-
   return (
-    <section aria-labelledby="busy-title" className="flex w-full max-w-md flex-col gap-3">
-      <h2 id="busy-title" className="font-semibold text-zinc-950 dark:text-white">
-        Review assistant
-      </h2>
-      <BusyRegion
-        busy={writing}
-        className="flex min-h-32 flex-col gap-2 rounded-xl border border-zinc-950/10 bg-white p-4 data-busy:border-teal-600/40 dark:border-white/10 dark:bg-zinc-900"
-      >
-        <p className="text-sm text-zinc-700 dark:text-zinc-300">
-          {lines === 0 ? "Ask for a review to see the answer arrive line by line." : "Next steps:"}
-        </p>
-        <ol className="list-decimal pl-5 text-sm text-zinc-900 dark:text-zinc-100">
-          {answerLines.slice(0, lines).map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ol>
+    <section
+      aria-labelledby="busy-title"
+      className="w-full max-w-md rounded-2xl border border-zinc-950/10 p-5 dark:border-white/15"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="busy-title" className="font-semibold text-zinc-950 dark:text-white">
+          Release notes
+        </h2>
+        <Button
+          onClick={rewrite}
+          className="group flex items-center gap-1.5 rounded-full border border-zinc-950/15 px-3 py-1.5 text-sm font-medium text-zinc-950 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+        >
+          <ArrowPathIcon
+            data-spinning={writing || undefined}
+            className="size-4 motion-safe:data-spinning:animate-spin"
+          />
+          Write again
+        </Button>
+      </div>
+      <BusyRegion busy={writing} className="mt-4">
+        <ul className="grid gap-4 text-sm">
+          {notes.map((note, index) => {
+            if (index >= shown) {
+              return (
+                <li
+                  key={note.title}
+                  aria-hidden="true"
+                  className="grid h-11 content-center gap-2.5"
+                >
+                  <span className="h-2.5 w-28 rounded-full bg-zinc-200 motion-safe:animate-pulse dark:bg-zinc-700" />
+                  <span className="h-2.5 w-4/5 rounded-full bg-zinc-200 motion-safe:animate-pulse dark:bg-zinc-700" />
+                </li>
+              );
+            }
+            return (
+              <li key={note.title} className="min-h-11">
+                <p className="font-medium text-zinc-950 dark:text-white">{note.title}</p>
+                <p className="text-zinc-600 dark:text-zinc-400">{note.body}</p>
+              </li>
+            );
+          })}
+        </ul>
       </BusyRegion>
-      <Status className="text-sm text-zinc-600 dark:text-zinc-400">{announcement}</Status>
-      <Button
-        onClick={ask}
-        className="self-start rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white outline-teal-600 focus-visible:outline-2 dark:bg-teal-400 dark:text-zinc-950 dark:outline-teal-300"
-      >
-        Ask again
-      </Button>
+      <Status className="sr-only">{finished ? "Release notes ready." : ""}</Status>
     </section>
   );
 }
