@@ -181,6 +181,29 @@ it("captures into a draft the host also edits", async () => {
   await expectNoAxeViolations(container, "video review with a host draft");
 });
 
+it("falls back to the first frame when the host's draft is invalid", async () => {
+  const create = vi.fn();
+  const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(
+    <VideoReview draft={{ kind: "segment", start: 1, end: Number.NaN }} onCreate={create}>
+      <VideoReviewMedia src={clip} preload="auto" />
+      <VideoReviewScrubber aria-label="Video position" step={1} />
+      <VideoReviewCapture edge="start">Set start</VideoReviewCapture>
+      <VideoReviewPreview data-testid="preview" />
+    </VideoReview>,
+  );
+  const slider = page.getByRole("slider");
+  await expect.element(slider).toBeEnabled();
+  await expect.element(page.getByTestId("preview")).toHaveAttribute("data-kind", "frame");
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining("VideoReview requires a draft"));
+  warn.mockRestore();
+  focus("Video position", "slider");
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(slider).toHaveValue("1");
+  await userEvent.click(page.getByRole("button", { name: "Set start" }));
+  expect(create).toHaveBeenCalledExactlyOnceWith({ kind: "segment", start: 1, end: 1 });
+});
+
 it("selects a marker, pauses, and seeks to its start", async () => {
   const change = vi.fn();
   const warn = vi.spyOn(console, "error").mockImplementation(() => {});
