@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties } from "react";
+import { useId, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
 import { PauseIcon, PlayIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import {
   Button,
@@ -6,6 +6,8 @@ import {
   PopoverArrow,
   PopoverContent,
   PopoverTrigger,
+  RangeSlider,
+  RangeSliderThumb,
   VideoReview,
   VideoReviewCapture,
   VideoReviewMarker,
@@ -41,6 +43,11 @@ const initialComments: readonly Comment[] = [
 
 function startOf(annotation: VideoReviewAnnotation) {
   return annotation.kind === "frame" ? annotation.time : annotation.start;
+}
+
+function spanOf(annotation: VideoReviewAnnotation): [number, number] {
+  if (annotation.kind === "frame") return [annotation.time, annotation.time];
+  return [annotation.start, annotation.end];
 }
 
 function formatTime(seconds: number) {
@@ -106,14 +113,32 @@ export function Example() {
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState<VideoReviewAnnotation>({ kind: "frame", time: 0 });
   const [comments, setComments] = useState(initialComments);
-  let position = `Frame at ${startOf(draft).toFixed(2)} s`;
-  if (draft.kind === "segment")
-    position = `Segment from ${draft.start.toFixed(2)} to ${draft.end.toFixed(2)} s`;
+  const [start, end] = spanOf(draft);
+  let position = `Frame at ${start.toFixed(2)} s`;
+  if (end > start) position = `Span from ${start.toFixed(2)} to ${end.toFixed(2)} s`;
 
   function togglePlay() {
     if (!video.current?.paused) return video.current?.pause();
     setSelected(null);
     void video.current.play();
+  }
+
+  /** Drags one end of the span, and shows the frame it lands on. */
+  function changeSpan([nextStart, nextEnd]: [number, number]) {
+    let edge = nextEnd;
+    if (nextStart !== start) edge = nextStart;
+    if (nextStart === nextEnd) setDraft({ kind: "frame", time: edge });
+    else setDraft({ kind: "segment", start: nextStart, end: nextEnd });
+    if (!video.current) return;
+    video.current.pause();
+    video.current.currentTime = edge;
+  }
+
+  /** Until a handle is dragged out into a span, a comment is about the frame on screen. */
+  function followPlayhead(event: SyntheticEvent<HTMLVideoElement>) {
+    const time = Math.min(event.currentTarget.currentTime, duration);
+    // A drag can start a span just before its seek arrives here, so check the latest draft.
+    setDraft((latest) => (latest.kind === "frame" ? { kind: "frame", time } : latest));
   }
 
   return (
@@ -123,6 +148,7 @@ export function Example() {
       className="grid w-full max-w-2xl grid-cols-1 gap-3"
       value={selected}
       onChange={setSelected}
+      draft={draft}
       onCreate={setDraft}
     >
       <VideoReviewMedia
@@ -135,6 +161,8 @@ export function Example() {
         playsInline
         aria-describedby={descriptionId}
         onClick={togglePlay}
+        onSeeking={followPlayhead}
+        onTimeUpdate={followPlayhead}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         className="aspect-video w-full rounded-xl bg-zinc-950"
@@ -151,8 +179,7 @@ export function Example() {
           {playing ? <PauseIcon className="size-5" /> : <PlayIcon className="size-5" />}
         </Button>
         <div className="min-w-0 flex-1">
-          <div className="relative mx-2 h-6">
-            <VideoReviewPreview className="absolute inset-y-2 left-(--comp0-video-review-start) right-[calc(100%-var(--comp0-video-review-end))] min-w-0.5 rounded-full bg-zinc-400/50" />
+          <div className="relative mx-4 h-7">
             {comments.map((comment) => (
               <CommentDot
                 key={comment.id}
@@ -162,11 +189,46 @@ export function Example() {
               />
             ))}
           </div>
-          <VideoReviewScrubber
-            aria-label="Video position"
-            step={0.25}
-            className="block h-6 w-full min-w-0 accent-teal-700 dark:accent-teal-400"
-          />
+          <div className="relative mx-4 h-12 rounded-md bg-[url(/video-review-strip.webp)] bg-size-[100%_100%]">
+            <VideoReviewPreview className="absolute inset-y-0 left-(--comp0-video-review-start) right-[calc(100%-var(--comp0-video-review-end))] border-y-3 border-teal-600 bg-white/25" />
+            <VideoReviewScrubber
+              aria-label="Video position"
+              step={0.25}
+              className="absolute inset-y-0 -inset-x-0.5 w-[calc(100%+0.25rem)] cursor-pointer appearance-none rounded-md bg-transparent outline-offset-2 outline-teal-600 focus-visible:outline-2 [&::-moz-range-thumb]:h-12 [&::-moz-range-thumb]:w-1 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:ring-1 [&::-moz-range-thumb]:ring-zinc-950/60 [&::-webkit-slider-thumb]:h-12 [&::-webkit-slider-thumb]:w-1 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:ring-1 [&::-webkit-slider-thumb]:ring-zinc-950/60"
+            />
+            <RangeSlider
+              aria-label="Comment span"
+              min={0}
+              max={duration}
+              step={0.25}
+              value={[start, end]}
+              onChange={changeSpan}
+              className="pointer-events-none absolute inset-0"
+            >
+              <RangeSliderThumb
+                thumb="start"
+                aria-label="Comment start"
+                aria-valuetext={`${start.toFixed(2)} seconds`}
+                style={{ left: "calc(var(--comp0-range-slider-start) * 100%)" }}
+                className="group pointer-events-auto absolute inset-y-0 w-6 -translate-x-full cursor-ew-resize outline-none"
+              >
+                <span className="ml-auto grid h-full w-3.5 place-items-center rounded-l-lg bg-teal-600 outline-offset-2 outline-teal-600 group-focus-visible:outline-2 group-data-dragging:bg-teal-700">
+                  <span className="h-5 w-0.5 rounded-full bg-white" />
+                </span>
+              </RangeSliderThumb>
+              <RangeSliderThumb
+                thumb="end"
+                aria-label="Comment end"
+                aria-valuetext={`${end.toFixed(2)} seconds`}
+                style={{ left: "calc(var(--comp0-range-slider-end) * 100%)" }}
+                className="group pointer-events-auto absolute inset-y-0 w-6 cursor-ew-resize outline-none"
+              >
+                <span className="grid h-full w-3.5 place-items-center rounded-r-lg bg-teal-600 outline-offset-2 outline-teal-600 group-focus-visible:outline-2 group-data-dragging:bg-teal-700">
+                  <span className="h-5 w-0.5 rounded-full bg-white" />
+                </span>
+              </RangeSliderThumb>
+            </RangeSlider>
+          </div>
         </div>
       </div>
       <ul aria-label="Comments" className="flex flex-wrap gap-2">
@@ -196,6 +258,7 @@ export function Example() {
             { id, author: "You", text: text.trim(), annotation: draft },
           ]);
           form.reset();
+          setDraft({ kind: "frame", time: Math.min(video.current?.currentTime ?? 0, duration) });
         }}
       >
         <div className="flex gap-2">
@@ -215,7 +278,10 @@ export function Example() {
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
-          <output className="basis-full px-1 text-zinc-600 tabular-nums sm:mr-auto sm:basis-auto dark:text-zinc-400">
+          <output
+            aria-live={playing ? "off" : "polite"}
+            className="basis-full px-1 text-zinc-600 tabular-nums sm:mr-auto sm:basis-auto dark:text-zinc-400"
+          >
             {position}
           </output>
           <VideoReviewCapture

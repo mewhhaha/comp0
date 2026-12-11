@@ -26,6 +26,8 @@ export type VideoReviewProps = RootProps<{
   value?: string | null | undefined;
   defaultValue?: string | null | undefined;
   onChange?: ((value: string | null) => void) | undefined;
+  /** Captured frame or segment, for a host that also edits it with its own control. */
+  draft?: VideoReviewAnnotation | undefined;
   /** Reports the captured frame or segment so the host can collect a comment and save it. */
   onCreate?: ((annotation: VideoReviewAnnotation) => void) | undefined;
 }>;
@@ -36,6 +38,7 @@ export function VideoReview({
   value,
   defaultValue = null,
   onChange,
+  draft: draftProp,
   onCreate,
   ...props
 }: VideoReviewProps) {
@@ -44,7 +47,10 @@ export function VideoReview({
   // requested position stands in for it until the matching seeked event.
   const pendingSeek = useRef<number | null>(null);
   const [{ duration, time }, setTiming] = useState(emptyMedia);
-  const [draft, setDraft] = useState(firstFrame);
+  const [draft, setDraft] = useControllableState<VideoReviewAnnotation>({
+    value: draftProp,
+    defaultValue: firstFrame,
+  });
   const [selected, setSelected] = useControllableState({ value, defaultValue, onChange });
 
   // The media element connects through a ref callback. Its identity stays stable so
