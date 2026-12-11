@@ -19,6 +19,11 @@ test("opens a dot's comment in a bubble and takes a reply by keyboard", async ({
   await expect(bubble).toBeHidden();
   await expect(dot).toBeFocused();
 
+  await dot.press("Enter");
+  await bubble.getByRole("button", { name: "Close comment" }).press("Enter");
+  await expect(bubble).toBeHidden();
+  await expect(dot).toBeFocused();
+
   // The list under the image opens the same bubble.
   await example.getByRole("button", { name: /^Priya 10m ago/ }).press("Enter");
   await expect(example.getByRole("dialog", { name: "Comment by Priya" })).toBeVisible();

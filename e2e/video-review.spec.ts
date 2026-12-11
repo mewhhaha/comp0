@@ -27,6 +27,10 @@ test("captures video timestamps and returns to a saved comment by keyboard", asy
   await page.keyboard.press("Escape");
   await expect(bubble).toBeHidden();
   await expect(frame).toBeFocused();
+  await frame.press("Enter");
+  await bubble.getByRole("button", { name: "Close comment" }).press("Enter");
+  await expect(bubble).toBeHidden();
+  await expect(frame).toBeFocused();
 
   await example.getByRole("button", { name: "Set start" }).press("Enter");
   await scrubber.press("ArrowRight");
@@ -45,6 +49,20 @@ test("captures video timestamps and returns to a saved comment by keyboard", asy
   await expect(example.getByRole("dialog", { name: "Comment by You" })).toBeVisible();
   await expect(scrubber).toHaveValue("2");
   await expect(media).toHaveJSProperty("paused", true);
+
+  // A second comment at the same time covers the first one's dot, so the list reaches both.
+  await page.keyboard.press("Escape");
+  await comment.fill("And slow it down.");
+  await comment.press("Enter");
+  const bubbles = example.getByRole("dialog", { name: "Comment by You" });
+  const listed = example
+    .getByRole("list", { name: "Comments" })
+    .getByRole("button", { name: /^You/ });
+  await listed.nth(0).click();
+  await expect(bubbles).toContainText("Pause on this transition.");
+  await listed.nth(1).click();
+  await expect(bubbles).toContainText("And slow it down.");
+
   const marker = example.locator("[data-comp0='video-review-preview']");
   await expect(marker).toHaveAttribute("data-kind", "segment");
   const range = await marker.evaluate((element) => {

@@ -43,10 +43,60 @@ function startOf(annotation: VideoReviewAnnotation) {
   return annotation.kind === "frame" ? annotation.time : annotation.start;
 }
 
+function formatTime(seconds: number) {
+  return `0:${seconds.toFixed(0).padStart(2, "0")}`;
+}
+
 /** Slides the bubble along the timeline so it stays inside it, and its tail meets the dot. */
 function bubbleStyle(annotation: VideoReviewAnnotation) {
   const at = `${(startOf(annotation) / duration) * 100}%`;
   return { "--at": at } as CSSProperties;
+}
+
+type CommentDotProps = {
+  comment: Comment;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+/** A dot or bar on the timeline and the bubble it opens. */
+function CommentDot({ comment, open, onOpenChange }: CommentDotProps) {
+  const dot = useRef<HTMLButtonElement>(null);
+
+  return (
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <VideoReviewMarker
+        as={PopoverTrigger}
+        ref={dot}
+        value={comment.id}
+        annotation={comment.annotation}
+        aria-label={comment.text}
+        className="group absolute inset-y-0 left-(--comp0-video-review-start) grid items-center rounded-full outline-offset-2 outline-teal-600 focus-visible:outline-2 data-[kind=frame]:w-6 data-[kind=frame]:-translate-x-1/2 data-[kind=segment]:right-[calc(100%-var(--comp0-video-review-end))] data-[kind=segment]:min-w-6"
+      >
+        <span className="h-4 w-full rounded-full bg-teal-600 transition-transform group-hover:scale-y-125 group-data-[kind=frame]:mx-auto group-data-[kind=frame]:w-4 group-data-[kind=frame]:group-hover:scale-125 group-data-selected:bg-teal-800 dark:group-data-selected:bg-teal-200" />
+      </VideoReviewMarker>
+      <PopoverContent
+        popover="none"
+        aria-label={`Comment by ${comment.author}`}
+        style={bubbleStyle(comment.annotation)}
+        className="absolute bottom-full left-(--at) z-10 mb-2 w-60 -translate-x-(--at) rounded-2xl bg-white p-3 pr-9 text-sm shadow-xl ring-1 shadow-zinc-950/20 ring-zinc-950/10 outline-none dark:bg-zinc-800 dark:ring-white/15"
+      >
+        <p className="font-semibold text-zinc-950 dark:text-white">{comment.author}</p>
+        <p className="text-zinc-800 dark:text-zinc-200">{comment.text}</p>
+        <Button
+          aria-label="Close comment"
+          onClick={() => {
+            dot.current?.focus();
+            onOpenChange(false);
+          }}
+          className="absolute top-2 right-2 grid size-7 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-teal-600 dark:text-zinc-400 dark:hover:bg-white/10"
+        >
+          <XMarkIcon className="size-4" />
+        </Button>
+        <PopoverArrow className="absolute -bottom-1.5 left-(--at) size-3 -translate-x-1/2 rotate-45 rounded-br-xs border-r border-b border-zinc-950/10 bg-white dark:border-white/15 dark:bg-zinc-800" />
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 export function Example() {
@@ -104,38 +154,12 @@ export function Example() {
           <div className="relative mx-2 h-6">
             <VideoReviewPreview className="absolute inset-y-2 left-(--comp0-video-review-start) right-[calc(100%-var(--comp0-video-review-end))] min-w-0.5 rounded-full bg-zinc-400/50" />
             {comments.map((comment) => (
-              <Popover
+              <CommentDot
                 key={comment.id}
+                comment={comment}
                 open={comment.id === selected}
                 onOpenChange={(open) => setSelected(open ? comment.id : null)}
-              >
-                <VideoReviewMarker
-                  as={PopoverTrigger}
-                  value={comment.id}
-                  annotation={comment.annotation}
-                  aria-label={comment.text}
-                  className="group absolute inset-y-0 left-(--comp0-video-review-start) grid items-center rounded-full outline-offset-2 outline-teal-600 focus-visible:outline-2 data-[kind=frame]:w-6 data-[kind=frame]:-translate-x-1/2 data-[kind=segment]:right-[calc(100%-var(--comp0-video-review-end))] data-[kind=segment]:min-w-6"
-                >
-                  <span className="h-4 w-full rounded-full bg-teal-600 transition-transform group-hover:scale-y-125 group-data-[kind=frame]:mx-auto group-data-[kind=frame]:w-4 group-data-[kind=frame]:group-hover:scale-125 group-data-selected:bg-teal-800 dark:group-data-selected:bg-teal-200" />
-                </VideoReviewMarker>
-                <PopoverContent
-                  popover="none"
-                  aria-label={`Comment by ${comment.author}`}
-                  style={bubbleStyle(comment.annotation)}
-                  className="absolute bottom-full left-(--at) z-10 mb-2 w-60 -translate-x-(--at) rounded-2xl bg-white p-3 pr-9 text-sm shadow-xl ring-1 shadow-zinc-950/20 ring-zinc-950/10 outline-none dark:bg-zinc-800 dark:ring-white/15"
-                >
-                  <p className="font-semibold text-zinc-950 dark:text-white">{comment.author}</p>
-                  <p className="text-zinc-800 dark:text-zinc-200">{comment.text}</p>
-                  <Button
-                    aria-label="Close comment"
-                    onClick={() => setSelected(null)}
-                    className="absolute top-2 right-2 grid size-7 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-teal-600 dark:text-zinc-400 dark:hover:bg-white/10"
-                  >
-                    <XMarkIcon className="size-4" />
-                  </Button>
-                  <PopoverArrow className="absolute -bottom-1.5 left-(--at) size-3 -translate-x-1/2 rotate-45 rounded-br-xs border-r border-b border-zinc-950/10 bg-white dark:border-white/15 dark:bg-zinc-800" />
-                </PopoverContent>
-              </Popover>
+              />
             ))}
           </div>
           <VideoReviewScrubber
@@ -145,6 +169,20 @@ export function Example() {
           />
         </div>
       </div>
+      <ul aria-label="Comments" className="flex flex-wrap gap-2">
+        {comments.map((comment) => (
+          <li key={comment.id}>
+            <VideoReviewMarker
+              value={comment.id}
+              annotation={comment.annotation}
+              className="flex items-center gap-2 rounded-full border border-zinc-950/10 px-3 py-1.5 text-sm text-zinc-600 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 data-selected:border-teal-700 data-selected:bg-teal-50 dark:border-white/15 dark:text-zinc-400 dark:hover:bg-white/5 dark:data-selected:border-teal-400 dark:data-selected:bg-teal-950"
+            >
+              <b className="font-medium text-zinc-950 dark:text-white">{comment.author}</b>
+              {formatTime(startOf(comment.annotation))}
+            </VideoReviewMarker>
+          </li>
+        ))}
+      </ul>
       <form
         className="grid grid-cols-1 gap-2 rounded-xl border border-zinc-950/10 p-3 dark:border-white/15"
         onSubmit={(event) => {
