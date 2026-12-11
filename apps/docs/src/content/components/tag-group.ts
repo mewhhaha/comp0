@@ -45,21 +45,28 @@ export default component({
       ),
       prop("aria-label", "string", "Names the tag list when no visible Label is shown."),
     ]),
-    p("Tag", "item", "Removable, selectable label that can hold a control.", true, false, [
-      prop(
-        "as",
-        "ElementType | Fragment",
-        "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
-      ),
-      prop("value", "string", "This tag’s identity; required."),
-      prop("id", "string", "The tag's DOM id; generated when omitted."),
-      prop("disabled", "boolean", "Disables the tag."),
-      prop(
-        "textValue",
-        "string",
-        "Overrides the text crawled from children when markup makes it ambiguous.",
-      ),
-    ]),
+    p(
+      "Tag",
+      "item",
+      "Removable, selectable label that can hold a control. Its content sits in an inner [role=gridcell], so put its layout there.",
+      true,
+      false,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
+        ),
+        prop("value", "string", "This tag’s identity; required."),
+        prop("id", "string", "The tag's DOM id; generated when omitted."),
+        prop("disabled", "boolean", "Disables the tag."),
+        prop(
+          "textValue",
+          "string",
+          "Overrides the text crawled from children when markup makes it ambiguous.",
+        ),
+      ],
+    ),
   ],
   keyboard: [
     { keys: ["ArrowRight", "ArrowDown"], action: "Moves to the next tag." },

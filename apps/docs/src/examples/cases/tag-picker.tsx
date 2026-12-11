@@ -1,4 +1,6 @@
 import {
+  Button,
+  Label,
   ListBox,
   Tag,
   TagList,
@@ -7,49 +9,61 @@ import {
   TagPickerOption,
   TextField,
 } from "@comp0/react";
+import { XMarkIcon } from "@heroicons/react/16/solid";
 
 const frameworks = ["React", "Vue", "Svelte", "Solid"];
 
+function contains(textValue: string, inputValue: string) {
+  return textValue.toLocaleLowerCase().includes(inputValue.trim().toLocaleLowerCase());
+}
+
 export function Example() {
   return (
-    <TagPicker name="framework" defaultValue={["React"]} className="grid w-full max-w-sm gap-3">
+    <TagPicker
+      name="framework"
+      defaultValue={["React"]}
+      filter={contains}
+      className="grid w-full max-w-xs gap-3"
+    >
       {({ remove, value }) => (
         <>
-          <TagList aria-label="Selected frameworks" className="flex flex-wrap gap-2">
+          <TagList aria-label="Selected frameworks" className="flex flex-wrap gap-2 empty:hidden">
             {value.map((framework) => (
               <Tag
                 key={framework}
                 value={framework}
-                className="flex items-center gap-1 rounded-full bg-teal-100 py-1 pl-3 pr-1 text-sm text-teal-950 data-focused:outline-2 data-focused:outline-teal-600 dark:bg-teal-950 dark:text-teal-50 dark:data-focused:outline-teal-400"
+                className="rounded-full bg-teal-100 text-teal-950 outline-teal-600 focus-visible:outline-2 dark:bg-teal-950 dark:text-teal-50 dark:outline-teal-400 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-1.5 [&>[role=gridcell]]:px-3 [&>[role=gridcell]]:py-1.5"
               >
-                {framework}
-                <button
-                  type="button"
+                <span className="text-base sm:text-sm">{framework}</span>
+                <Button
                   aria-label={`Remove ${framework}`}
-                  className="grid size-5 place-items-center rounded-full text-teal-800 hover:bg-teal-200 focus-visible:outline-2 focus-visible:outline-teal-600 dark:text-teal-100 dark:hover:bg-teal-900 dark:focus-visible:outline-teal-400"
+                  className="rounded-full p-0.5 text-teal-800 hover:bg-teal-200 dark:text-teal-100 dark:hover:bg-teal-900"
                   onClick={() => remove(framework)}
                 >
-                  ×
-                </button>
+                  <XMarkIcon className="size-3.5" aria-hidden="true" />
+                </Button>
               </Tag>
             ))}
           </TagList>
-          <TextField>
+          <TextField as="div" className="flex flex-col gap-1.5">
+            <Label className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100">
+              Add a framework
+            </Label>
             <TagPickerInput
-              aria-label="Add a framework"
+              autoComplete="off"
               placeholder="Find a framework"
-              className="w-full rounded border border-zinc-950/15 bg-transparent px-3 py-2 text-sm outline-teal-600 focus-visible:outline-2 dark:border-white/15 dark:outline-teal-400"
+              className="w-full rounded border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-teal-400"
             />
           </TextField>
           <ListBox
             aria-label="Frameworks"
-            className="rounded border border-zinc-950/10 p-1 dark:border-white/10"
+            className="rounded border border-zinc-950/10 bg-white p-1 empty:hidden dark:border-white/10 dark:bg-zinc-900"
           >
             {frameworks.map((framework) => (
               <TagPickerOption
                 key={framework}
                 value={framework}
-                className="block cursor-pointer rounded px-3 py-2 text-sm data-active:bg-teal-50 data-focused:outline-2 data-focused:outline-teal-600 dark:data-active:bg-teal-950 dark:data-focused:outline-teal-400"
+                className="cursor-pointer rounded px-3 py-2.5 text-base text-zinc-800 outline-teal-600 focus-visible:outline-2 data-active:bg-teal-100 data-active:text-teal-950 sm:py-2 sm:text-sm dark:text-zinc-100 dark:outline-teal-400 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
               >
                 {framework}
               </TagPickerOption>
