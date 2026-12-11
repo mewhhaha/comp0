@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
+import { useId, useRef, useState, type CSSProperties } from "react";
 import { PauseIcon, PlayIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import {
   Button,
@@ -80,7 +80,7 @@ function CommentDot({ comment, open, onOpenChange }: CommentDotProps) {
         aria-label={comment.text}
         className="group absolute inset-y-0 left-(--comp0-video-review-start) grid items-center rounded-full outline-offset-2 outline-teal-600 focus-visible:outline-2 data-[kind=frame]:w-6 data-[kind=frame]:-translate-x-1/2 data-[kind=segment]:right-[calc(100%-var(--comp0-video-review-end))] data-[kind=segment]:min-w-6"
       >
-        <span className="h-4 w-full rounded-full bg-teal-600 transition-transform group-hover:scale-y-125 group-data-[kind=frame]:mx-auto group-data-[kind=frame]:w-4 group-data-[kind=frame]:group-hover:scale-125 group-data-selected:bg-teal-800 dark:group-data-selected:bg-teal-200" />
+        <span className="h-4 w-full rounded-full bg-teal-600 ring-2 ring-white transition-transform group-hover:scale-y-125 group-data-[kind=frame]:mx-auto group-data-[kind=frame]:w-4 group-data-[kind=frame]:group-hover:scale-125 group-data-selected:bg-teal-800 dark:ring-zinc-950 dark:group-data-selected:bg-teal-200" />
       </VideoReviewMarker>
       <PopoverContent
         popover="none"
@@ -111,7 +111,7 @@ export function Example() {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const [draft, setDraft] = useState<VideoReviewAnnotation>({ kind: "frame", time: 0 });
+  const [draft, setDraft] = useState<VideoReviewAnnotation>({ kind: "segment", start: 7, end: 10 });
   const [comments, setComments] = useState(initialComments);
   const [start, end] = spanOf(draft);
   let position = `Frame at ${start.toFixed(2)} s`;
@@ -134,13 +134,6 @@ export function Example() {
     video.current.currentTime = edge;
   }
 
-  /** Until a handle is dragged out into a span, a comment is about the frame on screen. */
-  function followPlayhead(event: SyntheticEvent<HTMLVideoElement>) {
-    const time = Math.min(event.currentTarget.currentTime, duration);
-    // A drag can start a span just before its seek arrives here, so check the latest draft.
-    setDraft((latest) => (latest.kind === "frame" ? { kind: "frame", time } : latest));
-  }
-
   return (
     <VideoReview
       as="section"
@@ -161,8 +154,6 @@ export function Example() {
         playsInline
         aria-describedby={descriptionId}
         onClick={togglePlay}
-        onSeeking={followPlayhead}
-        onTimeUpdate={followPlayhead}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         className="aspect-video w-full rounded-xl bg-zinc-950"
@@ -258,7 +249,6 @@ export function Example() {
             { id, author: "You", text: text.trim(), annotation: draft },
           ]);
           form.reset();
-          setDraft({ kind: "frame", time: Math.min(video.current?.currentTime ?? 0, duration) });
         }}
       >
         <div className="flex gap-2">
@@ -278,10 +268,7 @@ export function Example() {
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
-          <output
-            aria-live={playing ? "off" : "polite"}
-            className="basis-full px-1 text-zinc-600 tabular-nums sm:mr-auto sm:basis-auto dark:text-zinc-400"
-          >
+          <output className="basis-full px-1 text-zinc-600 tabular-nums sm:mr-auto sm:basis-auto dark:text-zinc-400">
             {position}
           </output>
           <VideoReviewCapture

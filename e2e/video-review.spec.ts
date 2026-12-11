@@ -84,6 +84,7 @@ test("drags a span on the timeline and comments on it", async ({ page }) => {
   const end = example.getByRole("slider", { name: "Comment end" });
   const status = example.getByRole("status");
   await expect(scrubber).toBeEnabled();
+  await scrubber.scrollIntoViewIfNeeded();
   const strip = (await scrubber.boundingBox())!;
 
   /** Drags a handle to a fraction of the timeline. */
@@ -96,11 +97,9 @@ test("drags a span on the timeline and comments on it", async ({ page }) => {
     await page.mouse.up();
   }
 
-  // Both handles sit on the frame being watched until one is dragged away from it.
-  await scrubber.click({ position: { x: strip.width / 2, y: strip.height / 2 } });
-  await expect(status).toHaveText("Frame at 6.00 s");
+  await expect(status).toHaveText("Span from 7.00 to 10.00 s");
   await drag(end, 0.75);
-  await expect(status).toHaveText("Span from 6.00 to 9.00 s");
+  await expect(status).toHaveText("Span from 7.00 to 9.00 s");
   await expect(media).toHaveJSProperty("currentTime", 9);
   await drag(start, 0.25);
   await expect(status).toHaveText("Span from 3.00 to 9.00 s");
@@ -125,7 +124,15 @@ test("drags a span on the timeline and comments on it", async ({ page }) => {
   await expect(example.getByRole("button", { name: "Lovely light." })).toHaveAccessibleDescription(
     "Segment from 0:03.00 to 0:12.00",
   );
-  await expect(status).toHaveText("Frame at 12.00 s");
+  // The handles stay put, ready to adjust for the next comment.
+  await expect(status).toHaveText("Span from 3.00 to 12.00 s");
+
+  // "This frame" brings them together, and either one drags back out into a span.
+  await scrubber.press("Home");
+  await example.getByRole("button", { name: "This frame" }).press("Enter");
+  await expect(status).toHaveText("Frame at 0.00 s");
+  await drag(end, 0.5);
+  await expect(status).toHaveText("Span from 0.00 to 6.00 s");
 });
 
 test.describe("on a touch screen", () => {
@@ -136,8 +143,6 @@ test.describe("on a touch screen", () => {
     const example = await visitExample(page, "video-review");
     const scrubber = example.getByRole("slider", { name: "Video position" });
     await expect(scrubber).toBeEnabled();
-    await scrubber.press("Home");
-    await expect(example.getByRole("status")).toHaveText("Frame at 0.00 s");
     const handle = example.getByRole("slider", { name: "Comment end" });
     await handle.scrollIntoViewIfNeeded();
     const box = (await handle.boundingBox())!;
@@ -150,10 +155,10 @@ test.describe("on a touch screen", () => {
         touchPoints: x === undefined ? [] : [{ x, y }],
       });
     const from = box.x + box.width / 2;
-    const to = strip.x + strip.width / 2;
+    const to = strip.x + strip.width * (11 / 12);
     await send("touchStart", from);
     for (let step = 1; step <= 8; step++) await send("touchMove", from + ((to - from) * step) / 8);
     await send("touchEnd");
-    await expect(example.getByRole("status")).toHaveText("Span from 0.00 to 6.00 s");
+    await expect(example.getByRole("status")).toHaveText("Span from 7.00 to 11.00 s");
   });
 });
