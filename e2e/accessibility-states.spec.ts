@@ -23,12 +23,12 @@ test("Composer exposes sent and generating state through a persistent status", a
   const example = await visitExample(page, "composer");
   const message = example.getByRole("textbox", { name: "Message" });
   const status = example.getByRole("status");
-  await expect(status).toHaveText("Sent: 0. Ready to send.");
+  await expect(status).toContainText("Press Enter to send");
   await message.fill("Hello");
   await message.press("Enter");
-  await expect(status).toHaveText("Sent: 1. Generating reply.");
+  await expect(status).toHaveText("Writing a reply.");
   await example.getByRole("button", { name: "Stop" }).press("Enter");
-  await expect(status).toHaveText("Sent: 1. Ready to send.");
+  await expect(status).toHaveText("You sent “Hello”.");
   await expect(message).toBeFocused();
 });
 

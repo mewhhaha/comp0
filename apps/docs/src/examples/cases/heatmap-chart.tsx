@@ -103,7 +103,7 @@ export function Example() {
         Activity peaks in weeks 6 and 7, with most contributions landing on weekdays.
       </ChartDescription>
       <div className="mt-4 overflow-x-auto">
-        <ChartTable className="w-full min-w-[36rem] border-collapse text-left text-sm [&_td]:border-t [&_td]:border-zinc-200 [&_td]:py-2 [&_th]:border-zinc-200 [&_th]:py-2 dark:[&_td]:border-zinc-800 dark:[&_th]:border-zinc-800 [&_caption]:sr-only" />
+        <ChartTable className="w-full border-collapse text-left text-sm whitespace-nowrap [&_td]:pr-5 [&_th]:pr-5 [&_td]:border-t [&_td]:border-zinc-200 [&_td]:py-2 [&_th]:border-zinc-200 [&_th]:py-2 dark:[&_td]:border-zinc-800 dark:[&_th]:border-zinc-800 [&_caption]:sr-only" />
       </div>
       <ChartTooltip className="pointer-events-none z-50 rounded-md bg-zinc-950 px-2 py-1 text-sm text-white shadow-lg dark:bg-zinc-50 dark:text-zinc-950" />
     </HeatmapChart>

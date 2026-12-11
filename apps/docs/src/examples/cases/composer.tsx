@@ -1,39 +1,46 @@
 import { useState } from "react";
+import { ArrowUpIcon, StopIcon } from "@heroicons/react/16/solid";
 import { Composer, ComposerInput, ComposerSend, ComposerStop, Status } from "@comp0/react";
 
 export function Example() {
-  const [sent, setSent] = useState<string[]>([]);
+  const [sent, setSent] = useState("");
   const [generating, setGenerating] = useState(false);
+  let status = "Press Enter to send, or Shift and Enter for a new line.";
+  if (sent) status = `You sent “${sent}”.`;
+  if (generating) status = "Writing a reply.";
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+    <div className="grid w-full max-w-lg gap-2">
       <Composer
         generating={generating}
         onSend={(text) => {
-          setSent((current) => [...current, text]);
+          setSent(text);
           setGenerating(true);
         }}
         onStop={() => setGenerating(false)}
-        className="flex items-end gap-2"
+        className="flex items-end gap-2 rounded-3xl border border-zinc-950/15 bg-white p-2 shadow-sm focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/20 dark:border-white/20 dark:bg-zinc-800 dark:focus-within:border-teal-400"
       >
         <ComposerInput
           aria-label="Message"
-          placeholder="Message the assistant"
-          className="min-h-11 max-h-40 min-w-0 flex-1 resize-none overflow-y-auto rounded border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-teal-600 field-sizing-content focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-teal-400"
+          placeholder="Ask about your trip"
+          className="max-h-40 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2 text-base text-zinc-950 outline-none field-sizing-content placeholder:text-zinc-500 dark:text-white dark:placeholder:text-zinc-400"
         />
-        <ComposerSend className="rounded bg-teal-600 px-3 py-2.5 text-base text-white outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:py-2 sm:text-sm dark:bg-teal-500 dark:text-zinc-950 dark:outline-teal-400">
-          Send
-        </ComposerSend>
-        <ComposerStop className="rounded border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400">
-          Stop
+        {!generating && (
+          <ComposerSend
+            aria-label="Send"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-700 text-white outline-offset-2 outline-teal-600 hover:bg-teal-800 focus-visible:outline-2 disabled:bg-zinc-200 disabled:text-zinc-500 dark:bg-teal-400 dark:text-zinc-950 dark:hover:bg-teal-300 dark:disabled:bg-zinc-700 dark:disabled:text-zinc-400"
+          >
+            <ArrowUpIcon className="size-5" />
+          </ComposerSend>
+        )}
+        <ComposerStop
+          aria-label="Stop"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-zinc-950 text-white outline-offset-2 outline-teal-600 focus-visible:outline-2 dark:bg-white dark:text-zinc-950"
+        >
+          <StopIcon className="size-5" />
         </ComposerStop>
       </Composer>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Enter sends, Shift+Enter adds a line.
-      </p>
-      <Status className="text-sm text-zinc-600 dark:text-zinc-400">
-        Sent: {sent.length}. {generating ? "Generating reply." : "Ready to send."}
-      </Status>
+      <Status className="px-5 text-sm text-zinc-600 dark:text-zinc-400">{status}</Status>
     </div>
   );
 }

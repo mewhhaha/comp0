@@ -12,7 +12,7 @@ export function Example() {
 
   return (
     <TagGroup value={selected} onChange={setSelected} onRemove={remove}>
-      <Label>Topics</Label>
+      <Label className="mb-2 block text-base font-medium sm:text-sm">Topics</Label>
       <TagList className="flex max-w-sm flex-wrap gap-2">
         {tags.map((tag) => (
           <Tag

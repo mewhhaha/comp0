@@ -1,5 +1,11 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState, type CSSProperties } from "react";
+import { PauseIcon, PlayIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import {
+  Button,
+  Popover,
+  PopoverArrow,
+  PopoverContent,
+  PopoverTrigger,
   VideoReview,
   VideoReviewCapture,
   VideoReviewMarker,
@@ -9,115 +15,191 @@ import {
   type VideoReviewAnnotation,
 } from "@comp0/react";
 
-type Comment = { id: string; text: string; annotation: VideoReviewAnnotation };
+type Comment = { id: string; author: string; text: string; annotation: VideoReviewAnnotation };
 
+const duration = 12;
 const initialComments: readonly Comment[] = [
-  { id: "frame", text: "Check the blue swatch.", annotation: { kind: "frame", time: 2 } },
   {
-    id: "segment",
-    text: "Review this color transition.",
-    annotation: { kind: "segment", start: 5, end: 8 },
+    id: "birds",
+    author: "Maya",
+    text: "The gulls are lovely. Can we hold on them a beat longer?",
+    annotation: { kind: "frame", time: 2 },
+  },
+  {
+    id: "sunset",
+    author: "Jon",
+    text: "This is the shot. Slow the sunset down.",
+    annotation: { kind: "segment", start: 4.5, end: 6.5 },
+  },
+  {
+    id: "lamp",
+    author: "Priya",
+    text: "Bring the lamp on a little earlier.",
+    annotation: { kind: "frame", time: 9 },
   },
 ];
 
-const control =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 focus-visible:outline-2 focus-visible:outline-teal-700 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-100 dark:focus-visible:outline-teal-400";
-const track = "relative block h-3 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700";
-const mark =
-  "absolute inset-y-0 left-[min(var(--comp0-video-review-start),calc(100%_-_0.25rem))] right-[calc(100%_-_var(--comp0-video-review-end))] min-w-1 rounded-full bg-teal-700 dark:bg-teal-400";
+function startOf(annotation: VideoReviewAnnotation) {
+  return annotation.kind === "frame" ? annotation.time : annotation.start;
+}
+
+/** Slides the bubble along the timeline so it stays inside it, and its tail meets the dot. */
+function bubbleStyle(annotation: VideoReviewAnnotation) {
+  const at = `${(startOf(annotation) / duration) * 100}%`;
+  return { "--at": at } as CSSProperties;
+}
 
 export function Example() {
   const descriptionId = useId();
-  const scrubberId = useId();
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState<VideoReviewAnnotation>({ kind: "frame", time: 0 });
   const [comments, setComments] = useState(initialComments);
-  const position =
-    draft.kind === "frame"
-      ? `Frame at ${draft.time.toFixed(2)} s`
-      : `Segment from ${draft.start.toFixed(2)} to ${draft.end.toFixed(2)} s`;
+  let position = `Frame at ${startOf(draft).toFixed(2)} s`;
+  if (draft.kind === "segment")
+    position = `Segment from ${draft.start.toFixed(2)} to ${draft.end.toFixed(2)} s`;
+
+  function togglePlay() {
+    if (!video.current?.paused) return video.current?.pause();
+    setSelected(null);
+    void video.current.play();
+  }
 
   return (
     <VideoReview
       as="section"
-      aria-label="Color test video review"
-      className="w-full max-w-xl space-y-4"
+      aria-label="Harbour film review"
+      className="grid w-full max-w-2xl grid-cols-1 gap-3"
       value={selected}
       onChange={setSelected}
       onCreate={setDraft}
     >
       <VideoReviewMedia
+        ref={video}
         src="/video-review-demo.webm"
+        poster="/video-review-demo.webp"
         preload="metadata"
+        controls={false}
+        muted
+        playsInline
         aria-describedby={descriptionId}
-        className="aspect-video w-full rounded-lg bg-zinc-950"
+        onClick={togglePlay}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        className="aspect-video w-full rounded-xl bg-zinc-950"
       />
-      <p id={descriptionId} className="text-sm text-zinc-600 dark:text-zinc-300">
-        Silent test footage showing colored bars and moving geometric patterns.
+      <p id={descriptionId} className="sr-only">
+        Silent animation: a sailboat crosses a bay as the sun sets and a lighthouse comes on.
       </p>
-      <div>
-        <label htmlFor={scrubberId} className="text-sm font-medium">
-          Video position
-        </label>
-        <VideoReviewScrubber
-          id={scrubberId}
-          step={0.25}
-          className="block h-8 w-full accent-teal-700 dark:accent-teal-400"
-        />
-        <VideoReviewPreview className={track}>
-          <span className={mark} />
-        </VideoReviewPreview>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <VideoReviewCapture edge="frame" className={control}>
-          Use current frame
-        </VideoReviewCapture>
-        <VideoReviewCapture edge="start" className={control}>
-          Set segment start
-        </VideoReviewCapture>
-        <VideoReviewCapture edge="end" className={control}>
-          Set segment end
-        </VideoReviewCapture>
+      <div className="flex items-end gap-3">
+        <Button
+          aria-label={playing ? "Pause" : "Play"}
+          onClick={togglePlay}
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-zinc-950 text-white outline-offset-2 outline-teal-600 focus-visible:outline-2 dark:bg-white dark:text-zinc-950"
+        >
+          {playing ? <PauseIcon className="size-5" /> : <PlayIcon className="size-5" />}
+        </Button>
+        <div className="min-w-0 flex-1">
+          <div className="relative mx-2 h-6">
+            <VideoReviewPreview className="absolute inset-y-2 left-(--comp0-video-review-start) right-[calc(100%-var(--comp0-video-review-end))] min-w-0.5 rounded-full bg-zinc-400/50" />
+            {comments.map((comment) => (
+              <Popover
+                key={comment.id}
+                open={comment.id === selected}
+                onOpenChange={(open) => setSelected(open ? comment.id : null)}
+              >
+                <VideoReviewMarker
+                  as={PopoverTrigger}
+                  value={comment.id}
+                  annotation={comment.annotation}
+                  aria-label={comment.text}
+                  className="group absolute inset-y-0 left-(--comp0-video-review-start) grid items-center rounded-full outline-offset-2 outline-teal-600 focus-visible:outline-2 data-[kind=frame]:w-6 data-[kind=frame]:-translate-x-1/2 data-[kind=segment]:right-[calc(100%-var(--comp0-video-review-end))] data-[kind=segment]:min-w-6"
+                >
+                  <span className="h-4 w-full rounded-full bg-teal-600 transition-transform group-hover:scale-y-125 group-data-[kind=frame]:mx-auto group-data-[kind=frame]:w-4 group-data-[kind=frame]:group-hover:scale-125 group-data-selected:bg-teal-800 dark:group-data-selected:bg-teal-200" />
+                </VideoReviewMarker>
+                <PopoverContent
+                  popover="none"
+                  aria-label={`Comment by ${comment.author}`}
+                  style={bubbleStyle(comment.annotation)}
+                  className="absolute bottom-full left-(--at) z-10 mb-2 w-60 -translate-x-(--at) rounded-2xl bg-white p-3 pr-9 text-sm shadow-xl ring-1 shadow-zinc-950/20 ring-zinc-950/10 outline-none dark:bg-zinc-800 dark:ring-white/15"
+                >
+                  <p className="font-semibold text-zinc-950 dark:text-white">{comment.author}</p>
+                  <p className="text-zinc-800 dark:text-zinc-200">{comment.text}</p>
+                  <Button
+                    aria-label="Close comment"
+                    onClick={() => setSelected(null)}
+                    className="absolute top-2 right-2 grid size-7 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-teal-600 dark:text-zinc-400 dark:hover:bg-white/10"
+                  >
+                    <XMarkIcon className="size-4" />
+                  </Button>
+                  <PopoverArrow className="absolute -bottom-1.5 left-(--at) size-3 -translate-x-1/2 rotate-45 rounded-br-xs border-r border-b border-zinc-950/10 bg-white dark:border-white/15 dark:bg-zinc-800" />
+                </PopoverContent>
+              </Popover>
+            ))}
+          </div>
+          <VideoReviewScrubber
+            aria-label="Video position"
+            step={0.25}
+            className="block h-6 w-full min-w-0 accent-teal-700 dark:accent-teal-400"
+          />
+        </div>
       </div>
       <form
-        className="flex flex-wrap items-end gap-2"
+        className="grid grid-cols-1 gap-2 rounded-xl border border-zinc-950/10 p-3 dark:border-white/15"
         onSubmit={(event) => {
           event.preventDefault();
           const form = event.currentTarget;
           const text = new FormData(form).get("comment");
-          if (typeof text !== "string" || text.trim() === "") return;
-          setComments((previous) => [
-            ...previous,
-            { id: String(previous.length), text: text.trim(), annotation: draft },
+          if (typeof text !== "string" || !text.trim()) return;
+          const id = `comment-${comments.length}`;
+          setComments((all) => [
+            ...all,
+            { id, author: "You", text: text.trim(), annotation: draft },
           ]);
           form.reset();
         }}
       >
-        <label className="min-w-40 flex-1 text-sm font-medium">
-          Comment
-          <input name="comment" required className={`mt-1 block w-full ${control}`} />
-        </label>
-        <button type="submit" className={control}>
-          Add comment
-        </button>
-        <output className="w-full text-sm text-zinc-600 dark:text-zinc-300">{position}</output>
+        <div className="flex gap-2">
+          <input
+            name="comment"
+            required
+            autoComplete="off"
+            aria-label="Comment"
+            placeholder="Leave a comment"
+            className="min-w-0 flex-1 bg-transparent px-1 text-base text-zinc-950 outline-offset-4 outline-teal-600 placeholder:text-zinc-500 focus-visible:outline-2 sm:text-sm dark:text-white dark:placeholder:text-zinc-400"
+          />
+          <Button
+            type="submit"
+            className="rounded-full bg-teal-700 px-3 py-1.5 text-sm font-medium text-white outline-offset-2 outline-teal-600 hover:bg-teal-800 focus-visible:outline-2 dark:bg-teal-400 dark:text-zinc-950 dark:hover:bg-teal-300"
+          >
+            Add comment
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
+          <output className="basis-full px-1 text-zinc-600 tabular-nums sm:mr-auto sm:basis-auto dark:text-zinc-400">
+            {position}
+          </output>
+          <VideoReviewCapture
+            edge="frame"
+            className="rounded-full px-2.5 py-1 text-zinc-700 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-white/10"
+          >
+            This frame
+          </VideoReviewCapture>
+          <VideoReviewCapture
+            edge="start"
+            className="rounded-full px-2.5 py-1 text-zinc-700 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-white/10"
+          >
+            Set start
+          </VideoReviewCapture>
+          <VideoReviewCapture
+            edge="end"
+            className="rounded-full px-2.5 py-1 text-zinc-700 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-white/10"
+          >
+            Set end
+          </VideoReviewCapture>
+        </div>
       </form>
-      <ul aria-label="Timeline comments" className="space-y-2">
-        {comments.map((comment) => (
-          <li key={comment.id}>
-            <VideoReviewMarker
-              value={comment.id}
-              annotation={comment.annotation}
-              className={`${control} grid w-full grid-cols-[minmax(0,1fr)_5rem] items-center gap-2 text-left data-selected:border-teal-700 dark:data-selected:border-teal-400`}
-            >
-              <span className="wrap-anywhere">{comment.text}</span>
-              <span className={track} aria-hidden="true">
-                <span className={mark} />
-              </span>
-            </VideoReviewMarker>
-          </li>
-        ))}
-      </ul>
     </VideoReview>
   );
 }

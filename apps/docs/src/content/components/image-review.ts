@@ -13,7 +13,7 @@ export default component({
   steps: {
     main: "Wrap the image and its marker buttons in ImageReviewSurface and make it a positioned box the size of the image. Markers expose their geometry as --comp0-image-review-x, -y, -width and -height, which you place with CSS.",
     supporting:
-      "Give each ImageReviewMarker and its ImageReviewComment button the same value so either can reveal the selection.",
+      "Style each ImageReviewMarker as a dot and give it the same value as its ImageReviewComment button, so either one selects it. To open the comment in a speech bubble, render the marker as a PopoverTrigger inside a Popover whose open state follows the selection.",
     behavior:
       "Enable point or region creation with mode and onCreate. Collect and save the comment in the host app using the geometry from onCreate.",
     code: snippet,
@@ -116,6 +116,11 @@ export default component({
         "Place a point or set the first and then the opposite corner of a region. On a marker or comment button, select its annotation.",
     },
     { keys: ["Escape"], action: "Clear the first corner during region placement." },
+    {
+      keys: ["Escape"],
+      action:
+        "Close an open comment bubble and return to its dot, when the marker opens a Popover.",
+    },
   ],
   stateHooks: [
     {
@@ -141,5 +146,5 @@ export default component({
     "Draw a region by dragging, clicking two corners, or placing two corners with the keyboard. In a creation mode, existing markers stay keyboard-accessible and pointer gestures can start over an existing annotation.",
     "Size the surface to the image itself. Add outer padding to a separate wrapper and avoid letterboxing or cropping the image inside the surface.",
   ],
-  related: ["comparison", "feedback", "text-area"],
+  related: ["popover", "video-review", "text-review"],
 });
