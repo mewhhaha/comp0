@@ -82,6 +82,7 @@ export function RadioGroup({
           ref={composedRef}
           id={id}
           name={name}
+          role={props.role ?? "radiogroup"}
           disabled={disabled}
           aria-describedby={
             describedBy({ ...ids, invalid: resolvedInvalid, ...feedback }) || undefined

@@ -42,6 +42,8 @@ export default component({
   keyboard: [
     { keys: ["ArrowUp"], action: "Increases by step." },
     { keys: ["ArrowDown"], action: "Decreases by step." },
+    { keys: ["Home"], action: "Sets the minimum, when min is set." },
+    { keys: ["End"], action: "Sets the maximum, when max is set." },
   ],
   stateHooks: [
     { attribute: "[data-invalid]", on: "NumberField", meaning: "The value is invalid." },

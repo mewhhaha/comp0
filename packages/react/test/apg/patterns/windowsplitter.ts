@@ -14,6 +14,8 @@ import {
 type SplitterSubject = {
   /** Starts away from either end. */
   splitter: Locator;
+  /** The primary pane, which the splitter resizes. */
+  pane: Locator;
   /** The splitter is a horizontal bar, between panes above and below. */
   horizontal?: boolean;
 };
@@ -30,8 +32,8 @@ export const windowSplitter = {
       expect(number("aria-valuenow")).toBeGreaterThanOrEqual(number("aria-valuemin"));
       expect(number("aria-valuenow")).toBeLessThanOrEqual(number("aria-valuemax"));
     },
-    "aria-controls points at the primary pane": async ({ splitter }) => {
-      expect(referenced(splitter.element(), "aria-controls")[0]).toBeInstanceOf(Element);
+    "aria-controls points at the primary pane": async ({ splitter, pane }) => {
+      expect(referenced(splitter.element(), "aria-controls")).toEqual([pane.element()]);
     },
     "Tab reaches it": async ({ splitter }) => {
       await tabTo(splitter);

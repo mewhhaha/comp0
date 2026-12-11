@@ -62,8 +62,8 @@ export default component({
     ]),
   ],
   keyboard: [
-    { keys: ["ArrowRight"], action: "Moves to the next tag." },
-    { keys: ["ArrowLeft"], action: "Moves to the previous tag." },
+    { keys: ["ArrowRight", "ArrowDown"], action: "Moves to the next tag." },
+    { keys: ["ArrowLeft", "ArrowUp"], action: "Moves to the previous tag." },
     { keys: ["Home"], action: "Moves to the first tag." },
     { keys: ["End"], action: "Moves to the last tag." },
     { keys: ["Space"], action: "Toggles the focused tag's selection." },

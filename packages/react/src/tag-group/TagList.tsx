@@ -103,7 +103,6 @@ export function TagList({
             return;
           }
           const key = navigate(event.key, tags, current.key, {
-            orientation: "horizontal",
             dir: writingDirection(event.currentTarget),
           });
           if (!key) return;
