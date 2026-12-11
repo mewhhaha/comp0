@@ -406,7 +406,7 @@ describe("forms render", () => {
       ["textbox", "Email"],
       ["textbox", "Notes"],
       ["spinbutton", "Seats"],
-      ["group", "Plan"],
+      ["radiogroup", "Plan"],
       ["group", "Extras"],
       ["checkbox", "Accept terms"],
       ["switch", "Email alerts"],

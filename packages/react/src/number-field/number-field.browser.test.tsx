@@ -41,6 +41,47 @@ describe("number field browser interactions", () => {
     expect(submitted).not.toHaveBeenCalled();
     unmount();
   });
+
+  it("keeps End on a step the range allows", async () => {
+    const onChange = vi.fn();
+    const { unmount } = render(
+      <NumberField defaultValue={3} min={0} max={10} step={3} onChange={onChange}>
+        <NumberFieldInput aria-label="Dozens" />
+      </NumberField>,
+    );
+    const input = page.getByRole("spinbutton", { name: "Dozens" });
+
+    await userEvent.tab();
+    await userEvent.keyboard("{End}");
+    await expect.element(input).toHaveValue(9);
+    await userEvent.keyboard("{Home}");
+    await expect.element(input).toHaveValue(0);
+    expect(onChange.mock.calls).toEqual([[9], [0]]);
+    unmount();
+  });
+
+  it("leaves Home and End to the caret when there is no range, or the input is read-only", async () => {
+    const onChange = vi.fn();
+    const { unmount } = render(
+      <>
+        <NumberField defaultValue={5} onChange={onChange}>
+          <NumberFieldInput aria-label="Unlimited" />
+        </NumberField>
+        <NumberField defaultValue={5} min={0} max={10} onChange={onChange}>
+          <NumberFieldInput aria-label="Locked" readOnly />
+        </NumberField>
+      </>,
+    );
+
+    for (const name of ["Unlimited", "Locked"]) {
+      await userEvent.tab();
+      await expect.element(page.getByRole("spinbutton", { name })).toHaveFocus();
+      await userEvent.keyboard("{Home}{End}");
+    }
+    expect(onChange).not.toHaveBeenCalled();
+    unmount();
+  });
+
   it("does not step a read-only input when either button is activated", async () => {
     const onChange = vi.fn();
     const { unmount } = render(

@@ -7,6 +7,7 @@ export function Example() {
   return (
     <div className="flex h-40 w-full max-w-md overflow-hidden rounded border border-zinc-950/10 dark:border-white/10">
       <div
+        id="resizable-sidebar"
         className="relative shrink-0 bg-zinc-50 p-3 text-base text-zinc-700 sm:text-sm dark:bg-zinc-900 dark:text-zinc-200"
         style={{ width }}
       >
