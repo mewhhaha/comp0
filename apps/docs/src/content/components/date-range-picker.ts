@@ -147,5 +147,5 @@ export default component({
     'The trigger and popover default to English labels ("Choose dates" and "Calendar"); translate them for localized apps.',
     "Opening focuses a date in the calendar and completing a range returns focus to the trigger; Escape closes without changing the values.",
   ],
-  related: ["range-calendar", "date-picker", "date-field"],
+  related: ["range-calendar", "date-picker", "date-field", "week-picker"],
 });

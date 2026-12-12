@@ -123,5 +123,13 @@ export default component({
     "Opening moves focus to the focused day and closing returns it to the trigger; Escape always closes without changing the value.",
     "When adding DatePickerTrigger, you must hide the browser-owned indicator so only one picker button is visible; keep the native DateField editable.",
   ],
-  related: ["calendar", "date-field", "time-picker", "select"],
+  related: [
+    "calendar",
+    "date-field",
+    "time-picker",
+    "week-picker",
+    "month-picker",
+    "year-picker",
+    "select",
+  ],
 });

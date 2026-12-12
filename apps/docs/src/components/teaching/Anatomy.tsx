@@ -102,7 +102,7 @@ export function itemShape(name: string): ItemShape {
   if (/radio/i.test(name)) return "radio";
   if (/slide/i.test(name)) return "slide";
   // A comparison is a table whose columns are options and whose cells are values.
-  if (/cell|^ComparisonValue$/i.test(name)) return "cell";
+  if (/cell|^ComparisonValue$|^(Month|Year)PickerGrid$/i.test(name)) return "cell";
   if (/^ComparisonOption$/.test(name)) return "tab";
   if (/^ta[bg](?![a-z])/i.test(name)) return "tab";
   if (/button|column/i.test(name)) return "tab";
@@ -218,6 +218,15 @@ function parseParts(list: Numbered[]): DiagramNode[] {
       const run: DiagramNode[] = [];
       while (i < list.length) {
         const current = list[i];
+        if (
+          current?.part.kind === "label" &&
+          /PickerHeader$/.test(current.part.name) &&
+          list[i + 1]?.part.kind === "trigger"
+        ) {
+          run.push({ type: "label", owner: current });
+          i += 1;
+          continue;
+        }
         if (!current || current.part.kind !== "trigger") break;
         const next = list[i + 1];
         const value = next?.part.kind === "value" ? next : undefined;
@@ -573,16 +582,18 @@ function ItemsNode({ node }: { node: Extract<DiagramNode, { type: "items" }> }) 
     );
   }
   if (shape === "cell") {
+    const periods = owner.part.name.endsWith("PickerGrid");
     return (
       <div className="relative grid gap-2 pt-1">
         <Pin number={owner.number} />
         <PartName>{owner.part.name}</PartName>
-        <span className="grid grid-cols-7 gap-1.5">
-          {Array.from({ length: 14 }, (_, index) => (
+        <span className={cn("grid gap-1.5", periods ? "grid-cols-3" : "grid-cols-7")}>
+          {Array.from({ length: periods ? 12 : 14 }, (_, index) => (
             <span
               key={index}
               className={cn(
-                "aspect-square rounded",
+                "rounded",
+                periods ? "h-5" : "aspect-square",
                 index === 9 && "bg-teal-600/80",
                 index === 9 && "dark:bg-teal-400/80",
                 index !== 9 &&

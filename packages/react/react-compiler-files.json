@@ -205,6 +205,7 @@
   "packages/react/dist/internal/overlay/modal-dialog.js",
   "packages/react/dist/internal/overlay/state.js",
   "packages/react/dist/internal/overlay/surface.js",
+  "packages/react/dist/internal/period-picker.js",
   "packages/react/dist/internal/rendered-id.js",
   "packages/react/dist/internal/roving-controls.js",
   "packages/react/dist/internal/tab-stop.js",
@@ -248,6 +249,7 @@
   "packages/react/dist/message/Message.js",
   "packages/react/dist/messages/Messages.js",
   "packages/react/dist/meter/Meter.js",
+  "packages/react/dist/month-picker/MonthPicker.js",
   "packages/react/dist/navigation-menu/NavigationMenu.js",
   "packages/react/dist/navigation-menu/NavigationMenuItem.js",
   "packages/react/dist/navigation-menu/NavigationMenuLink.js",
@@ -392,5 +394,7 @@
   "packages/react/dist/video-review/VideoReviewPreview.js",
   "packages/react/dist/video-review/VideoReviewScrubber.js",
   "packages/react/dist/visually-hidden/VisuallyHidden.js",
-  "packages/react/dist/visually-hidden/visually-hidden-shared.js"
+  "packages/react/dist/visually-hidden/visually-hidden-shared.js",
+  "packages/react/dist/week-picker/WeekPicker.js",
+  "packages/react/dist/year-picker/YearPicker.js"
 ]
