@@ -27,6 +27,7 @@ const noPattern: Record<string, string> = {
   "file-trigger": "a native file input",
   "heatmap-chart": chartReason,
   "histogram-chart": chartReason,
+  "input-group": "a visual wrapper around a native input and its adornments",
   inventory: "a spatial card board",
   "keybinding-hint": "text",
   "line-chart": chartReason,

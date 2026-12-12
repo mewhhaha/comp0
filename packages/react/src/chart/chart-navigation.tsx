@@ -54,6 +54,7 @@ export function ChartNavigationProvider({
       {paintActiveLast && (
         <g
           ref={setOverlayElement}
+          tabIndex={-1}
           aria-hidden="true"
           pointerEvents="none"
           data-comp0="chart-active-value-overlay"

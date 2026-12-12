@@ -79,7 +79,8 @@ export function ChartValue({
         data-active=""
         data-comp0={`${fallbackSlot}-active`}
       >
-        <use href={`#${valueId}`} />
+        {/* The SVG instance inherits the mark’s tab stop unless explicitly excluded. */}
+        <use href={`#${valueId}`} tabIndex={-1} />
       </g>,
       navigation.overlayElement,
     );

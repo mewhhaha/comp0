@@ -213,3 +213,16 @@ scenario(
     ).toBe(true);
   },
 );
+
+scenario(
+  "WCAG 2.1.1, 2.4.3",
+  "map-chart",
+  "Tab leaves a highlighted region and reaches the data table disclosure in one step",
+  async ({ getByRole, getByText }) => {
+    await keys("{Tab}");
+    focused(getByRole("img", { name: /Alabama/ }));
+    await audit();
+    await keys("{Tab}");
+    focused(getByText("Electoral votes by state", { selector: "summary" }));
+  },
+);
