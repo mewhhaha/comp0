@@ -4,13 +4,14 @@ export default component({
   slug: "table",
   title: "Table",
   group: "navigation",
-  summary: "A native table you can walk cell by cell from the keyboard.",
+  summary: "Sort records, resize columns, and use row actions in a keyboard-navigable grid.",
   analogy: "Like a spreadsheet: one focus that moves in two directions.",
   whenToUse: "Use it for records where rows and columns both carry meaning.",
   steps: {
     main: "Start Table with TableHeader and one TableColumn per column.",
     supporting: "Add a TableRow of TableCell parts to TableBody for each record.",
-    behavior: "Arrow keys move one cell; Home and End travel the row; Ctrl jumps to the corners.",
+    behavior:
+      "Use stable row keys so edits and favorites stay with the right person when you sort. Put action buttons inside a TableCell.",
     code: '<Table aria-label="People">\n  <TableHeader>\n    <TableRow>\n      <TableColumn>Name</TableColumn>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow>\n      <TableCell>Ada</TableCell>\n    </TableRow>\n  </TableBody>\n</Table>;',
   },
   imports: [
@@ -81,6 +82,13 @@ export default component({
     p("TableFooter", "root", "Native tfoot for totals or summary rows.", true, true),
   ],
   keyboard: [
+    {
+      keys: ["Enter", "Space"],
+      scope: "Sortable header",
+      action: "Sorts by the column or reverses its direction.",
+    },
+    { keys: ["Shift", "ArrowLeft"], scope: "Resizable header", action: "Narrows the column." },
+    { keys: ["Shift", "ArrowRight"], scope: "Resizable header", action: "Widens the column." },
     { keys: ["Tab"], action: "Moves into the table to the last focused cell; Tab again leaves." },
     { keys: ["ArrowRight"], action: "Moves visually right through cells and their controls." },
     { keys: ["ArrowLeft"], action: "Moves visually left through cells and their controls." },
@@ -105,10 +113,11 @@ export default component({
   ],
   form: "No native form behavior; it presents data.",
   accessibility: [
+    "Include the row name in each action's accessible name. Use the horizontal arrows to reach each button in a cell with multiple actions.",
     "Give the table an aria-label or a visible caption.",
     "Keep column headers in TableColumn so cells inherit their names.",
     "Horizontal arrows follow visual direction and reverse their DOM-order movement in RTL.",
     "Keep the focused cell visible while arrowing through the grid.",
   ],
-  related: ["grid-list", "list-box"],
+  related: ["grid-list", "resizer", "toggle-button", "dialog"],
 });

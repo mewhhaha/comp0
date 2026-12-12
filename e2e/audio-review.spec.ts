@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { axeViolations } from "./axe.js";
+import { visitExample, wcagAxeFindings } from "./wcag.js";
 
 test("review real tracks, pin a note and return to it by keyboard", async ({ page }) => {
-  await page.goto("/components/slider");
-  const review = page.getByRole("region", { name: "Audio review" });
+  const review = await visitExample(page, "audio-review");
   const player = review.locator("audio");
   const seek = review.getByRole("slider");
   const draft = review.getByRole("textbox", { name: "Review note" });
@@ -25,7 +24,9 @@ test("review real tracks, pin a note and return to it by keyboard", async ({ pag
     await expect
       .poll(() => player.evaluate((audio: HTMLAudioElement) => audio.textTracks[0]?.cues?.length))
       .toBeGreaterThan(0);
-    await expect(review.getByRole("list")).toHaveCount(0);
+    const notes = review.getByRole("list", { name: `Notes on ${name}` });
+    await expect(notes.getByRole("listitem")).toHaveCount(2);
+    await expect(notes).not.toContainText("Keep the plucked rhythm");
     await review.getByRole("button", { name: `Play ${name}` }).click();
     await expect.poll(time).toBeGreaterThan(0);
     if (name !== "Tidepool") continue;
@@ -53,5 +54,5 @@ test("review real tracks, pin a note and return to it by keyboard", async ({ pag
   await jump.press("Enter");
   await expect.poll(time).toBeCloseTo(2);
   await expect(seek).toHaveValue("2");
-  expect(await axeViolations(page, 'section[aria-label="Audio review"]')).toEqual([]);
+  expect(await wcagAxeFindings(page, review)).toEqual([]);
 });

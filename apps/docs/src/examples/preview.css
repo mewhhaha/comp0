@@ -67,3 +67,28 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .docs-skeleton > [aria-hidden] {
+    animation: docs-breathe 1.4s ease-in-out 3;
+  }
+
+  /* Keep the preview's measured transform intact. End with no transform
+     so positioned example children retain their usual containing block. */
+  .docs-reveal:not(:has(> .docs-skeleton)) {
+    animation: docs-arrive 210ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes docs-arrive {
+  from {
+    opacity: 0.12;
+    translate: 0 3px;
+  }
+}
+
+@keyframes docs-breathe {
+  50% {
+    opacity: 0.52;
+  }
+}

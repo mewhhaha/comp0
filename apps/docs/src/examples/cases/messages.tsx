@@ -1,3 +1,4 @@
+import { Portraits } from "../portraits.js";
 import { useState, type FormEvent } from "react";
 import { Button, Label, Messages, TextArea, TextField } from "@comp0/react";
 
@@ -63,11 +64,14 @@ export function Example() {
             data-direction={message.author === "You" ? "outgoing" : "incoming"}
             className="max-w-[85%] rounded-2xl px-3 py-2 text-base data-[direction=incoming]:rounded-bl-sm data-[direction=incoming]:self-start data-[direction=incoming]:bg-zinc-100 data-[direction=incoming]:text-zinc-900 data-[direction=outgoing]:self-end data-[direction=outgoing]:rounded-br-sm data-[direction=outgoing]:bg-zinc-900 dark:data-[direction=outgoing]:bg-zinc-100 dark:data-[direction=outgoing]:text-zinc-950 data-[direction=outgoing]:text-white sm:text-sm dark:data-[direction=incoming]:bg-zinc-800 dark:data-[direction=incoming]:text-zinc-100"
           >
-            <header className="flex items-baseline justify-between gap-3 text-xs opacity-80 mb-1">
+            <header className="mb-2 flex items-center gap-2 text-xs">
+              <Portraits names={[message.author]} size={21} />
               <strong id={`${message.id}-author`} className="font-medium">
                 {message.author}
               </strong>
-              <time dateTime={message.sentAt}>{message.time}</time>
+              <time className="ml-auto" dateTime={message.sentAt}>
+                {message.time}
+              </time>
             </header>
             <p className="mt-1">{message.body}</p>
           </article>

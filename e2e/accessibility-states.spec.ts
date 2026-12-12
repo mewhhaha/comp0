@@ -285,3 +285,36 @@ test("production Menu restores one level of keyboard focus per Escape", async ({
   await expect(menu).toHaveCount(0);
   await expect(opener).toBeFocused();
 });
+
+test("Table resizing leaves sort order intact and editing a sorted value moves the right row", async ({
+  page,
+}) => {
+  const example = await visitExample(page, "table");
+  const handle = example.getByRole("separator", { name: "Resize city column" });
+  const city = example.getByRole("columnheader", { name: /city/i });
+  const width = () => city.evaluate((header) => header.getBoundingClientRect().width);
+  const initial = await width();
+  await handle.hover();
+  const bounds = (await handle.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2 + 40, bounds.y + bounds.height / 2, {
+    steps: 4,
+  });
+  await page.mouse.up();
+  await expect.poll(width).toBeGreaterThan(initial + 30);
+  await expect(city).not.toHaveAttribute("aria-sort");
+  await city.press("Shift+ArrowLeft");
+  await expect.poll(width).toBeLessThan(initial + 30);
+  await city.press("Enter");
+  await expect(city).toHaveAttribute("aria-sort", "ascending");
+  const first = example.getByRole("rowheader").first();
+  await expect(first).toHaveText("Mary Jackson");
+  const edit = example.getByRole("button", { name: "Edit Grace Hopper" });
+  await edit.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Edit Grace Hopper" });
+  await dialog.getByRole("textbox", { name: "City" }).fill("Boston");
+  expect(await axeViolations(page, "dialog[open]")).toEqual([]);
+  await dialog.getByRole("button", { name: "Save changes" }).click();
+  await expect(first).toHaveText("Grace Hopper");
+  await expect(edit).toBeFocused();
+});

@@ -1,3 +1,4 @@
+import { Portraits } from "../portraits.js";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   Button,
@@ -53,8 +54,12 @@ function Card({ item, open, onSend }: CardProps) {
         aria-expanded={open}
         className="grid w-full grid-cols-1 gap-2 rounded-xl p-3 text-left outline-teal-600 focus-visible:outline-2"
       >
-        <span className="border-l-3 border-amber-400 pl-2 text-zinc-600 dark:text-zinc-400">
-          {item.anchor.exact}
+        <span className="flex items-center justify-between gap-2 border-l-3 border-amber-400 pl-2 text-zinc-600 dark:text-zinc-400">
+          <span className="min-w-0 wrap-anywhere">{item.anchor.exact}</span>
+          <Portraits
+            names={isNew ? ["You"] : item.messages.map(({ author }) => author)}
+            size={22}
+          />
         </span>
         {item.messages.map((message, index) => (
           <span key={index} className="text-zinc-800 dark:text-zinc-200">

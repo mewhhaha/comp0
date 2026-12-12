@@ -1,3 +1,4 @@
+import { Portraits } from "../portraits.js";
 import { useState } from "react";
 import {
   GridList,
@@ -145,12 +146,7 @@ export function Example() {
                               {task.progress}
                             </span>
                           </div>
-                          <span
-                            aria-label={`Assigned to ${task.owner}`}
-                            className="grid size-6 shrink-0 place-items-center rounded-full bg-zinc-900 text-[10px] font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900"
-                          >
-                            {task.owner}
-                          </span>
+                          <Portraits names={[task.owner]} label={`Assigned to ${task.owner}`} />
                         </div>
                       </div>
                       <div className="flex gap-1">

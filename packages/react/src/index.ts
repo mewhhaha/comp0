@@ -46,6 +46,7 @@ export * from "./grid-list/index.js";
 export * from "./heatmap-chart/index.js";
 export * from "./histogram-chart/index.js";
 export * from "./image-review/index.js";
+export * from "./input-group/index.js";
 export * from "./inventory/index.js";
 export * from "./keybinding-hint/index.js";
 export * from "./line-chart/index.js";

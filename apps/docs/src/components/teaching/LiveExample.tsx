@@ -1,5 +1,6 @@
 "use client";
 
+import { ExampleSkeleton } from "./ExampleSkeleton.js";
 import { Suspense } from "react";
 import { exampleRegistry } from "../../examples/registry.js";
 import { cn } from "./cn.js";
@@ -17,7 +18,7 @@ export function LiveExample({ slug, title = "Live example", className }: LiveExa
     <section
       className={cn(
         `
-          docs-example grid min-h-40 min-w-0 max-w-full grid-cols-1
+          docs-example docs-reveal grid min-h-40 min-w-0 max-w-full grid-cols-1
           content-center justify-items-center gap-3 rounded-xl border
           border-zinc-950/10 bg-white px-3 py-5 text-sm text-zinc-950
           sm:min-h-52 sm:px-8 sm:py-10
@@ -27,7 +28,7 @@ export function LiveExample({ slug, title = "Live example", className }: LiveExa
       )}
       aria-label={title}
     >
-      <Suspense fallback={<output>Loading example…</output>}>
+      <Suspense fallback={<ExampleSkeleton slug={slug} />}>
         {Example ? <Example /> : <p>Example unavailable.</p>}
       </Suspense>
     </section>

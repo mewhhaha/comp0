@@ -36,7 +36,7 @@ type ControlShape =
   | "icon"
   | "block";
 
-type ItemShape = "row" | "tab" | "crumb" | "radio" | "slide" | "cell";
+type ItemShape = "pin" | "row" | "tab" | "crumb" | "radio" | "slide" | "cell";
 type GraphicShape =
   | "connections"
   | "area"
@@ -98,6 +98,7 @@ function loneRootShape(name: string): ControlShape {
 }
 
 export function itemShape(name: string): ItemShape {
+  if (/^ImageReview(Marker|Preview)$/.test(name)) return "pin";
   if (/radio/i.test(name)) return "radio";
   if (/slide/i.test(name)) return "slide";
   // A comparison is a table whose columns are options and whose cells are values.
@@ -317,6 +318,8 @@ function parseParts(list: Numbered[]): DiagramNode[] {
         ) {
           j += 1;
         }
+        // A prefix and its input share the same border and sit side by side.
+        if (entry.part.name === "InputGroup" && list[j]?.part.kind === "input") j += 1;
         const children = j > i + 1 ? list.slice(i + 1, j) : rest;
         nodes.push({
           type: "frame",
@@ -514,6 +517,28 @@ function ControlNode({ node }: { node: Extract<DiagramNode, { type: "control" }>
 
 function ItemsNode({ node }: { node: Extract<DiagramNode, { type: "items" }> }) {
   const { owner, shape } = node;
+  if (shape === "pin") {
+    return (
+      <div
+        className={cn(
+          "relative flex items-center gap-2 pt-1",
+          owner.part.name.endsWith("Preview") && "ml-auto w-fit",
+        )}
+      >
+        <Pin number={owner.number} />
+        <span
+          className={cn(
+            `
+              size-8 rounded-full border-2 border-teal-700
+              dark:border-teal-400
+            `,
+            owner.part.name.endsWith("Preview") ? "border-dashed" : "bg-teal-700/20",
+          )}
+        />
+        <PartName>{owner.part.name}</PartName>
+      </div>
+    );
+  }
   if (shape === "slide") {
     return (
       <div className="flex items-stretch gap-2 pt-1">
@@ -1078,6 +1103,12 @@ function DiagramNodes({ nodes }: { nodes: DiagramNode[] }) {
                   `
                     border border-zinc-300 bg-zinc-50/50
                     dark:border-zinc-600 dark:bg-white/2
+                  `,
+                node.owner.part.name === "InputGroup" &&
+                  `
+                    sm:grid-cols-[auto_minmax(0,1fr)]
+                    items-center
+                    [&>span]:col-span-full
                   `,
               )}
             >

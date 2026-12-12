@@ -60,5 +60,5 @@ export default component({
     "Put Description and FieldError near their field.",
     "Do not rely on placeholder text as the only label.",
   ],
-  related: ["text-area", "checkbox", "number-field"],
+  related: ["input-group", "text-area", "checkbox", "number-field"],
 });

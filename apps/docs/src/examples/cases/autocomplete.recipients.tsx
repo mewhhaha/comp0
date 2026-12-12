@@ -1,3 +1,4 @@
+import { Portraits } from "../portraits.js";
 import { useState } from "react";
 import {
   Autocomplete,
@@ -35,8 +36,9 @@ export function Example() {
           {recipients.map((recipient) => (
             <span
               key={recipient}
-              className="rounded-md bg-zinc-100 px-2 py-1 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100"
+              className="inline-flex items-center gap-2 rounded-md bg-zinc-100 px-2 py-1 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100"
             >
+              <Portraits names={[recipient.split("@")[0]!]} size={20} />
               {contacts.find((contact) => contact.email === recipient)?.name}
             </span>
           ))}
@@ -59,6 +61,9 @@ export function Example() {
               textValue={`${contact.name} ${contact.email}`}
               value={contact.email}
             >
+              <span className="float-left mr-2 mt-1">
+                <Portraits names={[contact.name]} size={30} />
+              </span>
               <span className="block">{contact.name}</span>
               <span className="block text-sm text-zinc-500 dark:text-zinc-400">
                 {contact.email}

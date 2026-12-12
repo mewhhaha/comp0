@@ -1,3 +1,4 @@
+import { Portraits } from "../portraits.js";
 import {
   Label,
   ListBox,
@@ -41,6 +42,9 @@ export function Example() {
               textValue={teammate.name}
               value={teammate.name}
             >
+              <span className="float-left mr-2 mt-1">
+                <Portraits names={[teammate.name]} size={30} />
+              </span>
               <span className="block text-sm font-medium">@{teammate.name}</span>
               <span className="block text-xs text-zinc-500 dark:text-zinc-400">
                 {teammate.role}

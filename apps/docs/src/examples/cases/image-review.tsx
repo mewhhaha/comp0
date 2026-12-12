@@ -1,3 +1,4 @@
+import { Portraits } from "../portraits.js";
 import { useId, useRef, useState, type CSSProperties } from "react";
 import { ChatBubbleOvalLeftIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import {
@@ -21,7 +22,7 @@ type Thread = { id: string; annotation: ImageReviewAnnotation; messages: Message
 const initialThreads: Thread[] = [
   {
     id: "headline",
-    annotation: { kind: "point", x: 0.53, y: 0.31 },
+    annotation: { kind: "point", x: 0.594, y: 0.29 },
     messages: [
       {
         author: "Maya",
@@ -33,25 +34,29 @@ const initialThreads: Thread[] = [
   },
   {
     id: "lighthouse",
-    annotation: { kind: "point", x: 0.835, y: 0.42 },
+    annotation: { kind: "point", x: 0.815, y: 0.2 },
     messages: [
-      { author: "Jon", time: "45m ago", text: "Should the lamp be lit? It is nearly dark." },
+      {
+        author: "Jon",
+        time: "45m ago",
+        text: "Could the lamp glow a little warmer to match the sunset?",
+      },
     ],
   },
   {
     id: "button",
-    annotation: { kind: "point", x: 0.235, y: 0.7 },
+    annotation: { kind: "point", x: 0.284, y: 0.67 },
     messages: [
       { author: "Priya", time: "10m ago", text: "Say “Book tonight” here. It tested better." },
     ],
   },
 ];
 
-/** Opens away from the nearest edge, and slides along the image so its tail meets the dot. */
+/** Opens away from the nearest edge, and slides along the image so its tail meets the marker. */
 function bubblePosition({ x, y }: ImageReviewAnnotation) {
   const style: Record<string, string> = { left: `${x * 100}%`, translate: `-${x * 100}%` };
-  if (y > 0.5) style["bottom"] = `calc(${(1 - y) * 100}% + 1.25rem)`;
-  else style["top"] = `calc(${y * 100}% + 1.25rem)`;
+  if (y > 0.5) style["bottom"] = `calc(${(1 - y) * 100}% + 1.65rem)`;
+  else style["top"] = `calc(${y * 100}% + 1.65rem)`;
   return style as CSSProperties;
 }
 
@@ -62,9 +67,9 @@ type CommentProps = {
   onSend: (text: string) => void;
 };
 
-/** A dot on the image and the bubble it opens. */
+/** A thread on the image and the bubble it opens. */
 function Comment({ thread, open, onOpenChange, onSend }: CommentProps) {
-  const dot = useRef<HTMLButtonElement>(null);
+  const marker = useRef<HTMLButtonElement>(null);
   const { annotation, messages } = thread;
   const isNew = messages.length === 0;
 
@@ -72,19 +77,21 @@ function Comment({ thread, open, onOpenChange, onSend }: CommentProps) {
     <Popover open={open} onOpenChange={onOpenChange}>
       <ImageReviewMarker
         as={PopoverTrigger}
-        ref={dot}
+        ref={marker}
         value={thread.id}
         annotation={annotation}
         aria-label={`Comment by ${messages[0]?.author ?? "you"}`}
-        className="group absolute top-(--comp0-image-review-y) left-(--comp0-image-review-x) z-10 grid size-10 -translate-1/2 place-items-center rounded-full outline-none focus-visible:z-30"
+        className="group absolute top-(--comp0-image-review-y) left-(--comp0-image-review-x) z-10 grid min-h-10 min-w-10 -translate-1/2 place-items-center rounded-full outline-none hover:z-20 focus-visible:z-30 data-selected:z-20"
       >
-        <span className="size-5 rounded-full border-[3px] border-white bg-teal-600 shadow-lg transition-transform group-hover:scale-125 group-focus-visible:ring-3 group-focus-visible:ring-zinc-950 group-data-selected:scale-125" />
+        <span className="inline-flex rounded-full shadow-lg motion-safe:transition-transform group-hover:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-teal-500 group-data-selected:scale-110">
+          <Portraits names={isNew ? ["You"] : messages.map(({ author }) => author)} size={30} />
+        </span>
       </ImageReviewMarker>
       <PopoverContent
         popover="none"
         aria-label={isNew ? "New comment" : `Comment by ${messages[0]?.author}`}
         style={bubblePosition(annotation)}
-        className="absolute z-20 w-70 rounded-2xl bg-white p-3 text-sm shadow-xl ring-1 shadow-zinc-950/20 ring-zinc-950/10 outline-none dark:bg-zinc-800 dark:ring-white/15"
+        className="absolute z-20 w-70 max-w-full rounded-2xl bg-white p-3 text-sm shadow-xl ring-1 shadow-zinc-950/20 ring-zinc-950/10 outline-none dark:bg-zinc-800 dark:ring-white/15"
       >
         <PopoverArrow
           data-above={annotation.y > 0.5 || undefined}
@@ -94,7 +101,7 @@ function Comment({ thread, open, onOpenChange, onSend }: CommentProps) {
         <Button
           aria-label="Close comment"
           onClick={() => {
-            dot.current?.focus();
+            marker.current?.focus();
             onOpenChange(false);
           }}
           className="absolute top-2 right-2 grid size-7 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-teal-600 dark:text-zinc-400 dark:hover:bg-white/10"
@@ -107,17 +114,14 @@ function Comment({ thread, open, onOpenChange, onSend }: CommentProps) {
         <ul className="grid gap-3">
           {messages.map((message, index) => (
             <li key={index} className="grid grid-cols-[auto_1fr] gap-x-2">
-              <span
-                aria-hidden="true"
-                className="row-span-2 grid size-7 place-items-center rounded-full bg-teal-100 text-xs font-semibold text-teal-900 dark:bg-teal-900 dark:text-teal-100"
-              >
-                {message.author[0]}
+              <span className="row-span-2">
+                <Portraits names={[message.author]} size={28} />
               </span>
               <p className="text-xs leading-7 text-zinc-500 dark:text-zinc-400">
                 <b className="font-semibold text-zinc-950 dark:text-white">{message.author}</b>{" "}
                 {message.time}
               </p>
-              <p className="text-zinc-800 dark:text-zinc-200">{message.text}</p>
+              <p className="wrap-anywhere text-zinc-800 dark:text-zinc-200">{message.text}</p>
             </li>
           ))}
         </ul>
@@ -163,7 +167,7 @@ export function Example() {
 
   function select(id: string | null) {
     setSelected(id);
-    // Leaving a bubble without writing anything takes its dot away again.
+    // Leaving a bubble without writing anything takes its marker away again.
     const kept = threads.filter((thread) => thread.id === id || thread.messages.length > 0);
     if (kept.length === threads.length) return;
     setThreads(kept);
@@ -199,7 +203,7 @@ export function Example() {
         <p id={hint} className="text-sm text-zinc-600 dark:text-zinc-400">
           {adding
             ? "Click the picture, or press the arrow keys and Enter."
-            : "Select a dot to read it."}
+            : "Select a portrait to read the thread."}
         </p>
         <ToggleButton
           ref={addButton}
@@ -222,8 +226,8 @@ export function Example() {
       >
         <img
           src="/image-review-demo.webp"
-          width={1600}
-          height={1000}
+          width={1586}
+          height={992}
           alt="Landing page for Harbour Lights: a sailboat at sunset beside a lighthouse, the headline “Catch the last light at sea”, and a Book a seat button"
           draggable={false}
           onPointerDown={() => select(null)}
@@ -238,10 +242,13 @@ export function Example() {
             onSend={(text) => send(thread.id, text)}
           />
         ))}
-        <ImageReviewPreview className="absolute top-(--comp0-image-review-y) left-(--comp0-image-review-x) size-5 -translate-1/2 rounded-full border-[3px] border-white bg-teal-600/50" />
+        <ImageReviewPreview className="pointer-events-none absolute top-(--comp0-image-review-y) left-(--comp0-image-review-x) z-20 -translate-1/2 rounded-full opacity-80">
+          <Portraits names={["You"]} size={30} />
+        </ImageReviewPreview>
       </ImageReviewSurface>
       <ul aria-label="Comments" className="flex flex-wrap gap-2">
-        {threads.map(({ id, messages: [first] }) => {
+        {threads.map(({ id, messages }) => {
+          const first = messages[0];
           if (!first) return null;
           return (
             <li key={id}>
@@ -249,8 +256,10 @@ export function Example() {
                 value={id}
                 className="flex items-center gap-2 rounded-full border border-zinc-950/10 px-3 py-1.5 text-sm text-zinc-600 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 data-selected:border-teal-700 data-selected:bg-teal-50 dark:border-white/15 dark:text-zinc-400 dark:hover:bg-white/5 dark:data-selected:border-teal-400 dark:data-selected:bg-teal-950"
               >
-                <span className="size-2 rounded-full bg-teal-600 dark:bg-teal-400" />
-                <b className="font-medium text-zinc-950 dark:text-white">{first.author}</b>
+                <Portraits names={messages.map(({ author }) => author)} size={22} />
+                <b className="font-medium text-zinc-950 dark:text-white">
+                  {[...new Set(messages.map(({ author }) => author))].join(", ")}
+                </b>
                 {first.time}
               </ImageReviewComment>
             </li>

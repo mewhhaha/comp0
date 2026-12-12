@@ -61,7 +61,7 @@ test("captures video timestamps and returns to a saved comment by keyboard", asy
   await expect(scrubber).toHaveValue("2");
   await expect(media).toHaveJSProperty("paused", true);
 
-  // A second comment at the same time covers the first one's dot, so the list reaches both.
+  // A second comment at the same time shares the first marker's position, so the list reaches both.
   await page.keyboard.press("Escape");
   await comment.fill("And slow it down.");
   await comment.press("Enter");

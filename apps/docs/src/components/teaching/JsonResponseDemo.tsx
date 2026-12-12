@@ -1,5 +1,6 @@
 "use client";
 
+import { ExampleSkeleton } from "./ExampleSkeleton.js";
 import { Button } from "@comp0/react";
 import { type ComponentProps, lazy, Suspense, useEffect, useState } from "react";
 import { demoResponses, tokenize } from "../../examples/demos/json-responses.js";
@@ -81,7 +82,7 @@ export function JsonResponseDemo({ className }: JsonResponseDemoProps) {
   );
   if (started) {
     stage = (
-      <Suspense fallback={<p className="text-sm/6 text-zinc-500">Loading the renderer…</p>}>
+      <Suspense fallback={<ExampleSkeleton slug="response" />}>
         <Stage onAction={setSent} response={response} streaming={streaming} />
       </Suspense>
     );
@@ -153,7 +154,7 @@ export function JsonResponseDemo({ className }: JsonResponseDemoProps) {
         {demo.prompt}
       </p>
 
-      <div className="mt-4 min-h-40 min-w-0 rounded-xl border border-dashed border-zinc-950/15 p-4 dark:border-white/15">
+      <div className="docs-reveal mt-4 min-h-40 min-w-0 rounded-xl border border-dashed border-zinc-950/15 p-4 dark:border-white/15">
         {stage}
       </div>
 

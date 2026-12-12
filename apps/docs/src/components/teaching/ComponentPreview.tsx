@@ -1,5 +1,6 @@
 "use client";
 
+import { ExampleSkeleton } from "./ExampleSkeleton.js";
 import { Suspense, useEffect, useRef } from "react";
 import { exampleRegistry } from "../../examples/registry.js";
 import { cn } from "./cn.js";
@@ -47,8 +48,8 @@ export function ComponentPreview({ slug, className }: ComponentPreviewProps) {
       )}
     >
       <div ref={frame} className="relative size-full data-cropped:mask-b-from-80%">
-        <div ref={stage} className="absolute top-0 left-0 w-80 origin-top-left">
-          <Suspense fallback={<span className="text-zinc-500">Loading preview…</span>}>
+        <div ref={stage} className="docs-reveal absolute top-0 left-0 w-80 origin-top-left">
+          <Suspense fallback={<ExampleSkeleton slug={slug} />}>
             <Example />
           </Suspense>
         </div>

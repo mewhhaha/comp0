@@ -1,3 +1,4 @@
+import { Portraits } from "../portraits.js";
 import { useEffect, useState } from "react";
 import {
   Composer,
@@ -97,6 +98,7 @@ export function Example() {
             status={turn.streaming ? "streaming" : "complete"}
             className="flex max-w-[90%] flex-col gap-2 rounded-2xl px-3 py-2 text-base data-[from=assistant]:rounded-bl-sm data-[from=assistant]:self-start data-[from=assistant]:bg-zinc-100 data-[from=assistant]:text-zinc-900 data-[from=user]:self-end data-[from=user]:rounded-br-sm data-[from=user]:bg-zinc-900 dark:data-[from=user]:bg-zinc-100 dark:data-[from=user]:text-zinc-950 data-[from=user]:text-white sm:text-sm dark:data-[from=assistant]:bg-zinc-800 dark:data-[from=assistant]:text-zinc-100"
           >
+            {turn.from === "user" && <Portraits names={["You"]} />}
             <MessageAuthor className="sr-only">
               {turn.from === "user" ? "You" : "Assistant"}
             </MessageAuthor>

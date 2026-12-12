@@ -1,3 +1,4 @@
+import { Portraits } from "../portraits.js";
 import { useState, type FormEvent } from "react";
 import {
   Button,
@@ -57,8 +58,8 @@ export function Example() {
         <FloatingPanel defaultOpen>
           <div className="relative mt-5 rounded-lg border-l-4 border-amber-400 bg-amber-50 p-4 text-sm/6 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
             Most requests receive a complete response in under two hours.
-            <FloatingPanelTrigger className="absolute -right-3 -bottom-3 grid size-7 place-items-center rounded-full bg-amber-500 text-xs font-bold text-amber-950 shadow outline-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-amber-300 dark:outline-amber-300">
-              <span aria-hidden="true">{comments.length}</span>
+            <FloatingPanelTrigger className="absolute -right-1 -bottom-3 grid min-h-7 place-items-center rounded-full bg-amber-500 text-xs font-bold text-amber-950 shadow outline-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-amber-300 dark:outline-amber-300">
+              <Portraits names={comments.map(({ author }) => author)} size={26} />
               <span className="sr-only">Open comments about response time</span>
             </FloatingPanelTrigger>
           </div>
@@ -85,7 +86,8 @@ export function Example() {
             >
               {comments.map((comment) => (
                 <article key={comment.id} className="text-sm text-zinc-700 dark:text-zinc-300">
-                  <strong className="font-medium text-zinc-950 dark:text-white">
+                  <strong className="flex items-center gap-2 font-medium text-zinc-950 dark:text-white">
+                    <Portraits names={[comment.author]} size={22} />
                     {comment.author}
                   </strong>
                   <p className="mt-0.5">{comment.body}</p>

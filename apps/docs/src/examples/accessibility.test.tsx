@@ -33,7 +33,7 @@ describe("component examples", () => {
     async ({ slug, Example }) => {
       // jsdom cannot load relative media URLs. Keep the initial render stable here.
       // The audio review Playwright test exercises the loaded player.
-      if (slug === "slider.audio-review") {
+      if (slug.endsWith("audio-review")) {
         vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>(() => {}));
       }
       if (!Example) throw new Error(`Component example "${slug}" is not registered.`);

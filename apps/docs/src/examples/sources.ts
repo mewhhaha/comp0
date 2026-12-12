@@ -13,5 +13,8 @@ const exampleSources: Record<string, string> = Object.fromEntries(
 );
 
 export function getExampleSource(slug: string): string | undefined {
-  return exampleSources[slug];
+  // A variant can reuse a standalone example. Show the code it re-exports.
+  const source = exampleSources[slug];
+  const target = source?.match(/^export \{ Example \} from "\.\/([\w.-]+)\.js";$/)?.[1];
+  return target ? exampleSources[target] : source;
 }

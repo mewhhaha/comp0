@@ -164,3 +164,52 @@ scenario(
     }
   },
 );
+
+scenario(
+  "WCAG 1.3.1, 2.4.3",
+  "input-group",
+  "units name the amount and clearing a reference returns focus to the input",
+  async ({ getByRole, getByText, user }) => {
+    await keys("{Tab}");
+    const amount = getByRole("textbox", { name: "Amount in US dollars" });
+    focused(amount);
+    await user.click(getByText("USD"));
+    focused(amount);
+    await keys("{Tab}");
+    const reference = getByRole("textbox", { name: "Invoice reference" });
+    focused(reference);
+    await keys("{Tab}");
+    focused(getByRole("button", { name: "Clear invoice reference" }));
+    await keys("{Enter}");
+    focused(reference);
+    expect((reference as HTMLInputElement).value).toBe("");
+    await keys("{Tab}");
+    focused(getByRole("button", { name: "After example" }));
+  },
+);
+
+scenario(
+  "WCAG 2.1.1, 2.4.3",
+  "table",
+  "favorite and edit a person by keyboard and keep the changes after sorting",
+  async ({ getByRole, getAllByRole }) => {
+    await keys("{Tab}", "{ArrowDown}", "{End}", "{ArrowRight}");
+    const favorite = getByRole("button", { name: "Favorite Ada Lovelace" });
+    focused(favorite);
+    await keys(" ", "{ArrowRight}");
+    const edit = getByRole("button", { name: "Edit Ada Lovelace" });
+    focused(edit);
+    await keys("{Enter}");
+    getByRole("dialog", { name: "Edit Ada Lovelace" });
+    focused(getByRole("textbox", { name: "Role" }));
+    await audit();
+    await keys("{Tab}", "{Control>}a{/Control}", "Paris", "{Enter}");
+    focused(edit);
+    await keys("{Control>}{Home}{/Control}", "{ArrowRight}", "{Enter}");
+    expect(getAllByRole("rowheader").at(-1)?.textContent).toBe("Ada Lovelace");
+    const row = getByRole("row", { name: /Ada Lovelace.*Paris/ });
+    expect(
+      row.contains(getByRole("button", { name: "Favorite Ada Lovelace", pressed: true })),
+    ).toBe(true);
+  },
+);

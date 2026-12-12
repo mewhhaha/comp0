@@ -45,5 +45,5 @@ export default component({
         "Compare three instrumental tracks. Seek with the arrow keys, add a note and select its timestamp to return to that moment.",
     },
   ],
-  related: ["number-field", "switch"],
+  related: ["audio-review", "number-field", "switch"],
 });
