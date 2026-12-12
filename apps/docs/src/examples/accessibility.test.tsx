@@ -1,11 +1,10 @@
-import axe from "axe-core";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { expectNoAxeViolations } from "../../../../packages/react/test/axe.js";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import { render } from "../../../../packages/react/test/render.js";
-import { components } from "../content/catalog.js";
-import { getExample } from "./registry.js";
+import { exampleRegistry, getExample } from "./registry.js";
 
 const examples = await Promise.all(
-  components.map(async ({ slug }) => ({ slug, Example: await getExample(slug) })),
+  Object.keys(exampleRegistry).map(async (slug) => ({ slug, Example: await getExample(slug) })),
 );
 
 describe("component examples", () => {
@@ -24,6 +23,7 @@ describe("component examples", () => {
       value: () => null,
     });
   });
+  afterEach(() => vi.restoreAllMocks());
   afterAll(() => {
     vi.unstubAllGlobals();
     Reflect.deleteProperty(SVGElement.prototype, "getScreenCTM");
@@ -31,6 +31,11 @@ describe("component examples", () => {
   it.each(examples)(
     "$slug has no automated accessibility violations",
     async ({ slug, Example }) => {
+      // jsdom cannot load relative media URLs. Keep the initial render stable here.
+      // The audio review Playwright test exercises the loaded player.
+      if (slug === "slider.audio-review") {
+        vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>(() => {}));
+      }
       if (!Example) throw new Error(`Component example "${slug}" is not registered.`);
       const { baseElement } = render(
         <>
@@ -46,15 +51,7 @@ describe("component examples", () => {
         </>,
       );
 
-      const result = await axe.run(baseElement, {
-        rules: {
-          "color-contrast": { enabled: false },
-          region: { enabled: false },
-          "target-size": { enabled: false },
-        },
-      });
-
-      expect(result.violations, slug).toEqual([]);
+      await expectNoAxeViolations(baseElement, slug);
     },
   );
 });

@@ -1,0 +1,69 @@
+/* Restore the neutral utility palette inside demos. The surrounding docs
+   intentionally remap zinc and teal to the site's paper and amber colors. */
+@layer components {
+  .docs-example,
+  dialog[data-comp0="dialog-content"],
+  dialog[data-comp0="drawer-content"] {
+    --color-white: #fff;
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f4f4f5;
+    --color-zinc-200: #e4e4e7;
+    --color-zinc-300: #d4d4d8;
+    --color-zinc-400: #a1a1aa;
+    --color-zinc-500: #71717a;
+    --color-zinc-600: #52525b;
+    --color-zinc-700: #3f3f46;
+    --color-zinc-800: #27272a;
+    --color-zinc-900: #18181b;
+    --color-zinc-950: #09090b;
+    --color-teal-50: #f0fdfa;
+    --color-teal-100: #ccfbf1;
+    --color-teal-200: #99f6e4;
+    --color-teal-300: #5eead4;
+    --color-teal-400: #2dd4bf;
+    --color-teal-500: #14b8a6;
+    --color-teal-600: #0d9488;
+    --color-teal-700: #0f766e;
+    --color-teal-800: #115e59;
+    --color-teal-900: #134e4a;
+    --color-teal-950: #042f2e;
+
+    :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
+      @apply outline-2 outline-offset-2 outline-zinc-500 dark:outline-zinc-300;
+    }
+
+    :where(input, textarea)::placeholder {
+      @apply text-zinc-500 dark:text-zinc-400;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where(button, a, input, textarea, [role="option"], [role="menuitem"]) {
+        @apply transition-colors duration-150;
+      }
+    }
+  }
+
+  .docs-example > * {
+    @apply min-w-0 max-w-full;
+  }
+
+  .docs-example [data-comp0="chart-table"] {
+    @apply tabular-nums;
+    th {
+      @apply font-medium;
+    }
+    thead th {
+      @apply text-xs text-zinc-600 dark:text-zinc-400;
+    }
+    th:not(:first-child),
+    td:not(:first-child) {
+      @apply text-right;
+    }
+    tbody th {
+      @apply border-t border-zinc-200 dark:border-zinc-800;
+    }
+    tbody tr {
+      @apply hover:bg-zinc-50 dark:hover:bg-zinc-900;
+    }
+  }
+}

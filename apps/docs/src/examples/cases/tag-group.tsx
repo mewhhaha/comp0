@@ -11,19 +11,25 @@ export function Example() {
   };
 
   return (
-    <TagGroup value={selected} onChange={setSelected} onRemove={remove}>
-      <Label className="mb-2 block text-base font-medium sm:text-sm">Topics</Label>
+    <TagGroup
+      as="div"
+      className="grid gap-3"
+      value={selected}
+      onChange={setSelected}
+      onRemove={remove}
+    >
+      <Label className="text-sm font-medium">Topics</Label>
       <TagList className="flex max-w-sm flex-wrap gap-2">
         {tags.map((tag) => (
           <Tag
             key={tag}
             value={tag}
-            className="group cursor-pointer rounded-full bg-zinc-100 outline-teal-600 focus-visible:outline-2 data-selected:bg-teal-100 dark:bg-zinc-800 dark:outline-teal-400 dark:data-selected:bg-teal-950 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-1.5 [&>[role=gridcell]]:px-3 [&>[role=gridcell]]:py-1.5"
+            className="group cursor-pointer rounded-full bg-zinc-100 outline-zinc-900 focus-visible:outline-2 data-selected:bg-zinc-900 data-selected:text-white dark:bg-zinc-800 dark:outline-zinc-100 dark:data-selected:bg-zinc-50 dark:data-selected:text-zinc-950 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-1.5 [&>[role=gridcell]]:px-3 [&>[role=gridcell]]:py-1.5"
           >
             <span className="text-base capitalize sm:text-sm">{tag}</span>
             <Button
               aria-label={`Remove ${tag}`}
-              className="rounded-full p-0.5 text-zinc-500 hover:bg-zinc-950/10 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+              className="rounded-full p-0.5 opacity-70 hover:opacity-100"
               onClick={() => remove(tag)}
             >
               <XMarkIcon className="size-3.5" aria-hidden="true" />

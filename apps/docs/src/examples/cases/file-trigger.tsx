@@ -7,7 +7,7 @@ export function Example() {
   return (
     <div className="flex flex-col gap-2">
       <FileTrigger
-        className="inline-flex w-fit cursor-pointer rounded border border-dashed border-zinc-950/20 px-3 py-2.5 text-base text-zinc-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600 sm:py-2 sm:text-sm dark:border-white/20 dark:text-zinc-100 dark:has-focus-visible:outline-teal-400"
+        className="inline-flex w-fit cursor-pointer rounded-lg border border-dashed border-zinc-950/20 px-3 py-2.5 text-sm text-zinc-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-zinc-500 sm:py-2 dark:border-white/20 dark:text-zinc-100 dark:has-focus-visible:outline-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs"
         name="example-file"
         aria-label="Choose a file"
         onChange={(event) => setName(event.currentTarget.files?.[0]?.name ?? "No file selected")}

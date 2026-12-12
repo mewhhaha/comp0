@@ -37,5 +37,13 @@ export default component({
     "Make minimum, maximum, and current meaning understandable.",
     "Prefer NumberField when exact typing matters more than quick adjustment.",
   ],
+  moreExamples: [
+    {
+      id: "audio-review",
+      title: "Audio review",
+      description:
+        "Compare three instrumental tracks. Seek with the arrow keys, add a note and select its timestamp to return to that moment.",
+    },
+  ],
   related: ["number-field", "switch"],
 });

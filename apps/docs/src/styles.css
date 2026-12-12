@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./examples/preview.css";
 
 /* Some engines pass backdrop scrolling to the root even when it is contained. */
 html:has(dialog.contain-modal-scroll:modal) {

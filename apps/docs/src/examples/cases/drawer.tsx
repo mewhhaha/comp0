@@ -4,7 +4,7 @@ import { XMarkIcon } from "@heroicons/react/20/solid";
 export function Example() {
   return (
     <Drawer side="right">
-      <DrawerTrigger className="rounded bg-teal-700 px-3 py-2.5 text-base text-white sm:py-2 sm:text-sm dark:bg-teal-400 dark:text-zinc-950">
+      <DrawerTrigger className="rounded-lg px-4 py-2.5 text-sm bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:py-2 font-medium shadow-xs">
         Open settings
       </DrawerTrigger>
       <DrawerContent
@@ -25,7 +25,7 @@ export function Example() {
               <Button
                 type="submit"
                 aria-label="Close settings"
-                className="rounded p-2 text-zinc-500 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 dark:text-zinc-400 dark:outline-teal-400 dark:hover:bg-zinc-800"
+                className="rounded-md p-2 text-zinc-500 outline-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 dark:text-zinc-400 dark:outline-zinc-300 dark:hover:bg-zinc-800"
               >
                 <XMarkIcon className="size-5" aria-hidden="true" />
               </Button>
@@ -34,11 +34,11 @@ export function Example() {
           <div className="grid gap-3 text-base sm:text-sm">
             <label className="flex items-center justify-between gap-4">
               Product updates
-              <input type="checkbox" defaultChecked className="size-4 accent-teal-700" />
+              <input type="checkbox" defaultChecked className="size-4 accent-zinc-700" />
             </label>
             <label className="flex items-center justify-between gap-4">
               Weekly digest
-              <input type="checkbox" className="size-4 accent-teal-700" />
+              <input type="checkbox" className="size-4 accent-zinc-700" />
             </label>
           </div>
         </div>

@@ -54,14 +54,12 @@ export function Example() {
       value={color}
       onChange={setColor}
     >
-      <Label className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100">
-        Accent color
-      </Label>
+      <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Accent color</Label>
       <ColorPickerTrigger
         aria-label={`Choose accent color: ${color}`}
-        className="flex h-11 items-center gap-2 rounded border border-zinc-950/10 bg-white px-2.5 text-left text-base text-zinc-800 outline-teal-600 focus-visible:outline-2 sm:h-9 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400"
+        className="flex h-11 items-center gap-2 rounded-lg border border-zinc-950/10 bg-white px-2.5 text-left text-base text-zinc-800 outline-zinc-500 focus-visible:outline-2 sm:h-9 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300"
       >
-        <ColorSwatch className="size-6 shrink-0 rounded border border-zinc-950/15 shadow-inner dark:border-white/20" />
+        <ColorSwatch className="size-6 shrink-0 rounded-lg border border-zinc-950/15 shadow-inner dark:border-white/20" />
         <ColorPickerValue className="font-mono tabular-nums" />
       </ColorPickerTrigger>
       <ColorPickerPopover
@@ -72,7 +70,7 @@ export function Example() {
       >
         <ColorArea
           aria-label="Saturation and brightness"
-          className="relative h-40 w-full touch-none overflow-hidden rounded-md border border-zinc-950/10 bg-[linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,transparent)] outline-teal-600 focus-within:outline-2 dark:border-white/10 dark:outline-teal-400"
+          className="relative h-40 w-full touch-none overflow-hidden rounded-md border border-zinc-950/10 bg-[linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,transparent)] outline-zinc-500 focus-within:outline-2 dark:border-white/10 dark:outline-zinc-300"
           style={{ backgroundColor: "hsl(var(--comp0-color-area-hue) 100% 50%)" }}
         >
           <ColorAreaThumb className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-transparent shadow ring-1 ring-zinc-950/25 dark:ring-zinc-950/50" />
@@ -80,7 +78,7 @@ export function Example() {
         <ColorSlider
           aria-label="Hue"
           channel="hue"
-          className="mt-4 h-3 w-full cursor-pointer appearance-none rounded-full bg-[linear-gradient(to_right,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ec4899,#ef4444)] outline-teal-600 focus-visible:outline-2 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-zinc-950 [&::-moz-range-thumb]:shadow [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-zinc-950 [&::-webkit-slider-thumb]:shadow dark:outline-teal-400 dark:[&::-moz-range-thumb]:bg-white dark:[&::-webkit-slider-thumb]:bg-white"
+          className="mt-4 h-3 w-full cursor-pointer appearance-none rounded-full bg-[linear-gradient(to_right,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ec4899,#ef4444)] outline-zinc-500 focus-visible:outline-2 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-zinc-950 [&::-moz-range-thumb]:shadow [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-zinc-950 [&::-webkit-slider-thumb]:shadow dark:outline-zinc-300 dark:[&::-moz-range-thumb]:bg-white dark:[&::-webkit-slider-thumb]:bg-white"
         />
         <div className="group mt-4">
           <label className="flex items-center gap-2" htmlFor={hexId}>
@@ -88,7 +86,7 @@ export function Example() {
             <ColorPickerInput
               id={hexId}
               aria-describedby={hexFeedbackId}
-              className="min-w-0 flex-1 rounded border border-zinc-950/10 bg-white px-2.5 py-2 font-mono text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 sm:text-sm dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-50 dark:outline-teal-400"
+              className="min-w-0 flex-1 rounded-lg border border-zinc-950/10 bg-white px-2.5 py-2 font-mono text-base text-zinc-950 outline-zinc-500 focus-visible:outline-2 sm:text-sm dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-50 dark:outline-zinc-300 shadow-xs"
             />
           </label>
           {/* Keep the description target present; only its visible contents describe the input. */}

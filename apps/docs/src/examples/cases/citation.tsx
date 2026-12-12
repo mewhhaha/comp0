@@ -20,7 +20,7 @@ function Cite({ value }: { value: string }) {
   return (
     <Citation
       value={value}
-      className="mx-0.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-teal-100 px-1.5 align-text-top text-xs font-semibold text-teal-900 no-underline outline-offset-2 outline-teal-600 hover:bg-teal-200 focus-visible:outline-2 dark:bg-teal-900 dark:text-teal-100 dark:hover:bg-teal-800"
+      className="mx-0.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-teal-100 px-1.5 align-text-top text-xs font-semibold text-teal-900 no-underline outline-offset-2 outline-zinc-500 hover:bg-teal-200 focus-visible:outline-2 dark:bg-teal-900 dark:text-teal-100 dark:hover:bg-teal-800"
     >
       {number}
     </Citation>
@@ -43,7 +43,7 @@ export function Example() {
             value={source.value}
             title={source.title}
             href={source.href}
-            className="relative grid rounded-xl border border-zinc-950/10 p-3 pl-12 text-sm target:border-teal-600 target:bg-teal-50 dark:border-white/15 dark:target:border-teal-400 dark:target:bg-teal-950 [&>a]:rounded [&>a]:font-medium [&>a]:text-zinc-950 [&>a]:underline-offset-2 [&>a]:outline-teal-600 [&>a]:hover:underline [&>a]:focus-visible:outline-2 dark:[&>a]:text-white"
+            className="relative grid rounded-xl border border-zinc-950/10 p-3 pl-12 text-sm target:border-teal-600 target:bg-teal-50 dark:border-white/15 dark:target:border-teal-400 dark:target:bg-teal-950 [&>a]:rounded [&>a]:font-medium [&>a]:text-zinc-950 [&>a]:underline-offset-2 [&>a]:outline-zinc-500 [&>a]:hover:underline [&>a]:focus-visible:outline-2 dark:[&>a]:text-white"
           >
             <span className="text-zinc-600 dark:text-zinc-400">{source.detail}</span>
             <span

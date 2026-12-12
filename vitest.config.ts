@@ -4,6 +4,9 @@ import { playwright } from "@vitest/browser-playwright";
 import react from "@vitejs/plugin-react";
 import { pointerSequence } from "./packages/react/test/pointer-command.js";
 
+// React production builds omit act(), even when the runner is Vitest.
+if (process.env.NODE_ENV === "production") process.env.NODE_ENV = "test";
+
 const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 // Exact matches, so a package's subpath entries resolve to their own source files.

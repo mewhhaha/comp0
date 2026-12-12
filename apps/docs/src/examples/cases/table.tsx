@@ -12,6 +12,7 @@ import {
   TableRow,
   TableRowHeader,
 } from "@comp0/react";
+import { CheckIcon } from "@heroicons/react/16/solid";
 
 export function Example() {
   const people = [
@@ -36,7 +37,7 @@ export function Example() {
     setSort((current) => (current === "ascending" ? "descending" : "ascending"));
 
   return (
-    <div className="max-w-full overflow-x-auto">
+    <div className="w-full max-w-md overflow-x-auto">
       <Table
         aria-multiselectable="true"
         className="w-full max-w-md table-fixed border-collapse text-base sm:text-sm"
@@ -47,13 +48,13 @@ export function Example() {
         </TableCaption>
         <TableHeader>
           <TableRow>
-            <TableColumn className="w-10 border-b border-zinc-950/10 px-2 py-1.5 outline-teal-600 focus-visible:outline-2 dark:border-white/10 dark:outline-teal-400">
+            <TableColumn className="w-10 border-b border-zinc-950/10 px-2 py-2.5 outline-zinc-900 focus-visible:outline-2 dark:border-white/10 dark:outline-zinc-100">
               <span className="sr-only">Selection</span>
             </TableColumn>
             {columns.map((column) => (
               <TableColumn
                 key={column}
-                className="relative border-b border-zinc-950/10 px-2 py-1.5 text-left font-semibold text-zinc-950 capitalize outline-teal-600 focus-visible:outline-2 dark:border-white/10 dark:text-zinc-50 dark:outline-teal-400"
+                className="relative border-b border-zinc-950/10 px-2 py-2.5 text-left font-semibold text-zinc-950 capitalize outline-zinc-900 focus-visible:outline-2 dark:border-white/10 dark:text-zinc-50 dark:outline-zinc-100"
                 style={{ width: widths[column] }}
                 sort={column === "name" ? sort : undefined}
                 onSort={column === "name" ? toggleSort : undefined}
@@ -63,7 +64,7 @@ export function Example() {
                 {column === "name" && (sort === "ascending" ? " \u2191" : " \u2193")}
                 <Resizer
                   aria-label={`Resize ${column} column`}
-                  className="absolute inset-y-0 right-0 w-1 bg-zinc-950/10 outline-teal-600 focus-visible:outline-2 data-dragging:bg-teal-600 dark:bg-white/10 dark:outline-teal-400 dark:data-dragging:bg-teal-400"
+                  className="absolute inset-y-0 right-0 w-1 border-r border-zinc-950/10 outline-zinc-900 focus-visible:outline-2 data-dragging:bg-zinc-900 dark:border-white/10 dark:outline-zinc-100 dark:data-dragging:bg-zinc-100"
                   min={60}
                   max={280}
                   size={widths[column]}
@@ -78,25 +79,30 @@ export function Example() {
               key={person.id}
               value={person.id}
               selected={selected.includes(person.id)}
-              className="data-selected:bg-teal-50 dark:data-selected:bg-teal-950/40"
+              className="data-selected:bg-zinc-100 dark:data-selected:bg-zinc-800/40"
             >
-              <TableCell className="border-b border-zinc-950/5 px-2 py-1.5 outline-teal-600 focus-visible:outline-2 dark:border-white/5 dark:outline-teal-400">
+              <TableCell className="border-b border-zinc-950/5 px-2 py-2.5 outline-zinc-900 focus-visible:outline-2 dark:border-white/5 dark:outline-zinc-100">
                 <Checkbox
                   aria-label={`Select ${person.name}`}
-                  className="group"
+                  className="group cursor-pointer"
                   checked={selected.includes(person.id)}
                   onChange={(on) => toggle(person.id, on)}
                 >
-                  <span className="block size-4 rounded-sm border border-zinc-950/20 bg-white ring-2 ring-transparent group-data-focus-visible:ring-teal-600 group-data-checked:border-teal-600 group-data-checked:bg-teal-600 dark:border-white/20 dark:bg-zinc-900 dark:group-data-focus-visible:ring-teal-400" />
+                  <span className="grid size-4 shrink-0 place-items-center rounded-sm border border-zinc-300 bg-white shadow-xs group-data-focus-visible:ring-3 group-data-focus-visible:ring-zinc-400/50 group-data-checked:border-zinc-900 group-data-checked:bg-zinc-900 dark:border-zinc-600 dark:bg-zinc-900 dark:group-data-checked:border-zinc-50 dark:group-data-checked:bg-zinc-50">
+                    <CheckIcon
+                      aria-hidden="true"
+                      className="size-3.5 text-white invisible group-data-checked:visible dark:text-zinc-950"
+                    />
+                  </span>
                 </Checkbox>
               </TableCell>
-              <TableRowHeader className="truncate border-b border-zinc-950/5 px-2 py-1.5 text-left font-medium text-zinc-900 outline-teal-600 focus-visible:outline-2 dark:border-white/5 dark:text-zinc-100 dark:outline-teal-400">
+              <TableRowHeader className="truncate border-b border-zinc-950/5 px-2 py-2.5 text-left font-medium text-zinc-900 outline-zinc-900 focus-visible:outline-2 dark:border-white/5 dark:text-zinc-100 dark:outline-zinc-100">
                 {person.name}
               </TableRowHeader>
               {[person.role, person.city].map((cell) => (
                 <TableCell
                   key={cell}
-                  className="truncate border-b border-zinc-950/5 px-2 py-1.5 text-zinc-700 outline-teal-600 focus-visible:outline-2 dark:border-white/5 dark:text-zinc-200 dark:outline-teal-400"
+                  className="truncate border-b border-zinc-950/5 px-2 py-2.5 text-zinc-700 outline-zinc-900 focus-visible:outline-2 dark:border-white/5 dark:text-zinc-200 dark:outline-zinc-100"
                 >
                   {cell}
                 </TableCell>
@@ -106,10 +112,13 @@ export function Example() {
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableRowHeader className="px-2 pt-2 text-left text-sm font-semibold">
+            <TableRowHeader colSpan={2} className="px-2 pt-3 text-left text-sm font-medium">
               Total
             </TableRowHeader>
-            <TableCell className="px-2 pt-2 text-sm text-zinc-600 dark:text-zinc-400" colSpan={3}>
+            <TableCell
+              className="px-2 pt-3 text-sm text-zinc-600 sm:text-right dark:text-zinc-400"
+              colSpan={2}
+            >
               {people.length} people
             </TableCell>
           </TableRow>

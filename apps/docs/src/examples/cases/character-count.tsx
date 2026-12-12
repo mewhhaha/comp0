@@ -10,7 +10,7 @@ export function Example() {
         name="biography"
         maxLength={160}
         rows={5}
-        className="w-full rounded-lg border border-zinc-950/15 bg-white px-3 py-2 outline-teal-600 focus-visible:outline-2 dark:border-white/15 dark:bg-zinc-900 dark:outline-teal-400"
+        className="w-full rounded-lg border border-zinc-950/15 bg-white px-3 py-2 outline-zinc-500 focus-visible:outline-2 dark:border-white/15 dark:bg-zinc-900 dark:outline-zinc-300 shadow-xs"
       />
       <CharacterCount
         maxLength={160}

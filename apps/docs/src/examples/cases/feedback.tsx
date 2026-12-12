@@ -27,14 +27,14 @@ export function Example() {
           <FeedbackButton
             value="good"
             aria-label="Good answer"
-            className="grid size-9 place-items-center rounded-full text-zinc-500 outline-teal-600 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 data-selected:bg-teal-100 data-selected:text-teal-800 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white dark:data-selected:bg-teal-900 dark:data-selected:text-teal-100"
+            className="grid size-9 place-items-center rounded-full text-zinc-500 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 data-selected:bg-teal-100 data-selected:text-teal-800 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white dark:data-selected:bg-teal-900 dark:data-selected:text-teal-100"
           >
             <HandThumbUpIcon className="size-5" />
           </FeedbackButton>
           <FeedbackButton
             value="bad"
             aria-label="Bad answer"
-            className="grid size-9 place-items-center rounded-full text-zinc-500 outline-teal-600 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 data-selected:bg-teal-100 data-selected:text-teal-800 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white dark:data-selected:bg-teal-900 dark:data-selected:text-teal-100"
+            className="grid size-9 place-items-center rounded-full text-zinc-500 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 data-selected:bg-teal-100 data-selected:text-teal-800 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white dark:data-selected:bg-teal-900 dark:data-selected:text-teal-100"
           >
             <HandThumbDownIcon className="size-5" />
           </FeedbackButton>

@@ -58,11 +58,11 @@ export function Example() {
   const [open, setOpen] = useState(["src", "components"]);
 
   return (
-    <div className="flex max-w-xl flex-col gap-2">
+    <div className="flex w-full max-w-xl flex-col gap-2">
       <div className="max-w-full overflow-x-auto">
         <TreeGrid
           aria-label="Project files"
-          className="w-full border-collapse overflow-hidden rounded border border-zinc-950/10 text-left text-base sm:text-sm dark:border-white/10"
+          className="w-full border-collapse overflow-hidden rounded-lg border border-zinc-950/10 text-left text-base sm:text-sm dark:border-white/10"
           value={selected}
           onChange={setSelected}
           open={open}
@@ -93,10 +93,10 @@ export function Example() {
                   key={file.value}
                   value={file.value}
                   parentValue={file.parentValue}
-                  className="cursor-pointer border-b border-zinc-950/5 text-zinc-800 last:border-0 data-selected:bg-teal-50 dark:border-white/5 dark:text-zinc-100 dark:data-selected:bg-teal-950/40"
+                  className="cursor-pointer border-b border-zinc-950/5 text-zinc-800 last:border-0 data-selected:bg-zinc-100 dark:border-white/5 dark:text-zinc-100 dark:data-selected:bg-zinc-800/40"
                 >
                   <TreeGridCell
-                    className="outline-teal-600 focus-visible:outline-2 dark:outline-teal-400"
+                    className="outline-zinc-900 focus-visible:outline-2 dark:outline-zinc-100"
                     style={{ paddingInlineStart: `${8 + file.level * 20}px` }}
                   >
                     <span className="flex items-center gap-1.5 px-2 py-1.5">
@@ -107,10 +107,10 @@ export function Example() {
                       {file.name}
                     </span>
                   </TreeGridCell>
-                  <TreeGridCell className="px-2 py-1.5 text-zinc-600 outline-teal-600 focus-visible:outline-2 dark:text-zinc-400 dark:outline-teal-400">
+                  <TreeGridCell className="px-2 py-1.5 text-zinc-600 outline-zinc-900 focus-visible:outline-2 dark:text-zinc-400 dark:outline-zinc-100">
                     {file.kind}
                   </TreeGridCell>
-                  <TreeGridCell className="px-2 py-1.5 text-zinc-600 outline-teal-600 focus-visible:outline-2 dark:text-zinc-400 dark:outline-teal-400">
+                  <TreeGridCell className="px-2 py-1.5 text-zinc-600 outline-zinc-900 focus-visible:outline-2 dark:text-zinc-400 dark:outline-zinc-100">
                     {file.status}
                   </TreeGridCell>
                 </TreeGridRow>

@@ -31,7 +31,7 @@ export function Example() {
         max={20}
         value={seats}
         onChange={setSeats}
-        className="w-full accent-teal-700 dark:accent-teal-400"
+        className="w-full accent-zinc-700 dark:accent-zinc-400"
       />
     </form>
   );

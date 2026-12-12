@@ -61,9 +61,9 @@ export function Example() {
             key={message.id}
             aria-labelledby={`${message.id}-author`}
             data-direction={message.author === "You" ? "outgoing" : "incoming"}
-            className="max-w-[85%] rounded-lg px-3 py-2 text-base data-[direction=incoming]:self-start data-[direction=incoming]:bg-zinc-100 data-[direction=incoming]:text-zinc-900 data-[direction=outgoing]:self-end data-[direction=outgoing]:bg-teal-600 data-[direction=outgoing]:text-white sm:text-sm dark:data-[direction=incoming]:bg-zinc-800 dark:data-[direction=incoming]:text-zinc-100"
+            className="max-w-[85%] rounded-2xl px-3 py-2 text-base data-[direction=incoming]:rounded-bl-sm data-[direction=incoming]:self-start data-[direction=incoming]:bg-zinc-100 data-[direction=incoming]:text-zinc-900 data-[direction=outgoing]:self-end data-[direction=outgoing]:rounded-br-sm data-[direction=outgoing]:bg-zinc-900 dark:data-[direction=outgoing]:bg-zinc-100 dark:data-[direction=outgoing]:text-zinc-950 data-[direction=outgoing]:text-white sm:text-sm dark:data-[direction=incoming]:bg-zinc-800 dark:data-[direction=incoming]:text-zinc-100"
           >
-            <header className="flex items-baseline justify-between gap-3 text-sm opacity-75">
+            <header className="flex items-baseline justify-between gap-3 text-xs opacity-80 mb-1">
               <strong id={`${message.id}-author`} className="font-medium">
                 {message.author}
               </strong>
@@ -80,11 +80,9 @@ export function Example() {
           onChange={setDraft}
           className="flex min-w-0 flex-1 flex-col gap-1.5"
         >
-          <Label className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100">
-            Message
-          </Label>
+          <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Message</Label>
           <TextArea
-            className="min-h-11 w-full resize-none rounded border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-teal-400"
+            className="min-h-11 w-full resize-none rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-500 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-300 shadow-xs"
             name="message"
             rows={1}
           />
@@ -92,7 +90,7 @@ export function Example() {
         <Button
           type="submit"
           disabled={!draft.trim()}
-          className="rounded bg-teal-600 px-3 py-2.5 text-base text-white outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:py-2 sm:text-sm dark:bg-teal-500 dark:text-zinc-950 dark:outline-teal-400"
+          className="rounded-lg px-4 py-2.5 text-sm bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 sm:py-2 dark:outline-zinc-300 font-medium shadow-xs"
         >
           Send
         </Button>

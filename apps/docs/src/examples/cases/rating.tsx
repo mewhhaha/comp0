@@ -1,3 +1,4 @@
+import { StarIcon } from "@heroicons/react/20/solid";
 import { useId, useState } from "react";
 import { Rating, RatingItem } from "@comp0/react";
 
@@ -6,7 +7,7 @@ export function Example() {
   const labelId = useId();
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col items-center gap-2">
       <span
         id={labelId}
         className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100"
@@ -25,9 +26,9 @@ export function Example() {
             key={star}
             value={star}
             inputProps={{ "aria-label": `${star} of 5 stars` }}
-            className="cursor-pointer rounded px-0.5 text-2xl text-zinc-300 ring-teal-600 transition-colors duration-100 ease-out data-active:text-amber-500 data-focus-visible:ring-2 motion-reduce:transition-none sm:text-xl dark:text-zinc-700 dark:ring-teal-400 dark:data-active:text-amber-400"
+            className="cursor-pointer rounded-md p-1 text-zinc-300 ring-teal-600 transition-colors duration-100 ease-out data-active:text-amber-500 data-focus-visible:ring-2 motion-reduce:transition-none dark:text-zinc-700 dark:ring-teal-400 dark:data-active:text-amber-400"
           >
-            <span aria-hidden="true">★</span>
+            <StarIcon aria-hidden="true" className="size-6" />
           </RatingItem>
         ))}
       </Rating>

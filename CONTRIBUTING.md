@@ -22,11 +22,27 @@ pnpm test:e2e          # Playwright Test against `vite preview` of the docs buil
 
 `pnpm test:e2e` serves `apps/docs/build` on port 4318; run it after a build. It runs in Chromium, Firefox and WebKit (`pnpm exec playwright install chromium firefox webkit` once); add `--project chromium` for a quick run in one engine. Set `DOCS_URL` to test an already-running server instead. CI also runs a scheduled weekly `pnpm audit --prod`; run it locally when changing dependencies.
 
-Run `pnpm test:a11y` for the [interactive accessibility regressions](./ACCESSIBILITY.md#interactive-regression-fixtures) only. They also run as part of `pnpm test:browser` in CI and do not need the docs build.
+Run `pnpm test:a11y` for the [interactive accessibility regressions](./ACCESSIBILITY.md#interactive-regression-fixtures) together with docs behavior scenarios and axe scans. They also run as part of `pnpm test:browser` in CI and do not need the docs build.
 
 Guards that read the docs and sources: `apps/docs/src/content/props.test.ts` typechecks every prop table against the real component types (`DOCS_PROPS_SLUGS=select,menu` limits it to some pages), and `apps/docs/src/content/data-attributes.test.ts` checks emitted `data-*` attributes against `packages/react/data-attributes.json` and each page's `stateHooks` (`DATA_ATTR_FAMILIES=select,menu` limits it to some families).
 
 `test:package` runs each library's prepack build, inspects both tarballs, installs them in a temporary consumer, typechecks current composition and polymorphic-link examples, executes both library root exports, and verifies that undeclared subpaths are rejected.
+
+## Accessibility checks
+
+| Command                       | Scope                                                                                                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm test:apg`               | Chromium scenarios for the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/) patterns.                                           |
+| `pnpm test:a11y`              | Separate [WCAG 2.2](https://www.w3.org/TR/WCAG22/) behavior scenarios, plus axe scans of canonical compositions and every registered docs example and variant. |
+| `pnpm check:apg`              | Runs the APG scenarios and checks their coverage against the live W3C index. Requires network access.                                                          |
+| `pnpm test:e2e audio-review`  | After a docs build, play the three clips on `/components/slider`, seek, add a note, switch tracks, return to its timestamp and scan the styled player.         |
+| `pnpm test:e2e docs-contrast` | After a docs build, check text contrast in every rendered example and variant in both light and dark mode.                                                     |
+
+The browser suites use the real examples from [cases](apps/docs/src/examples/cases). Add a `scenario` in [apg.browser.test.tsx](apps/docs/src/examples/apg.browser.test.tsx) with the APG URL slug, or in [accessibility.browser.test.tsx](apps/docs/src/examples/accessibility.browser.test.tsx) with the WCAG criterion. Use the example registry key as the second argument. Start before the example, enter with Tab, and assert the resulting focus, accessible name, state and relationships. Call `audit()` before dismissing a transient state. The harness also runs axe on the final state and cleans up portals.
+
+The online check compares the text of each pattern’s keyboard and ARIA sections with [reviewed fingerprints](scripts/apg-guidance.json). Read any changed sections, adjust the examples and scenarios as needed, then run `pnpm check:apg --update` and review the diff. Regular CI runs the scenarios offline.
+
+Each scenario exercises a specific path. Passing results do not establish full APG or WCAG conformance. The isolated axe scans omit color contrast, target size and page landmarks. Check the styled pages with zoom, forced colors and a screen reader. For audio review, verify that the track name and playback position are understandable, note confirmation is announced once, and playback never starts on track selection. Record the browser, assistive technology and what was announced when reporting a discrepancy.
 
 ## Releases
 

@@ -95,7 +95,7 @@ export function Example() {
             key={turn.id}
             from={turn.from}
             status={turn.streaming ? "streaming" : "complete"}
-            className="flex max-w-[90%] flex-col gap-2 rounded-lg px-3 py-2 text-base data-[from=assistant]:self-start data-[from=assistant]:bg-zinc-100 data-[from=assistant]:text-zinc-900 data-[from=user]:self-end data-[from=user]:bg-teal-700 data-[from=user]:text-white sm:text-sm dark:data-[from=assistant]:bg-zinc-800 dark:data-[from=assistant]:text-zinc-100"
+            className="flex max-w-[90%] flex-col gap-2 rounded-2xl px-3 py-2 text-base data-[from=assistant]:rounded-bl-sm data-[from=assistant]:self-start data-[from=assistant]:bg-zinc-100 data-[from=assistant]:text-zinc-900 data-[from=user]:self-end data-[from=user]:rounded-br-sm data-[from=user]:bg-zinc-900 dark:data-[from=user]:bg-zinc-100 dark:data-[from=user]:text-zinc-950 data-[from=user]:text-white sm:text-sm dark:data-[from=assistant]:bg-zinc-800 dark:data-[from=assistant]:text-zinc-100"
           >
             <MessageAuthor className="sr-only">
               {turn.from === "user" ? "You" : "Assistant"}
@@ -121,20 +121,20 @@ export function Example() {
                 >
                   <FeedbackButton
                     value="good"
-                    className="rounded border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400 data-selected:border-teal-600"
+                    className="rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300 data-selected:border-teal-600"
                   >
                     Good response
                   </FeedbackButton>
                   <FeedbackButton
                     value="bad"
-                    className="rounded border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400 data-selected:border-teal-600"
+                    className="rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300 data-selected:border-teal-600"
                   >
                     Bad response
                   </FeedbackButton>
                 </Feedback>
                 <CopyButton
                   value={turn.text}
-                  className="rounded border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400"
+                  className="rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-sm text-zinc-900 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs"
                 >
                   Copy response
                 </CopyButton>
@@ -151,13 +151,13 @@ export function Example() {
       >
         <Suggestion
           value="Which checks failed?"
-          className="rounded border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400"
+          className="rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300"
         >
           Which checks failed?
         </Suggestion>
         <Suggestion
           value="Summarize the audit"
-          className="rounded border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400"
+          className="rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300"
         >
           Summarize the audit
         </Suggestion>
@@ -171,12 +171,12 @@ export function Example() {
         <ComposerInput
           aria-label="Message"
           placeholder="Ask about the audit"
-          className="min-h-11 min-w-0 flex-1 resize-none rounded border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-teal-400"
+          className="min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-500 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-300 shadow-xs"
         />
-        <ComposerSend className="rounded bg-teal-600 px-3 py-2.5 text-base text-white outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:py-2 sm:text-sm dark:bg-teal-500 dark:text-zinc-950 dark:outline-teal-400">
+        <ComposerSend className="rounded-lg px-4 py-2.5 text-sm bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 sm:py-2 dark:outline-zinc-300 font-medium shadow-xs">
           Send
         </ComposerSend>
-        <ComposerStop className="rounded border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-teal-600 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-teal-400">
+        <ComposerStop className="rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-base text-zinc-900 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300">
           Stop
         </ComposerStop>
       </Composer>

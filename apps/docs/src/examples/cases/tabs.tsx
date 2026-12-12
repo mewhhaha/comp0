@@ -1,36 +1,39 @@
 import { Tab, TabList, TabPanel, Tabs } from "@comp0/react";
+import { CodeBracketIcon, EyeIcon } from "@heroicons/react/16/solid";
 
 export function Example() {
   return (
-    <Tabs as="div" defaultValue="preview">
+    <Tabs as="div" className="w-full max-w-sm" defaultValue="preview">
       <TabList
         aria-label="Example view"
-        className="flex max-w-full gap-1 overflow-x-auto border-b border-zinc-950/10 dark:border-white/10"
+        className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900"
       >
         <Tab
-          className="shrink-0 px-3 py-2.5 text-base text-zinc-700 data-selected:border-b-2 data-selected:border-teal-600 data-selected:text-teal-800 sm:py-2 sm:text-sm dark:text-zinc-300 dark:data-selected:border-teal-400 dark:data-selected:text-teal-200"
+          className="flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-950 data-selected:bg-white data-selected:text-zinc-950 data-selected:shadow-sm dark:text-zinc-400 dark:hover:text-white dark:data-selected:bg-zinc-800 dark:data-selected:text-white"
           value="preview"
         >
-          Preview
+          <EyeIcon aria-hidden="true" className="size-4" /> Preview
         </Tab>
         <Tab
-          className="shrink-0 px-3 py-2.5 text-base text-zinc-700 data-selected:border-b-2 data-selected:border-teal-600 data-selected:text-teal-800 sm:py-2 sm:text-sm dark:text-zinc-300 dark:data-selected:border-teal-400 dark:data-selected:text-teal-200"
+          className="flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-950 data-selected:bg-white data-selected:text-zinc-950 data-selected:shadow-sm dark:text-zinc-400 dark:hover:text-white dark:data-selected:bg-zinc-800 dark:data-selected:text-white"
           value="code"
         >
-          Code
+          <CodeBracketIcon aria-hidden="true" className="size-4" /> Code
         </Tab>
       </TabList>
       <TabPanel
-        className="pt-3 text-base text-zinc-700 sm:text-sm dark:text-zinc-300"
+        className="mt-3 grid min-h-28 place-items-center rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
         value="preview"
       >
-        A live component preview.
+        <kbd className="rounded-md border border-zinc-200 px-2 py-1 text-sm shadow-sm dark:border-zinc-700">
+          ⌘ K
+        </kbd>
       </TabPanel>
       <TabPanel
-        className="pt-3 font-mono text-base text-zinc-700 sm:text-sm dark:text-zinc-300"
+        className="mt-3 grid min-h-28 place-items-center rounded-xl border border-zinc-200 p-4 text-sm dark:border-zinc-800"
         value="code"
       >
-        import {"{ Button }"} from "@comp0/react"
+        <code>{"<kbd>⌘ K</kbd>"}</code>
       </TabPanel>
     </Tabs>
   );

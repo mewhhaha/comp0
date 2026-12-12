@@ -68,7 +68,7 @@ function tokenClass(text: string) {
   if (text === "User")
     return "text-sky-300 underline decoration-sky-400 decoration-dashed underline-offset-4";
   if (/^\d+$/.test(text)) return "text-amber-300";
-  if (text.startsWith("//")) return "text-zinc-500 italic";
+  if (text.startsWith("//")) return "text-zinc-400 italic";
   if (text.startsWith("`") || text.startsWith('"')) return "text-emerald-300";
   if (keywords.has(text)) return "text-fuchsia-300";
   return "text-zinc-100";
@@ -159,7 +159,7 @@ export function Example() {
 
   return (
     <TextField as="div" className="flex w-full max-w-2xl flex-col gap-2">
-      <Label className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100">
+      <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
         TypeScript source
       </Label>
       <Description className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -168,12 +168,12 @@ export function Example() {
       </Description>
       <div
         ref={editorContainerRef}
-        className="relative h-64 overflow-visible rounded border border-zinc-950/10 bg-zinc-950 shadow-sm dark:border-white/10"
+        className="relative h-64 overflow-visible rounded-lg border border-zinc-950/10 bg-zinc-950 shadow-sm dark:border-white/10"
       >
         <pre
           ref={gutterRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-30 m-0 w-12 overflow-hidden border-r border-white/10 bg-zinc-950 py-4 pr-2 text-right font-mono text-sm/6 text-zinc-500"
+          className="pointer-events-none absolute inset-y-0 left-0 z-30 m-0 w-12 overflow-hidden border-r border-white/10 bg-zinc-950 py-4 pr-2 text-right font-mono text-sm/6 text-zinc-400"
         >
           <code>
             {lines.map((_, lineIndex) => (
@@ -215,7 +215,7 @@ export function Example() {
           ref={editorRef}
           aria-label="TypeScript source"
           aria-describedby={symbolHover?.keyboard ? "code-editor-symbol-content" : undefined}
-          className="relative z-10 h-64 w-full resize-none overflow-auto rounded border-0 bg-transparent py-4 pr-4 pl-16 font-mono text-sm/6 text-transparent caret-white outline-teal-400 [tab-size:2] selection:bg-teal-400/40 selection:text-transparent focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="relative z-10 h-64 w-full resize-none overflow-auto rounded-md border-0 bg-transparent py-4 pr-4 pl-16 font-mono text-sm/6 text-transparent caret-white outline-zinc-300 [tab-size:2] selection:bg-teal-400/40 selection:text-transparent focus-visible:outline-2 focus-visible:outline-offset-2"
           value={source}
           onChange={(event) => {
             closeSymbolHover();
@@ -326,7 +326,7 @@ export function Example() {
               window.clearTimeout(hoverTimerRef.current);
               hoverTimerRef.current = window.setTimeout(() => setSymbolHover(null), 150);
             }}
-            className="pointer-events-auto w-max max-w-64 translate-y-0 overflow-visible rounded border-0 bg-zinc-800 px-2 py-1 font-sans text-xs/5 text-zinc-100 opacity-100 shadow-lg transition-[opacity,translate] duration-100 starting:translate-y-1 starting:opacity-0 motion-reduce:transition-none"
+            className="pointer-events-auto w-max max-w-64 translate-y-0 overflow-visible rounded-lg border-0 bg-zinc-800 px-2 py-1 font-sans text-xs/5 text-zinc-100 opacity-100 shadow-lg transition-[opacity,translate] duration-100 starting:translate-y-1 starting:opacity-0 motion-reduce:transition-none"
           >
             {symbolHover?.detail}
             <TooltipArrow
@@ -339,7 +339,7 @@ export function Example() {
       <output className="sr-only" aria-live="polite">
         {hoverAnnouncement}
       </output>
-      <div className="rounded border border-zinc-950/10 bg-white dark:border-white/10 dark:bg-zinc-900">
+      <div className="rounded-lg border border-zinc-950/10 bg-white dark:border-white/10 dark:bg-zinc-900">
         <p
           className="border-b border-zinc-950/10 px-3 py-2 text-sm font-medium text-zinc-700 dark:border-white/10 dark:text-zinc-300"
           aria-live="polite"
@@ -351,7 +351,7 @@ export function Example() {
             {diagnostics.map((diagnostic) => (
               <li key={`${diagnostic.severity}-${diagnostic.start}`}>
                 <Button
-                  className="flex w-full select-none items-start gap-2 px-3 py-2 text-left text-sm outline-teal-600 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 dark:outline-teal-400 dark:hover:bg-zinc-800"
+                  className="flex w-full select-none items-start gap-2 px-3 py-2 text-left text-sm outline-zinc-500 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 dark:outline-zinc-300 dark:hover:bg-zinc-800"
                   onClick={() => {
                     editorRef.current?.focus();
                     editorRef.current?.setSelectionRange(
@@ -384,7 +384,7 @@ export function Example() {
           <div className="mt-1 flex flex-wrap gap-1">
             {symbolDetails.map((symbol) => (
               <Button
-                className="select-none rounded px-2 py-1 text-left text-sm outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 dark:outline-teal-400 dark:hover:bg-zinc-800"
+                className="select-none rounded-md px-2 py-1 text-left text-sm outline-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800"
                 key={symbol.name}
                 onClick={() => {
                   const start = source.indexOf(symbol.name);

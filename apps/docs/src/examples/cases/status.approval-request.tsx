@@ -47,7 +47,7 @@ export function Example() {
         </span>
       </div>
       <Disclosure className="mt-3 border-t border-amber-900/10 pt-3 dark:border-amber-100/10">
-        <DisclosureTrigger className="cursor-pointer text-sm font-medium outline-teal-600 focus-visible:outline-2 dark:outline-teal-400">
+        <DisclosureTrigger className="cursor-pointer text-sm font-medium outline-zinc-500 focus-visible:outline-2 dark:outline-zinc-300">
           Review requested changes
         </DisclosureTrigger>
         <DisclosurePanel className="pt-2 text-sm text-zinc-600 dark:text-zinc-300">
@@ -70,7 +70,7 @@ export function Example() {
             </Button>
             <Button
               disabled={!pending}
-              className="rounded-lg border border-zinc-950/15 px-3 py-2 text-sm font-medium outline-rose-600 focus-visible:outline-2 disabled:opacity-50 dark:border-white/15 dark:outline-rose-400"
+              className="rounded-lg border border-zinc-950/15 px-3 py-2 text-sm font-medium outline-rose-600 focus-visible:outline-2 disabled:opacity-50 dark:border-white/15 dark:outline-rose-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 shadow-xs"
               onClick={() => setApprovalState("rejected")}
             >
               Reject
@@ -79,7 +79,7 @@ export function Example() {
         )}
         {resolved && (
           <Button
-            className="rounded-lg border border-zinc-950/15 px-3 py-2 text-sm font-medium outline-teal-600 focus-visible:outline-2 dark:border-white/15 dark:outline-teal-400"
+            className="rounded-lg border border-zinc-950/15 px-3 py-2 text-sm font-medium outline-zinc-500 focus-visible:outline-2 dark:border-white/15 dark:outline-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 shadow-xs"
             onClick={() => setApprovalState("pending")}
           >
             Reset example

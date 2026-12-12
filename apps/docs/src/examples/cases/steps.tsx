@@ -24,7 +24,7 @@ export function Example() {
             className="group flex items-center gap-3 not-last:flex-1 not-last:after:h-px not-last:after:flex-1 not-last:after:bg-zinc-950/10 dark:not-last:after:bg-white/10"
           >
             <StepsTrigger className="flex min-h-11 flex-col items-center gap-2 text-base sm:flex-row text-zinc-500 data-completed:text-zinc-700 data-current:text-zinc-950 sm:text-sm dark:text-zinc-400 dark:data-completed:text-zinc-300 dark:data-current:text-white">
-              <span className="grid size-6 place-items-center rounded-full border border-zinc-950/20 text-xs group-data-completed:border-teal-700 group-data-completed:bg-teal-700 group-data-completed:text-white group-data-current:border-teal-700 group-data-current:text-teal-700 dark:border-white/20 dark:group-data-completed:border-teal-400 dark:group-data-completed:bg-teal-400 dark:group-data-completed:text-zinc-950 dark:group-data-current:border-teal-400 dark:group-data-current:text-teal-300">
+              <span className="grid size-6 place-items-center rounded-full border border-zinc-950/20 text-xs group-data-completed:border-zinc-900 group-data-completed:bg-zinc-900 group-data-completed:text-white group-data-current:border-zinc-900 group-data-current:text-zinc-900 dark:border-white/20 dark:group-data-completed:border-zinc-100 dark:group-data-completed:bg-zinc-100 dark:group-data-completed:text-zinc-950 dark:group-data-current:border-zinc-100 dark:group-data-current:text-zinc-100">
                 <CheckIcon
                   className="hidden size-4 group-data-completed:block"
                   aria-hidden="true"
@@ -56,14 +56,14 @@ export function Example() {
       </StepsPanel>
       <div className="flex gap-2 pt-4">
         <Button
-          className="rounded px-3 py-2.5 text-base text-zinc-700 ring-1 ring-zinc-950/10 disabled:opacity-40 sm:py-2 sm:text-sm dark:text-zinc-300 dark:ring-white/10"
+          className="rounded-md px-3 py-2.5 text-base text-zinc-700 ring-1 ring-zinc-950/10 disabled:opacity-40 sm:py-2 sm:text-sm dark:text-zinc-300 dark:ring-white/10"
           disabled={!previous}
           onClick={() => previous && setCurrent(previous.value)}
         >
           Back
         </Button>
         <Button
-          className="rounded bg-teal-700 px-3 py-2.5 text-base text-white disabled:opacity-40 sm:py-2 sm:text-sm dark:bg-teal-400 dark:text-zinc-950"
+          className="rounded-lg px-4 py-2.5 text-sm bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 disabled:opacity-40 sm:py-2 font-medium shadow-xs"
           disabled={!next}
           onClick={() => next && setCurrent(next.value)}
         >

@@ -71,7 +71,7 @@ function ActivityTaskRow({ task, step }: { task: ActivityTask; step: number }) {
       aria-current={status === "running" ? "step" : undefined}
       className="grid gap-1 outline-none"
     >
-      <span className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-zinc-800 [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-teal-600 [[data-selected]>&]:bg-zinc-100 dark:text-zinc-100 dark:[[role=treeitem]:focus-visible>&]:outline-teal-400 dark:[[data-selected]>&]:bg-zinc-800">
+      <span className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-zinc-800 [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-zinc-500 [[data-selected]>&]:bg-zinc-100 dark:text-zinc-100 dark:[[role=treeitem]:focus-visible>&]:outline-zinc-300 dark:[[data-selected]>&]:bg-zinc-800">
         <span aria-hidden="true" className={`size-2 rounded-full ${statusClasses[status]}`} />
         <span className="flex-1">{task.label}</span>
         <span className="text-xs capitalize text-zinc-600 dark:text-zinc-400">{status}</span>
@@ -120,7 +120,7 @@ export function Example() {
         </div>
         <Button
           disabled={running}
-          className="shrink-0 rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white outline-teal-600 focus-visible:outline-2 disabled:opacity-50 dark:bg-teal-400 dark:text-zinc-950 dark:outline-teal-300"
+          className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 dark:outline-teal-300 shadow-xs"
           onClick={startWorkflow}
         >
           {step === 0 ? "Run workflow" : "Run again"}

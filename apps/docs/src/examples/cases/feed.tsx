@@ -23,7 +23,7 @@ export function Example() {
     <div className="flex w-full max-w-sm flex-col gap-2">
       <button
         type="button"
-        className="self-start rounded px-3 py-2.5 text-base text-teal-700 hover:bg-teal-50 sm:py-2 sm:text-sm dark:text-teal-300 dark:hover:bg-teal-950"
+        className="self-start rounded-md px-3 py-2.5 text-base text-teal-700 hover:bg-teal-50 sm:py-2 sm:text-sm dark:text-teal-300 dark:hover:bg-teal-950"
       >
         Refresh stories
       </button>
@@ -32,7 +32,7 @@ export function Example() {
           <FeedArticle
             key={story.id}
             aria-labelledby={story.id}
-            className="rounded border border-zinc-950/10 p-3 outline-teal-600 focus-visible:outline-2 dark:border-white/10 dark:outline-teal-400"
+            className="rounded-lg border border-zinc-950/10 p-3 outline-zinc-500 focus-visible:outline-2 dark:border-white/10 dark:outline-zinc-300"
           >
             <h3
               id={story.id}
@@ -48,7 +48,7 @@ export function Example() {
       </Feed>
       <button
         type="button"
-        className="self-start rounded px-3 py-2.5 text-base text-teal-700 hover:bg-teal-50 sm:py-2 sm:text-sm dark:text-teal-300 dark:hover:bg-teal-950"
+        className="self-start rounded-md px-3 py-2.5 text-base text-teal-700 hover:bg-teal-50 sm:py-2 sm:text-sm dark:text-teal-300 dark:hover:bg-teal-950"
       >
         Load older stories
       </button>

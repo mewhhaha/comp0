@@ -79,7 +79,7 @@ export function Example() {
         </div>
         <Button
           disabled={generating}
-          className="shrink-0 rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white outline-teal-600 focus-visible:outline-2 disabled:opacity-50 dark:bg-teal-400 dark:text-zinc-950 dark:outline-teal-300"
+          className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 outline-zinc-500 focus-visible:outline-2 disabled:opacity-50 dark:outline-teal-300 shadow-xs"
           onClick={generateSurface}
         >
           {visibleNodes === 0 ? "Generate interface" : "Generate again"}
@@ -119,7 +119,7 @@ export function Example() {
                   <StepsList aria-label="Generated release plan" className="flex gap-2">
                     {node.steps.map((step) => (
                       <StepsItem key={step.value} value={step.value} className="flex-1">
-                        <StepsTrigger className="w-full rounded-lg border border-zinc-950/10 px-2 py-2 text-sm text-zinc-600 outline-teal-600 data-current:border-teal-700 data-current:bg-teal-50 data-current:text-teal-950 focus-visible:outline-2 dark:border-white/10 dark:text-zinc-300 dark:data-current:border-teal-400 dark:data-current:bg-teal-950 dark:data-current:text-teal-50 dark:outline-teal-400">
+                        <StepsTrigger className="w-full rounded-lg border border-zinc-950/10 px-2 py-2 text-sm text-zinc-600 outline-zinc-500 data-current:border-teal-700 data-current:bg-teal-50 data-current:text-teal-950 focus-visible:outline-2 dark:border-white/10 dark:text-zinc-300 dark:data-current:border-teal-400 dark:data-current:bg-teal-950 dark:data-current:text-teal-50 dark:outline-zinc-300">
                           {step.title}
                         </StepsTrigger>
                       </StepsItem>
@@ -149,7 +149,7 @@ export function Example() {
                   Approve plan
                 </Button>
                 <Button
-                  className="rounded-lg border border-zinc-950/15 px-3 py-2 text-sm font-medium outline-teal-600 focus-visible:outline-2 dark:border-white/15 dark:outline-teal-400"
+                  className="rounded-lg border border-zinc-950/15 px-3 py-2 text-sm font-medium outline-zinc-500 focus-visible:outline-2 dark:border-white/15 dark:outline-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 shadow-xs"
                   onClick={() => setDecision("Changes requested.")}
                 >
                   Request changes

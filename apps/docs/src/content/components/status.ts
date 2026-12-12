@@ -9,13 +9,13 @@ export default component({
   analogy: "Like a quiet confirmation that a draft was saved.",
   whenToUse: "Use it for saves, background updates, and other useful but non-urgent results.",
   steps: {
-    main: "Mount Status when new advisory information is ready.",
+    main: "Mount an empty Status before the first update.",
     supporting: "Keep its message short and visible as well as announced.",
     behavior: "Use Alert instead only when the message genuinely demands immediate attention.",
-    code: "{\n  saved && <Status>Draft saved.</Status>;\n}",
+    code: '<Status>{saved ? "Draft saved." : ""}</Status>;',
   },
   imports: ["Button", "Status"],
-  snippet: "{\n  saved && <Status>Draft saved.</Status>;\n}",
+  snippet: '<Status>{saved ? "Draft saved." : ""}</Status>;',
   parts: [
     p("Status", "feedback", "Polite live message rendered with role=status.", true, false, [
       prop("children", "ReactNode", "Visible advisory message."),
@@ -30,7 +30,7 @@ export default component({
   stateHooks: [],
   form: "No form value; use it to report an advisory form or application result.",
   accessibility: [
-    "Mount or update Status for advisory information that should wait until the current announcement finishes.",
+    "Update the existing Status for advisory information that should wait until the current announcement finishes.",
     "Keep the same result visible instead of relying on the live announcement alone.",
     "Use Alert only when delaying the message could cause a real problem.",
   ],

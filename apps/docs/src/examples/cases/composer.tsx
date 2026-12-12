@@ -28,14 +28,14 @@ export function Example() {
         {!generating && (
           <ComposerSend
             aria-label="Send"
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-700 text-white outline-offset-2 outline-teal-600 hover:bg-teal-800 focus-visible:outline-2 disabled:bg-zinc-200 disabled:text-zinc-500 dark:bg-teal-400 dark:text-zinc-950 dark:hover:bg-teal-300 dark:disabled:bg-zinc-700 dark:disabled:text-zinc-400"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 outline-offset-2 outline-zinc-500 focus-visible:outline-2 disabled:bg-zinc-200 disabled:text-zinc-500 dark:disabled:bg-zinc-700 dark:disabled:text-zinc-400 font-medium shadow-xs"
           >
             <ArrowUpIcon className="size-5" />
           </ComposerSend>
         )}
         <ComposerStop
           aria-label="Stop"
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-zinc-950 text-white outline-offset-2 outline-teal-600 focus-visible:outline-2 dark:bg-white dark:text-zinc-950"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-zinc-950 text-white outline-offset-2 outline-zinc-500 focus-visible:outline-2 dark:bg-white dark:text-zinc-950"
         >
           <StopIcon className="size-5" />
         </ComposerStop>

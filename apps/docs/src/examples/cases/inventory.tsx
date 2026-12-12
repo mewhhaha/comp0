@@ -49,7 +49,7 @@ export function Example() {
   const [layout, setLayout] = useState(initialLayout);
 
   return (
-    <div>
+    <div className="w-full">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-zinc-950 dark:text-white">Store overview</h2>
@@ -58,7 +58,7 @@ export function Example() {
           </p>
         </div>
         <button
-          className="shrink-0 rounded-lg border border-zinc-950/10 px-3 py-2 text-sm font-medium outline-teal-600 hover:bg-zinc-50 focus-visible:outline-2 dark:border-white/10 dark:outline-teal-400 dark:hover:bg-zinc-800"
+          className="shrink-0 rounded-lg border border-zinc-950/10 px-3 py-2 text-sm font-medium outline-zinc-500 hover:bg-zinc-50 focus-visible:outline-2 dark:border-white/10 dark:outline-zinc-300 dark:hover:bg-zinc-800 shadow-xs"
           type="button"
           onClick={() => setLayout(initialLayout)}
         >
@@ -93,7 +93,7 @@ export function Example() {
                 key={entry.value}
                 value={entry.value}
                 textValue={card.title}
-                className="relative z-10 min-w-0 scroll-mx-2 overflow-hidden rounded-lg border border-zinc-950/10 bg-white p-3 shadow-sm outline-teal-600 focus-visible:outline-2 data-dragging:border-dashed data-dragging:border-orange-500 data-resizing:border-dashed data-resizing:border-orange-500 dark:border-white/10 dark:bg-zinc-900 dark:outline-teal-400"
+                className="relative z-10 min-w-0 scroll-mx-2 overflow-hidden rounded-lg border border-zinc-950/10 bg-white p-3 shadow-sm outline-zinc-500 focus-visible:outline-2 data-dragging:border-dashed data-dragging:border-orange-500 data-resizing:border-dashed data-resizing:border-orange-500 dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -104,14 +104,14 @@ export function Example() {
                       {card.summary}
                     </p>
                   </div>
-                  <InventoryMoveHandle className="shrink-0 cursor-grab touch-none rounded p-1 text-zinc-400 outline-teal-600 hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing dark:outline-teal-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+                  <InventoryMoveHandle className="shrink-0 cursor-grab touch-none rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
                     <MoveGrip />
                   </InventoryMoveHandle>
                 </div>
                 <p className="mt-3 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
                   {card.metric}
                 </p>
-                <InventoryResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize touch-none rounded text-zinc-400 outline-teal-600 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-teal-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+                <InventoryResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize touch-none rounded-md text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
                   <ResizeGrip />
                 </InventoryResizeHandle>
               </InventoryItem>

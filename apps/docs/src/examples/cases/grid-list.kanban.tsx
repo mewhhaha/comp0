@@ -116,11 +116,11 @@ export function Example() {
                       key={taskId}
                       value={taskId}
                       textValue={task.title}
-                      className="relative cursor-grab select-none rounded-lg border border-zinc-950/10 bg-white p-2.5 shadow-sm outline-teal-600 transition hover:shadow-md active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing data-dragging:border-dashed data-dragging:border-teal-500 data-dragging:shadow-none data-drop-before:order-2 dark:border-white/10 dark:bg-zinc-950 dark:outline-teal-400 dark:data-dragging:border-teal-400 [&>[role=gridcell]]:grid [&>[role=gridcell]]:grid-cols-[auto_1fr_auto] [&>[role=gridcell]]:items-start [&>[role=gridcell]]:gap-2 [[data-drop-after]~&:not([data-drag-previewing])]:order-2 [[data-drop-before]~&:not([data-drag-previewing])]:order-2 [[role=grid][data-drop-target]_&[data-drag-previewing]]:order-1 [[role=grid]:not([data-drop-target])_&[data-drag-previewing]]:opacity-40"
+                      className="relative cursor-grab select-none rounded-lg border border-zinc-950/10 bg-white p-2.5 shadow-sm outline-zinc-500 transition hover:shadow-md active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing data-dragging:border-dashed data-dragging:border-teal-500 data-dragging:shadow-none data-drop-before:order-2 dark:border-white/10 dark:bg-zinc-950 dark:outline-zinc-300 dark:data-dragging:border-teal-400 [&>[role=gridcell]]:grid [&>[role=gridcell]]:grid-cols-[auto_1fr_auto] [&>[role=gridcell]]:items-start [&>[role=gridcell]]:gap-2 [[data-drop-after]~&:not([data-drag-previewing])]:order-2 [[data-drop-before]~&:not([data-drag-previewing])]:order-2 [[role=grid][data-drop-target]_&[data-drag-previewing]]:order-1 [[role=grid]:not([data-drop-target])_&[data-drag-previewing]]:opacity-40"
                     >
                       <GridListDragHandle
                         aria-label={`Drag ${task.title}`}
-                        className="cursor-grab rounded p-1 text-zinc-400 outline-teal-600 hover:bg-zinc-950/5 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 dark:outline-teal-400 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+                        className="cursor-grab rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
                       >
                         <DragGrip />
                       </GridListDragHandle>
@@ -131,8 +131,8 @@ export function Example() {
                         <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                           {task.detail}
                         </p>
-                        <div className="mt-3 flex items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-1.5">
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                             <span
                               className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${task.labelClassName}`}
                             >
@@ -158,7 +158,7 @@ export function Example() {
                           <GridListMoveButton
                             to={previous.name}
                             aria-label={`Move ${task.title} to ${previous.label}`}
-                            className="cursor-pointer rounded p-1 text-zinc-400 outline-teal-600 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-teal-400 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+                            className="cursor-pointer rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
                           >
                             <ArrowLeftIcon className="size-4" aria-hidden="true" />
                           </GridListMoveButton>
@@ -167,7 +167,7 @@ export function Example() {
                           <GridListMoveButton
                             to={next.name}
                             aria-label={`Move ${task.title} to ${next.label}`}
-                            className="cursor-pointer rounded p-1 text-zinc-400 outline-teal-600 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-teal-400 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+                            className="cursor-pointer rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
                           >
                             <ArrowRightIcon className="size-4" aria-hidden="true" />
                           </GridListMoveButton>

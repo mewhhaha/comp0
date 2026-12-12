@@ -4,7 +4,7 @@ export function Example() {
   return (
     <button
       type="button"
-      className="rounded bg-teal-700 px-3 py-2.5 text-base text-white sm:py-2 sm:text-sm dark:bg-teal-400 dark:text-zinc-950"
+      className="rounded-lg px-4 py-2.5 text-sm bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:py-2 font-medium shadow-xs"
     >
       Notifications <VisuallyHidden>(3 unread)</VisuallyHidden>
     </button>

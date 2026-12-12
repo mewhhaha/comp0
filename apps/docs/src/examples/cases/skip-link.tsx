@@ -5,7 +5,7 @@ export function Example() {
     <div className="flex w-64 flex-col gap-3 text-base text-zinc-800 sm:text-sm dark:text-zinc-100">
       <SkipLink
         href="#skip-link-main"
-        className="self-start rounded bg-teal-700 px-3 py-2 text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-teal-600 dark:bg-teal-400 dark:text-zinc-950 dark:focus-visible:outline-teal-300"
+        className="self-start rounded-md bg-teal-700 px-3 py-2 text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-zinc-500 dark:bg-teal-400 dark:text-zinc-950 dark:focus-visible:outline-teal-300"
       >
         Skip to main content
       </SkipLink>
@@ -26,7 +26,7 @@ export function Example() {
       <main
         id="skip-link-main"
         tabIndex={-1}
-        className="rounded border border-zinc-950/10 p-3 dark:border-white/10"
+        className="rounded-lg border border-zinc-950/10 p-3 dark:border-white/10"
       >
         Main content starts here.
       </main>

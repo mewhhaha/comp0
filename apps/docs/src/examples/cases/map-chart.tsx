@@ -201,7 +201,12 @@ export function Example() {
         Every state uses its own path from the CC0 Wikimedia Commons map; party assignments are
         illustrative, and the table keeps each state&apos;s electoral-vote weight available.
       </ChartDescription>
-      <ChartTable className="mt-4 w-full border-collapse text-left text-sm [&_td]:border-t [&_td]:border-zinc-200 [&_td]:py-2 [&_th]:border-zinc-200 [&_th]:py-2 dark:[&_td]:border-zinc-800 dark:[&_th]:border-zinc-800 [&_caption]:sr-only" />
+      <details open className="mt-4 rounded-lg border border-zinc-200 px-3 dark:border-zinc-800">
+        <summary className="cursor-pointer py-3 text-sm font-medium">
+          Electoral votes by state
+        </summary>
+        <ChartTable className="w-full border-collapse text-left text-sm [&_td]:border-t [&_td]:border-zinc-200 [&_td]:py-1.5 [&_th]:border-zinc-200 [&_th]:py-1.5 dark:[&_td]:border-zinc-800 dark:[&_th]:border-zinc-800 [&_caption]:sr-only" />
+      </details>
       <ChartTooltip className="pointer-events-none z-50 rounded-md bg-zinc-950 px-2 py-1 text-sm text-white shadow-lg dark:bg-zinc-50 dark:text-zinc-950" />
     </MapChart>
   );

@@ -24,7 +24,7 @@ export function Example() {
         busy={thinking}
         className="group rounded-2xl border border-zinc-950/10 text-base sm:text-sm dark:border-white/15"
       >
-        <ReasoningSummary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-3 font-medium text-zinc-900 outline-teal-600 focus-visible:outline-2 dark:text-zinc-100 [&::-webkit-details-marker]:hidden">
+        <ReasoningSummary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-3 font-medium text-zinc-900 outline-zinc-500 focus-visible:outline-2 dark:text-zinc-100 [&::-webkit-details-marker]:hidden">
           <SparklesIcon className="size-4 text-teal-700 motion-safe:group-data-busy:animate-pulse dark:text-teal-400" />
           {thinking ? "Thinking…" : "Thought for 3 seconds"}
           <ChevronDownIcon className="ml-auto size-4 text-zinc-500 transition-transform group-open:rotate-180" />

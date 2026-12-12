@@ -55,11 +55,11 @@ export function Example() {
         busy={streaming}
         className="flex min-h-48 flex-col gap-3 rounded-xl border border-zinc-950/10 bg-white p-4 dark:border-white/10 dark:bg-zinc-900"
       >
-        <article className="max-w-[85%] self-end rounded-lg bg-teal-700 px-3 py-2 text-sm text-white">
+        <article className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 px-3 py-2 text-sm text-white">
           Did the accessibility review pass?
         </article>
         {responseState !== "idle" && (
-          <article className="max-w-[90%] self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
+          <article className="max-w-[90%] self-start rounded-2xl rounded-bl-sm bg-zinc-100 px-3 py-2 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
             <strong className="sr-only">Assistant:</strong>
             <p>{response || "…"}</p>
           </article>
@@ -68,7 +68,7 @@ export function Example() {
       <div className="flex items-center gap-2">
         {streaming && (
           <Button
-            className="rounded-lg border border-zinc-950/15 px-3 py-2 text-sm font-medium text-zinc-800 outline-teal-600 focus-visible:outline-2 dark:border-white/15 dark:text-zinc-100 dark:outline-teal-400"
+            className="rounded-lg border border-zinc-950/15 px-3 py-2 text-sm font-medium text-zinc-800 outline-zinc-500 focus-visible:outline-2 dark:border-white/15 dark:text-zinc-100 dark:outline-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 shadow-xs"
             onClick={() => setResponseState("interrupted")}
           >
             Stop generating
@@ -76,7 +76,7 @@ export function Example() {
         )}
         {!streaming && (
           <Button
-            className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white outline-teal-600 focus-visible:outline-2 dark:bg-teal-400 dark:text-zinc-950 dark:outline-teal-300"
+            className="rounded-lg px-3 py-2 text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 outline-zinc-500 focus-visible:outline-2 dark:outline-teal-300 shadow-xs"
             onClick={startResponse}
           >
             {responseState === "idle" ? "Generate response" : "Generate again"}

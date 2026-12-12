@@ -11,11 +11,11 @@ export default component({
     main: "Start AlertDialog with the button that begins the decision.",
     supporting: "Put plain consequences and clear choices in AlertDialogContent.",
     behavior: "Make the safe or cancel choice easy to find.",
-    code: '<AlertDialog>\n  <DialogTrigger>Delete</DialogTrigger>\n  <AlertDialogContent aria-label="Delete item">This cannot be undone.</AlertDialogContent>\n</AlertDialog>;',
+    code: '<AlertDialog>\n  <DialogTrigger>Delete</DialogTrigger>\n  <AlertDialogContent aria-label="Delete item" aria-describedby="warning">\n    <p id="warning">This cannot be undone.</p>\n    <form method="dialog">\n      <button>Cancel</button>\n      <button>Delete</button>\n    </form>\n  </AlertDialogContent>\n</AlertDialog>;',
   },
   imports: ["AlertDialog", "AlertDialogContent", "DialogTrigger"],
   snippet:
-    '<AlertDialog>\n  <DialogTrigger>Delete</DialogTrigger>\n  <AlertDialogContent aria-label="Delete item">This cannot be undone.</AlertDialogContent>\n</AlertDialog>;',
+    '<AlertDialog>\n  <DialogTrigger>Delete</DialogTrigger>\n  <AlertDialogContent aria-label="Delete item" aria-describedby="warning">\n    <p id="warning">This cannot be undone.</p>\n    <form method="dialog">\n      <button>Cancel</button>\n      <button>Delete</button>\n    </form>\n  </AlertDialogContent>\n</AlertDialog>;',
   parts: [
     p("AlertDialog", "root", "Modal open-state provider for an urgent decision.", false, false, [
       prop(
@@ -67,7 +67,7 @@ export default component({
   ],
   form: "No native form behavior; put a confirmation form inside when needed.",
   accessibility: [
-    "Name the consequence, not just the button.",
+    "Name the decision and connect the warning with aria-describedby.",
     "Put the safer choice where it is easy to find.",
     "Do not use an alert dialog for ordinary, reversible actions.",
   ],

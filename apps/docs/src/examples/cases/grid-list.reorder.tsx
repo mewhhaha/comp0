@@ -18,10 +18,10 @@ export function Example() {
   const [files, setFiles] = useState(["report.pdf", "photos.zip", "archive.tar", "notes.txt"]);
 
   return (
-    <div className="flex max-w-sm flex-col gap-2">
+    <div className="flex w-full max-w-sm flex-col gap-2">
       <GridList
         aria-label="Files"
-        className="flex flex-col rounded border border-zinc-950/10 p-1 dark:border-white/10"
+        className="flex flex-col rounded-lg border border-zinc-950/10 p-1 dark:border-white/10"
         onReorder={setFiles}
         canReorder={(next) => next.at(-1) === "notes.txt"}
       >
@@ -32,17 +32,17 @@ export function Example() {
             textValue={name}
             draggable={name !== "notes.txt"}
             data-pinned={name === "notes.txt" || undefined}
-            className="relative cursor-grab select-none rounded-md px-2 py-1.5 outline-teal-600 transition-colors hover:bg-zinc-950/5 active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing data-dragging:bg-teal-500/10 data-dragging:outline data-dragging:outline-1 data-dragging:outline-dashed data-dragging:outline-teal-500 data-drag-previewing:order-1 data-drop-before:order-2 data-pinned:cursor-default data-selected:bg-teal-100 dark:outline-teal-400 dark:hover:bg-white/5 dark:data-selected:bg-teal-950 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-2 [[data-drop-after]~&:not([data-drag-previewing])]:order-2 [[data-drop-before]~&:not([data-drag-previewing])]:order-2"
+            className="relative cursor-grab select-none rounded-md px-2 py-1.5 outline-zinc-500 transition-colors hover:bg-zinc-950/5 active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing data-dragging:bg-teal-500/10 data-dragging:outline data-dragging:outline-1 data-dragging:outline-dashed data-dragging:outline-teal-500 data-drag-previewing:order-1 data-drop-before:order-2 data-pinned:cursor-default data-selected:bg-teal-100 dark:outline-zinc-300 dark:hover:bg-white/5 dark:data-selected:bg-teal-950 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-2 [[data-drop-after]~&:not([data-drag-previewing])]:order-2 [[data-drop-before]~&:not([data-drag-previewing])]:order-2"
           >
             <GridListDragHandle
               aria-label={`Reorder ${name}`}
-              className="cursor-grab rounded p-1 text-zinc-400 outline-teal-600 hover:bg-zinc-950/5 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 dark:text-zinc-500 dark:outline-teal-400 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+              className="cursor-grab rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 dark:text-zinc-500 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
             >
               <DragGrip />
             </GridListDragHandle>
             <span className="text-base text-zinc-800 sm:text-sm dark:text-zinc-100">{name}</span>
             {name === "notes.txt" && (
-              <span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+              <span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                 Pinned
               </span>
             )}

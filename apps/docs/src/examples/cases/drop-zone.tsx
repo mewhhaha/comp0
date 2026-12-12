@@ -18,7 +18,7 @@ export function Example() {
         <FileTrigger
           accept="image/png,image/jpeg"
           multiple
-          className="cursor-pointer rounded bg-zinc-900 px-3 py-2 text-sm text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600 dark:bg-zinc-100 dark:text-zinc-950 dark:has-focus-visible:outline-teal-400"
+          className="cursor-pointer rounded-md bg-zinc-900 px-3 py-2 text-sm text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-zinc-500 dark:bg-zinc-100 dark:text-zinc-950 dark:has-focus-visible:outline-zinc-300"
           onChange={(event) => updateFiles([...(event.currentTarget.files ?? [])])}
         >
           Choose images

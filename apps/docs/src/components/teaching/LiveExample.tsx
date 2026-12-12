@@ -17,9 +17,11 @@ export function LiveExample({ slug, title = "Live example", className }: LiveExa
     <section
       className={cn(
         `
-          max-w-full min-w-0 rounded-xl border border-zinc-950/10 bg-white p-3
-          sm:p-8
-          dark:border-white/10 dark:bg-zinc-900
+          docs-example grid min-h-40 min-w-0 max-w-full grid-cols-1
+          content-center justify-items-center gap-3 rounded-xl border
+          border-zinc-950/10 bg-white px-3 py-5 text-sm text-zinc-950
+          sm:min-h-52 sm:px-8 sm:py-10
+          dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-50
         `,
         className,
       )}

@@ -57,7 +57,7 @@ export function Example() {
                   <h3 className="mt-1 text-base sm:text-sm">
                     <Link
                       href={`#${home.id}`}
-                      className="font-medium text-teal-700 underline decoration-transparent underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] hover:decoration-current hover:after:bg-teal-500/5 focus-visible:after:-outline-offset-2 focus-visible:after:outline-2 focus-visible:after:outline-teal-600 dark:text-teal-300 dark:focus-visible:after:outline-teal-400"
+                      className="font-medium text-teal-700 underline decoration-transparent underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] hover:decoration-current hover:after:bg-teal-500/5 focus-visible:after:-outline-offset-2 focus-visible:after:outline-2 focus-visible:after:outline-zinc-500 dark:text-teal-300 dark:focus-visible:after:outline-zinc-300"
                     >
                       {home.title}
                     </Link>
@@ -65,7 +65,7 @@ export function Example() {
                 </div>
                 <ToggleButton
                   aria-label={`Save ${home.title}`}
-                  className="relative z-10 shrink-0 select-none rounded-full border border-zinc-950/10 bg-white p-2 text-zinc-500 outline-teal-600 hover:bg-zinc-50 hover:text-rose-600 focus-visible:outline-2 data-selected:bg-rose-50 data-selected:text-rose-600 [&[data-selected]_svg]:fill-current dark:border-white/10 dark:bg-zinc-900 dark:outline-teal-400 dark:hover:bg-zinc-800 dark:data-selected:bg-rose-950"
+                  className="relative z-10 shrink-0 select-none rounded-full border border-zinc-950/10 bg-white p-2 text-zinc-500 outline-zinc-500 hover:bg-zinc-50 hover:text-rose-600 focus-visible:outline-2 data-selected:bg-rose-50 data-selected:text-rose-600 [&[data-selected]_svg]:fill-current dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:data-selected:bg-rose-950"
                 >
                   <svg
                     aria-hidden="true"
@@ -80,7 +80,7 @@ export function Example() {
                 </ToggleButton>
               </div>
               <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">{home.location}</p>
-              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-500">{home.summary}</p>
+              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{home.summary}</p>
             </div>
           </article>
         </li>

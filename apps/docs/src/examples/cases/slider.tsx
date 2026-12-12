@@ -5,24 +5,23 @@ export function Example() {
   const [value, setValue] = useState(40);
 
   return (
-    <div className="flex max-w-xs flex-col gap-2">
-      <Label
-        className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100"
-        htmlFor="volume"
-      >
-        Volume
-      </Label>
+    <div className="flex w-full max-w-xs flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100" htmlFor="volume">
+          Volume
+        </Label>
+        <p className="rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium tabular-nums dark:bg-zinc-800">
+          {value}%
+        </p>
+      </div>
       <Slider
         aria-label="Volume"
-        className="w-full accent-teal-600 dark:accent-teal-400"
+        className="h-6 w-full cursor-pointer accent-zinc-900 dark:accent-zinc-100"
         id="volume"
         name="volume"
         value={value}
         onChange={setValue}
       />
-      <p className="text-base text-zinc-600 tabular-nums sm:text-sm dark:text-zinc-400">
-        Volume: {value}%
-      </p>
     </div>
   );
 }

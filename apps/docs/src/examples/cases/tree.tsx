@@ -30,7 +30,7 @@ function FileItem({ node, expanded }: { node: FileNode; expanded: string[] }) {
 
   return (
     <TreeItem value={node.name} textValue={node.name} className="grid gap-0.5 outline-none">
-      <span className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1.5 text-base text-zinc-800 sm:py-1 sm:text-sm dark:text-zinc-100 [[data-selected]>&]:bg-teal-100 [[data-selected]>&]:text-teal-950 dark:[[data-selected]>&]:bg-teal-950 dark:[[data-selected]>&]:text-teal-50 [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-teal-600 dark:[[role=treeitem]:focus-visible>&]:outline-teal-400">
+      <span className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-base text-zinc-800 sm:py-1 sm:text-sm dark:text-zinc-100 [[data-selected]>&]:bg-zinc-100 [[data-selected]>&]:text-zinc-800 dark:[[data-selected]>&]:bg-zinc-800 dark:[[data-selected]>&]:text-zinc-100 [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-zinc-900 dark:[[role=treeitem]:focus-visible>&]:outline-zinc-100">
         <Glyph className="size-4 shrink-0 text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
         {node.name}
       </span>
@@ -50,10 +50,10 @@ export function Example() {
   const [open, setOpen] = useState(["src"]);
 
   return (
-    <div className="flex max-w-xs flex-col gap-2">
+    <div className="flex w-full max-w-xs flex-col gap-2">
       <Tree
         aria-label="Project files"
-        className="grid gap-0.5 rounded border border-zinc-950/10 p-1 dark:border-white/10"
+        className="grid gap-0.5 rounded-lg border border-zinc-950/10 p-1 dark:border-white/10"
         value={selected}
         onChange={setSelected}
         open={open}

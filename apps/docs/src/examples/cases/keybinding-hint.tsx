@@ -17,7 +17,7 @@ export function Example() {
     <div className="flex w-full max-w-md flex-col gap-3 text-base sm:text-sm">
       <Button
         aria-keyshortcuts="Control+K Meta+K"
-        className="flex min-h-10 items-center justify-between gap-4 rounded-lg border border-zinc-950/15 px-3 py-2 text-left outline-teal-600 focus-visible:outline-2 dark:border-white/15 dark:outline-teal-400"
+        className="flex min-h-10 items-center justify-between gap-4 rounded-lg border border-zinc-950/15 px-3 py-2 text-left outline-zinc-500 focus-visible:outline-2 dark:border-white/15 dark:outline-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs"
         onClick={() => searchRef.current?.focus()}
       >
         Search commands
@@ -30,7 +30,7 @@ export function Example() {
         <Label className="mb-1 block font-medium">Command search</Label>
         <Input
           ref={searchRef}
-          className="min-h-10 w-full rounded-lg border border-zinc-950/15 bg-white px-3 py-2 outline-teal-600 focus-visible:outline-2 dark:border-white/15 dark:bg-zinc-900 dark:outline-teal-400"
+          className="min-h-10 w-full rounded-lg border border-zinc-950/15 bg-white px-3 py-2 outline-zinc-500 focus-visible:outline-2 dark:border-white/15 dark:bg-zinc-900 dark:outline-zinc-300 shadow-xs"
         />
       </TextField>
     </div>

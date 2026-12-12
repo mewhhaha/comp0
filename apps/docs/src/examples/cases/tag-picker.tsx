@@ -32,12 +32,12 @@ export function Example() {
               <Tag
                 key={framework}
                 value={framework}
-                className="rounded-full bg-teal-100 text-teal-950 outline-teal-600 focus-visible:outline-2 dark:bg-teal-950 dark:text-teal-50 dark:outline-teal-400 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-1.5 [&>[role=gridcell]]:px-3 [&>[role=gridcell]]:py-1.5"
+                className="rounded-full bg-zinc-100 text-zinc-800 outline-zinc-900 focus-visible:outline-2 dark:bg-zinc-800 dark:text-zinc-100 dark:outline-zinc-100 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-1.5 [&>[role=gridcell]]:px-3 [&>[role=gridcell]]:py-1.5"
               >
                 <span className="text-base sm:text-sm">{framework}</span>
                 <Button
                   aria-label={`Remove ${framework}`}
-                  className="rounded-full p-0.5 text-teal-800 hover:bg-teal-200 dark:text-teal-100 dark:hover:bg-teal-900"
+                  className="rounded-full p-0.5 text-zinc-900 hover:bg-zinc-200 dark:text-zinc-100 dark:hover:bg-zinc-800"
                   onClick={() => remove(framework)}
                 >
                   <XMarkIcon className="size-3.5" aria-hidden="true" />
@@ -46,24 +46,24 @@ export function Example() {
             ))}
           </TagList>
           <TextField as="div" className="flex flex-col gap-1.5">
-            <Label className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100">
+            <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
               Add a framework
             </Label>
             <TagPickerInput
               autoComplete="off"
               placeholder="Find a framework"
-              className="w-full rounded border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-teal-400"
+              className="w-full rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-900 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 shadow-xs"
             />
           </TextField>
           <ListBox
             aria-label="Frameworks"
-            className="rounded border border-zinc-950/10 bg-white p-1 empty:hidden dark:border-white/10 dark:bg-zinc-900"
+            className="rounded-lg border border-zinc-950/10 bg-white p-1 empty:hidden dark:border-white/10 dark:bg-zinc-900"
           >
             {frameworks.map((framework) => (
               <TagPickerOption
                 key={framework}
                 value={framework}
-                className="cursor-pointer rounded px-3 py-2.5 text-base text-zinc-800 outline-teal-600 focus-visible:outline-2 data-active:bg-teal-100 data-active:text-teal-950 sm:py-2 sm:text-sm dark:text-zinc-100 dark:outline-teal-400 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
+                className="cursor-pointer rounded-md px-3 py-2.5 text-base text-zinc-800 outline-zinc-900 focus-visible:outline-2 data-active:bg-zinc-100 data-active:text-zinc-800 sm:py-2 sm:text-sm dark:text-zinc-100 dark:outline-zinc-100 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-100"
               >
                 {framework}
               </TagPickerOption>

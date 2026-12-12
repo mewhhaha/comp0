@@ -36,9 +36,9 @@ export function Example() {
   return (
     <div className="flex flex-col items-start gap-1.5">
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger className="flex items-center gap-2 rounded border border-zinc-950/10 px-3 py-2.5 text-base text-zinc-800 sm:py-2 sm:text-sm dark:border-white/10 dark:text-zinc-100">
+        <DialogTrigger className="flex items-center gap-2 rounded-lg border border-zinc-950/10 px-3 py-2.5 text-sm text-zinc-800 sm:py-2 dark:border-white/10 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs">
           Search commands
-          <kbd className="rounded border border-zinc-950/10 px-1.5 font-sans text-xs text-zinc-500 dark:border-white/10 dark:text-zinc-400">
+          <kbd className="rounded-lg border border-zinc-950/10 px-1.5 font-sans text-xs text-zinc-500 dark:border-white/10 dark:text-zinc-400">
             ⌘K
           </kbd>
         </DialogTrigger>
@@ -51,14 +51,14 @@ export function Example() {
               <SearchFieldInput
                 aria-label="Search commands"
                 autoComplete="off"
-                className="w-full rounded border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-50 dark:outline-teal-400"
+                className="w-full rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-500 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-50 dark:outline-zinc-300 shadow-xs"
                 placeholder="Type a command"
               />
               <ListBox aria-label="Commands" className="max-h-60 overflow-y-auto">
                 {commands.map((command) => (
                   <ListBoxOption
                     key={command}
-                    className="cursor-pointer rounded px-3 py-2.5 text-base text-zinc-800 data-active:bg-teal-100 data-active:text-teal-950 sm:py-2 sm:text-sm dark:text-zinc-100 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
+                    className="cursor-pointer rounded-md px-2 py-2.5 text-base text-zinc-800 data-active:bg-teal-100 data-active:text-teal-950 sm:py-1.5 sm:text-sm dark:text-zinc-100 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
                     onClick={(event) => {
                       event.preventDefault();
                       runCommand(command);

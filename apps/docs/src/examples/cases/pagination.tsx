@@ -1,4 +1,10 @@
 import {
+  ChevronDoubleLeftIcon,
+  ChevronDoubleRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "@heroicons/react/16/solid";
+import {
   Pagination,
   PaginationEllipsis,
   PaginationFirst,
@@ -14,15 +20,17 @@ export function Example() {
   return (
     <Pagination defaultValue={6} totalPages={20}>
       {({ pages }) => (
-        <PaginationList className="flex flex-wrap items-center gap-1">
+        <PaginationList className="flex flex-wrap justify-center items-center sm:gap-1">
           <PaginationItem>
-            <PaginationFirst className="rounded px-2.5 py-2 text-sm hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800">
-              First
+            <PaginationFirst className="rounded-md grid h-9 w-6 min-[375px]:w-7 sm:w-9 place-items-center text-sm hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800">
+              <span className="sr-only">First</span>
+              <ChevronDoubleLeftIcon aria-hidden="true" className="size-4" />
             </PaginationFirst>
           </PaginationItem>
           <PaginationItem>
-            <PaginationPrevious className="rounded px-2.5 py-2 text-sm hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800">
-              Previous
+            <PaginationPrevious className="rounded-md grid h-9 w-6 min-[375px]:w-7 sm:w-9 place-items-center text-sm hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800">
+              <span className="sr-only">Previous</span>
+              <ChevronLeftIcon aria-hidden="true" className="size-4" />
             </PaginationPrevious>
           </PaginationItem>
           {pages.map((entry) => (
@@ -30,24 +38,26 @@ export function Example() {
               {typeof entry === "number" && (
                 <PaginationPage
                   value={entry}
-                  className="size-9 rounded text-sm hover:bg-zinc-100 data-current:bg-zinc-900 data-current:text-white dark:hover:bg-zinc-800 dark:data-current:bg-zinc-100 dark:data-current:text-zinc-950"
+                  className="h-9 w-6 min-[375px]:w-7 sm:w-9 rounded-md text-sm hover:bg-zinc-100 data-current:bg-zinc-900 data-current:text-white dark:hover:bg-zinc-800 dark:data-current:bg-zinc-100 dark:data-current:text-zinc-950"
                 >
                   {entry}
                 </PaginationPage>
               )}
               {typeof entry !== "number" && (
-                <PaginationEllipsis className="grid size-9 place-items-center text-zinc-500" />
+                <PaginationEllipsis className="grid h-9 w-4 min-[375px]:w-7 sm:w-9 place-items-center text-zinc-500 dark:text-zinc-400" />
               )}
             </PaginationItem>
           ))}
           <PaginationItem>
-            <PaginationNext className="rounded px-2.5 py-2 text-sm hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800">
-              Next
+            <PaginationNext className="rounded-md grid h-9 w-6 min-[375px]:w-7 sm:w-9 place-items-center text-sm hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800">
+              <span className="sr-only">Next</span>
+              <ChevronRightIcon aria-hidden="true" className="size-4" />
             </PaginationNext>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLast className="rounded px-2.5 py-2 text-sm hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800">
-              Last
+            <PaginationLast className="rounded-md grid h-9 w-6 min-[375px]:w-7 sm:w-9 place-items-center text-sm hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800">
+              <span className="sr-only">Last</span>
+              <ChevronDoubleRightIcon aria-hidden="true" className="size-4" />
             </PaginationLast>
           </PaginationItem>
         </PaginationList>

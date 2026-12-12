@@ -11,11 +11,11 @@ export default component({
     main: "Start RadioGroup with a name.",
     supporting: "Add one Radio per choice, each with a different value.",
     behavior: "Use defaultValue to show the starting choice.",
-    code: '<RadioGroup name="plan" defaultValue="pro">\n  <Radio value="pro">Pro</Radio>\n</RadioGroup>;',
+    code: '<RadioGroup aria-label="Plan" name="plan" defaultValue="pro">\n  <Radio value="pro">Pro</Radio>\n</RadioGroup>;',
   },
   imports: ["Radio", "RadioGroup"],
   snippet:
-    '<RadioGroup name="plan" defaultValue="pro">\n  <Radio value="pro">Pro</Radio>\n</RadioGroup>;',
+    '<RadioGroup aria-label="Plan" name="plan" defaultValue="pro">\n  <Radio value="pro">Pro</Radio>\n</RadioGroup>;',
   parts: [
     p("RadioGroup", "root", "Selected-value provider; no DOM by default.", false, false, [
       prop("value / defaultValue", "string", "Controlled or initial choice."),

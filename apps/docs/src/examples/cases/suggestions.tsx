@@ -20,7 +20,7 @@ export function Example() {
           <Suggestion
             key={reply.value}
             value={reply.value}
-            className="rounded-full border border-teal-700/40 px-3.5 py-2 text-base text-teal-800 outline-teal-600 hover:bg-teal-50 focus-visible:outline-2 sm:text-sm dark:border-teal-400/40 dark:text-teal-300 dark:hover:bg-teal-950"
+            className="rounded-full border border-teal-700/40 px-3.5 py-2 text-base text-teal-800 outline-zinc-500 hover:bg-teal-50 focus-visible:outline-2 sm:text-sm dark:border-teal-400/40 dark:text-teal-300 dark:hover:bg-teal-950"
           >
             {reply.label}
           </Suggestion>

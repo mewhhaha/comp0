@@ -92,11 +92,11 @@ export function Example() {
                       key={frameworkId}
                       value={frameworkId}
                       textValue={framework.name}
-                      className="cursor-grab select-none rounded-md border border-zinc-950/10 bg-white shadow-sm outline-teal-600 focus-visible:outline-2 data-dragging:border-dashed data-dragging:border-teal-500 data-dragging:shadow-none data-drop-before:order-2 dark:border-white/10 dark:bg-zinc-950 dark:outline-teal-400 [&>[role=gridcell]]:grid [&>[role=gridcell]]:grid-cols-[auto_1fr_auto] [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-2 [&>[role=gridcell]]:p-2 [[data-drop-after]~&:not([data-drag-previewing])]:order-2 [[data-drop-before]~&:not([data-drag-previewing])]:order-2 [[role=grid][data-drop-target]_&[data-drag-previewing]]:order-1 [[role=grid]:not([data-drop-target])_&[data-drag-previewing]]:opacity-40"
+                      className="cursor-grab select-none rounded-md border border-zinc-950/10 bg-white shadow-sm outline-zinc-500 focus-visible:outline-2 data-dragging:border-dashed data-dragging:border-teal-500 data-dragging:shadow-none data-drop-before:order-2 dark:border-white/10 dark:bg-zinc-950 dark:outline-zinc-300 [&>[role=gridcell]]:grid [&>[role=gridcell]]:grid-cols-[auto_1fr_auto] [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-2 [&>[role=gridcell]]:p-2 [[data-drop-after]~&:not([data-drag-previewing])]:order-2 [[data-drop-before]~&:not([data-drag-previewing])]:order-2 [[role=grid][data-drop-target]_&[data-drag-previewing]]:order-1 [[role=grid]:not([data-drop-target])_&[data-drag-previewing]]:opacity-40"
                     >
                       <GridListDragHandle
                         aria-label={`Drag ${framework.name}`}
-                        className="cursor-grab rounded p-0.5 text-zinc-400 outline-teal-600 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-teal-400 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+                        className="cursor-grab rounded-md p-0.5 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
                       >
                         <DragGrip />
                       </GridListDragHandle>
@@ -108,7 +108,7 @@ export function Example() {
                             return current.filter((value) => value !== frameworkId);
                           })
                         }
-                        className="group flex min-w-0 cursor-pointer items-center gap-2 rounded outline-none"
+                        className="group flex min-w-0 cursor-pointer items-center gap-2 rounded-md outline-none"
                       >
                         <span className="grid size-4 shrink-0 place-items-center rounded-sm border border-zinc-950/20 bg-white text-white ring-2 ring-transparent group-data-focus-visible:ring-teal-600 group-data-checked:border-teal-600 group-data-checked:bg-teal-600 dark:border-white/20 dark:bg-zinc-900 dark:group-data-focus-visible:ring-teal-400 dark:group-data-checked:border-teal-400 dark:group-data-checked:bg-teal-400">
                           {checked && <CheckIcon className="size-3" aria-hidden="true" />}
@@ -117,7 +117,7 @@ export function Example() {
                           <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
                             {framework.name}
                           </span>
-                          <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                          <span className="block truncate text-xs text-zinc-600 dark:text-zinc-400">
                             {framework.description}
                           </span>
                         </span>
@@ -125,7 +125,7 @@ export function Example() {
                       <GridListMoveButton
                         to={collection.destination}
                         aria-label={`Move ${framework.name} to ${collection.destination}`}
-                        className="cursor-pointer rounded p-1 text-zinc-400 outline-teal-600 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-teal-400 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+                        className="cursor-pointer rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
                       >
                         <collection.MoveIcon className="size-4" aria-hidden="true" />
                       </GridListMoveButton>
@@ -143,7 +143,7 @@ export function Example() {
                     )
                   }
                   onClick={() => moveSelected("available", "chosen")}
-                  className="select-none rounded border border-zinc-950/10 px-2.5 py-2 text-sm text-zinc-700 outline-teal-600 hover:bg-zinc-950/5 focus-visible:outline-2 disabled:opacity-40 dark:border-white/10 dark:text-zinc-200 dark:outline-teal-400 dark:hover:bg-white/5"
+                  className="select-none rounded-lg border border-zinc-950/10 px-2.5 py-2 text-sm text-zinc-700 outline-zinc-500 hover:bg-zinc-950/5 focus-visible:outline-2 disabled:opacity-40 dark:border-white/10 dark:text-zinc-200 dark:outline-zinc-300 dark:hover:bg-white/5 font-medium shadow-xs"
                 >
                   Add selected <ArrowRightIcon className="ml-1 inline size-4" aria-hidden="true" />
                 </Button>
@@ -152,7 +152,7 @@ export function Example() {
                     !order.chosen!.some((frameworkId) => selectedFrameworks.includes(frameworkId))
                   }
                   onClick={() => moveSelected("chosen", "available")}
-                  className="select-none rounded border border-zinc-950/10 px-2.5 py-2 text-sm text-zinc-700 outline-teal-600 hover:bg-zinc-950/5 focus-visible:outline-2 disabled:opacity-40 dark:border-white/10 dark:text-zinc-200 dark:outline-teal-400 dark:hover:bg-white/5"
+                  className="select-none rounded-lg border border-zinc-950/10 px-2.5 py-2 text-sm text-zinc-700 outline-zinc-500 hover:bg-zinc-950/5 focus-visible:outline-2 disabled:opacity-40 dark:border-white/10 dark:text-zinc-200 dark:outline-zinc-300 dark:hover:bg-white/5 font-medium shadow-xs"
                 >
                   <ArrowLeftIcon className="mr-1 inline size-4" aria-hidden="true" /> Remove
                   selected

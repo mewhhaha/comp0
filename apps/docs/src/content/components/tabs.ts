@@ -11,11 +11,11 @@ export default component({
     main: "Start Tabs with a starting value.",
     supporting: "Give each Tab and its TabPanel the same tab id.",
     behavior: "Put the Tab elements together inside TabList.",
-    code: '<Tabs defaultValue="one">\n  <TabList>\n    <Tab value="one">One</Tab>\n  </TabList>\n  <TabPanel value="one">Panel one</TabPanel>\n</Tabs>;',
+    code: '<Tabs defaultValue="one">\n  <TabList aria-label="Views">\n    <Tab value="one">One</Tab>\n  </TabList>\n  <TabPanel value="one">Panel one</TabPanel>\n</Tabs>;',
   },
   imports: ["Tab", "TabList", "TabPanel", "Tabs"],
   snippet:
-    '<Tabs defaultValue="one">\n  <TabList>\n    <Tab value="one">One</Tab>\n  </TabList>\n  <TabPanel value="one">Panel one</TabPanel>\n</Tabs>;',
+    '<Tabs defaultValue="one">\n  <TabList aria-label="Views">\n    <Tab value="one">One</Tab>\n  </TabList>\n  <TabPanel value="one">Panel one</TabPanel>\n</Tabs>;',
   parts: [
     p("Tabs", "root", "Selected-tab provider.", false, false, [
       prop("value / defaultValue", "string", "Controlled or initial selected tab."),

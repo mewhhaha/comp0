@@ -39,7 +39,7 @@ export function Example() {
         </h2>
         <Button
           onClick={rewrite}
-          className="group flex items-center gap-1.5 rounded-full border border-zinc-950/15 px-3 py-1.5 text-sm font-medium text-zinc-950 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+          className="group flex items-center gap-1.5 rounded-full border border-zinc-950/15 px-3 py-1.5 text-sm font-medium text-zinc-950 outline-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 dark:border-white/20 dark:text-white dark:hover:bg-white/10 shadow-xs"
         >
           <ArrowPathIcon
             data-spinning={writing || undefined}
