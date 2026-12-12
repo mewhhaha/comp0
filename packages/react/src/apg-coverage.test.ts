@@ -21,6 +21,7 @@ const noPattern: Record<string, string> = {
   "column-chart": chartReason,
   connect: "a graph editor; its parts are native buttons and selects",
   "date-field": "native date and time inputs",
+  "description-list": "native dl, dt and dd elements encode term and value associations",
   "drop-zone": "a file drop target",
   "dumbbell-chart": chartReason,
   field: "labels and errors for native inputs",

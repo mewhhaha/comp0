@@ -1,4 +1,4 @@
-import { CubeIcon, PhotoIcon, PlayCircleIcon } from "@heroicons/react/24/outline";
+import { CubeIcon, MapIcon, PhotoIcon, PlayCircleIcon } from "@heroicons/react/24/outline";
 
 const levels = [25, 45, 70, 38, 67, 94, 55, 37, 46, 26, 62, 70, 48, 30, 55, 85, 40, 65, 36, 27];
 
@@ -31,19 +31,37 @@ function Shape({ slug }: { slug: string }) {
       </div>
     );
   }
-  if (["video-review", "image-review", "model-review", "carousel", "comparison"].includes(family)) {
+  if (
+    [
+      "animation-viewer",
+      "video-review",
+      "image-review",
+      "map",
+      "model-review",
+      "carousel",
+      "comparison",
+    ].includes(family)
+  ) {
     const video = family === "video-review";
+    const animation = family === "animation-viewer";
     let Icon = PhotoIcon;
+    if (family === "map") Icon = MapIcon;
     if (video) Icon = PlayCircleIcon;
-    if (family === "model-review") Icon = CubeIcon;
+    if (family === "model-review" || animation) Icon = CubeIcon;
     return (
       <div
         className="grid w-full max-w-2xl gap-4 data-wide:max-w-full"
-        data-wide={family === "model-review" || undefined}
+        data-wide={family === "model-review" || animation || undefined}
       >
         <div className="grid aspect-[8/5] place-items-center rounded-xl bg-current">
           <Icon className="size-14 text-white dark:text-zinc-900" />
         </div>
+        {animation && (
+          <div className="flex items-center gap-3">
+            <PlayCircleIcon className="size-10" />
+            <div className="h-2 flex-1 rounded-full bg-current" />
+          </div>
+        )}
         {video && (
           <div className="flex gap-1">
             {levels.slice(0, 8).map((_, i) => (
@@ -94,7 +112,7 @@ function Shape({ slug }: { slug: string }) {
         ))}
       </div>
     );
-  if (/table|tree-grid|grid-list|inventory|calendar/.test(family)) {
+  if (/description-list|table|tree-grid|grid-list|inventory|calendar/.test(family)) {
     return (
       <div className="grid w-full grid-cols-3 gap-5 rounded-xl border p-4">
         {Array.from({ length: 13 }, (_, i) => (

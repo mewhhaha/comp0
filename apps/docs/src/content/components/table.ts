@@ -119,5 +119,5 @@ export default component({
     "Horizontal arrows follow visual direction and reverse their DOM-order movement in RTL.",
     "Keep the focused cell visible while arrowing through the grid.",
   ],
-  related: ["grid-list", "resizer", "toggle-button", "dialog"],
+  related: ["description-list", "grid-list", "resizer", "toggle-button", "dialog"],
 });

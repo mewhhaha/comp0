@@ -88,5 +88,5 @@ export default component({
     "Do not put content in the card that is not reachable another way.",
     "Escape closes the card from anywhere, and it stays open while hovered or focused (WCAG 1.4.13).",
   ],
-  related: ["tooltip", "popover", "link"],
+  related: ["description-list", "tooltip", "popover", "link"],
 });

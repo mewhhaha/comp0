@@ -98,7 +98,7 @@ function loneRootShape(name: string): ControlShape {
 }
 
 export function itemShape(name: string): ItemShape {
-  if (/^ImageReview(Marker|Preview)$/.test(name)) return "pin";
+  if (/^(ImageReview(Marker|Preview)|MapMarker)$/.test(name)) return "pin";
   if (/radio/i.test(name)) return "radio";
   if (/slide/i.test(name)) return "slide";
   // A comparison is a table whose columns are options and whose cells are values.
@@ -116,7 +116,7 @@ function graphicShape(name: string): GraphicShape {
   if (/dumbbell/i.test(name)) return "dumbbell";
   if (/open.?to.?close/i.test(name)) return "open-to-close";
   if (/lollipop/i.test(name)) return "lollipop";
-  if (/^mapchart/i.test(name)) return "map";
+  if (/^(mapchart|maplayer)/i.test(name)) return "map";
   if (/candlestick/i.test(name)) return "candlestick";
   if (/stackedbar/i.test(name)) return "stacked-bar";
   if (/stackedcolumn/i.test(name)) return "stacked-column";
@@ -260,7 +260,8 @@ function parseParts(list: Numbered[]): DiagramNode[] {
       let j = i + 1;
       while (j < list.length) {
         const inner = list[j]?.part.kind;
-        if (inner !== "item" && inner !== "input") break;
+        const layer = entry.part.name === "MapViewport" && inner === "graphic";
+        if (inner !== "item" && inner !== "input" && !layer) break;
         j += 1;
       }
       nodes.push({

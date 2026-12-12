@@ -140,5 +140,5 @@ export default component({
     "Provide captions and any other accessible alternative appropriate to your video source. The built-in media element retains the browser's playback controls by default.",
     "Markers and the preview set the CSS custom properties --comp0-video-review-start and --comp0-video-review-end to position timeline markers. Both represent percentages of the loaded video's duration. Provide a visible or announced text equivalent for the captured time.",
   ],
-  related: ["audio-review", "range-slider", "image-review", "text-review"],
+  related: ["animation-viewer", "audio-review", "range-slider", "image-review", "text-review"],
 });

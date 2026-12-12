@@ -48,5 +48,5 @@ export default component({
     "Describe the scene and announce what lies under the keyboard cursor.",
     "Keep every note available in a list, including notes on the far side of the model.",
   ],
-  related: ["image-review", "video-review", "audio-review"],
+  related: ["animation-viewer", "image-review", "video-review", "audio-review"],
 });

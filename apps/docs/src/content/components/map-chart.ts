@@ -133,5 +133,5 @@ export default component({
     "Pair party or category colors with visible labels, patterns, or text inside the regions; never rely on color alone.",
     "Use ChartTooltip as an enhancement while retaining the visible table and description.",
   ],
-  related: ["heatmap-chart", "scatter-chart", "table"],
+  related: ["map", "heatmap-chart", "scatter-chart", "table"],
 });

@@ -2,7 +2,7 @@
 // so a point on a sloped roof stays put as the camera moves.
 export type View = { yaw: number; pitch: number; zoom: number };
 export type Point = { x: number; y: number; z: number };
-type Face = { a: Point; b: Point; c: Point; color: number; part: string };
+export type Face = { a: Point; b: Point; c: Point; color: number; part: string };
 const width = 960;
 const height = 600;
 const tau = Math.PI * 2;
@@ -200,7 +200,7 @@ export function scene(view: View) {
       z: (p.y - 1.75) * rise + depth * tilt,
     };
   }
-  const triangles = faces.map(({ a, b, c, color, part }) => {
+  function projectFace({ a, b, c, color, part }: Face) {
     const u = project(a),
       v = project(b),
       w = project(c);
@@ -210,7 +210,8 @@ export function scene(view: View) {
       ey = w.y - u.y;
     const det = dx * ey - dy * ex;
     return { u, v, w, dx, dy, ex, ey, det, color, part };
-  });
+  }
+  const triangles = faces.map(projectFace);
 
   // Barycentric coordinates interpolate depth for both the canvas and the cursor.
   function depthAt(t: (typeof triangles)[number], x: number, y: number) {
@@ -254,12 +255,8 @@ export function scene(view: View) {
     return { kind: "point" as const, x, y };
   }
 
-  function draw(canvas: HTMLCanvasElement) {
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const image = ctx.createImageData(width, height);
-    const depths = new Float32Array(width * height).fill(-Infinity);
-    for (const t of triangles) {
+  function paint(image: ImageData, depths: Float32Array, layer: typeof triangles) {
+    for (const t of layer) {
       const left = Math.max(0, Math.ceil(Math.min(t.u.x, t.v.x, t.w.x)));
       const right = Math.min(width - 1, Math.max(t.u.x, t.v.x, t.w.x));
       const top = Math.max(0, Math.ceil(Math.min(t.u.y, t.v.y, t.w.y)));
@@ -277,7 +274,28 @@ export function scene(view: View) {
         }
       }
     }
-    ctx.putImageData(image, 0, 0);
+  }
+
+  function draw(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const background = ctx.createImageData(width, height);
+    const depths = new Float32Array(width * height).fill(-Infinity);
+    paint(background, depths, triangles);
+    ctx.putImageData(background, 0, 0);
+
+    // Reuse the island's pixels and depth buffer until the camera moves.
+    // Moving geometry can still pass behind the tower and trees.
+    let frame: ImageData | undefined;
+    let frameDepth: Float32Array | undefined;
+    return (moving: Face[]) => {
+      frame ??= ctx.createImageData(width, height);
+      frameDepth ??= new Float32Array(depths.length);
+      frame.data.set(background.data);
+      frameDepth.set(depths);
+      paint(frame, frameDepth, moving.map(projectFace));
+      ctx.putImageData(frame, 0, 0);
+    };
   }
   return { draw, pick, marker };
 }

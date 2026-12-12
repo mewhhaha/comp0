@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" preserveAspectRatio="none">
+  <defs>
+    <pattern id="blocks" width="92" height="76" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+      <rect width="92" height="76" fill="#fcfbf7"/>
+      <rect width="85" height="69" x="3" y="3" rx="5" fill="#ebe8df"/>
+      <path d="M11 12h26v12H23v16H11zm34 0h32v29H66V23H45zM11 49h43v13H11zm50 0h17v13H61z" fill="#dedbd1"/>
+    </pattern>
+    <pattern id="waves" width="64" height="40" patternUnits="userSpaceOnUse">
+      <path d="M2 9h11m13 14h20m-10 9h4" stroke="#fff" stroke-width="2.5" stroke-opacity=".4" stroke-linecap="round"/>
+    </pattern>
+    <path id="coast" d="M-20 -20H735L704 70 724 117 681 172 723 238Q754 278 701 310L610 367 634 411 526 475 476 395 348 460 365 506 280 537 288 570 119 622 107 598 -20 637Z"/>
+    <clipPath id="land"><use href="#coast"/></clipPath>
+    <path id="roads" d="M48 -40L249 644M322 -40L477 395M-38 241L485 91Q576 66 711 97M-30 531L467 388 650 289 733 228M-14 373L436 244Q480 231 493 274T542 366L600 464M40 22L379 165 483 134 540 90M584 -15L550 92M650 320L627 284M219 321L398 280M35 582L294 506M58 148L208 235 242 338 349 450"/>
+    <path id="tree" d="M0 -7L6 3H3L7 9H-7L-3 3H-6Z" fill="#86b997"/>
+  </defs>
+  <rect width="1000" height="640" fill="#acdce8"/>
+  <rect width="1000" height="640" fill="url(#waves)"/>
+  <use href="#coast" fill="url(#blocks)" stroke="#82c7d8" stroke-width="5"/>
+  <g clip-path="url(#land)">
+    <path d="M433 115Q554 72 696 107L658 169 698 239 539 337 494 252 462 238Z" fill="#c6e4bc" stroke="#fdfcf4" stroke-width="10"/>
+    <path d="M501 97Q567 179 515 286M667 117L559 207 620 297M468 198L604 159 676 214 524 264" stroke="#fdfbee" stroke-width="5" fill="none"/>
+    <path d="M594 236C568 216 600 169 626 187S644 223 622 237Q608 246 594 236Z" fill="#95cedc"/>
+    <path d="M39 319L161 285 190 384 66 422ZM300 447L419 413 436 449 326 508Z" fill="#b9dfb8"/>
+    <g>
+      <use href="#tree" x="487" y="143"/><use href="#tree" x="504" y="152"/><use href="#tree" x="523" y="136"/>
+      <use href="#tree" x="569" y="269"/><use href="#tree" x="591" y="275"/><use href="#tree" x="581" y="249"/>
+      <use href="#tree" x="621" y="139"/><use href="#tree" x="644" y="151"/><use href="#tree" x="656" y="228"/>
+      <use href="#tree" x="141" y="363"/><use href="#tree" x="157" y="376"/><use href="#tree" x="164" y="359"/>
+    </g>
+    <path d="M-20 240L283 152 344 108 335 -15" fill="none" stroke="#acdce8" stroke-width="24"/>
+    <g fill="none" stroke-linejoin="round"><use href="#roads" stroke="#d7d2c7" stroke-width="19"/><use href="#roads" stroke="#fffefb" stroke-width="15"/></g>
+    <path d="M7 467L432 345 490 313" stroke="#fff" stroke-width="18" fill="none"/>
+    <path d="M7 467L432 345 490 313" stroke="#f3cb8b" stroke-width="11" fill="none"/>
+    <path d="M7 467L432 345 490 313" stroke="#fff5db" stroke-width="1.5" fill="none"/>
+    <path d="M239 306l90 -26 18 59 -90 26Z" fill="#cac4b9" stroke="#f8f6f1" stroke-width="4"/>
+    <path d="M35 590Q344 495 469 379L530 463 620 405 603 363 703 291" stroke="#fff" stroke-width="6" fill="none"/>
+  </g>
+  <g fill="#f3efe3" stroke="#d2ccbf" stroke-width="2">
+    <path d="M529 471l45 64 16 -11 -46 -64zm23 -14 24 35 13 -9 -24 -34zm31 -18 44 66 15 -10 -45 -65z"/>
+    <path d="M686 331l53 74 9 -7 -50 -76zm-36 17 61 85 10 -7 -58 -86z"/>
+  </g>
+  <path d="M611 507Q675 577 811 516T1060 459" stroke="#439fba" stroke-width="4" stroke-dasharray="11 10" fill="none"/>
+  <g font-family="system-ui,sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#797469" stroke="#f6f5f0" stroke-width="4" paint-order="stroke">
+    <text x="313" y="222" letter-spacing="3">OLD TOWN</text>
+    <text x="555" y="227" fill="#427b59" stroke="#dcefd4">East park</text>
+    <text transform="translate(332 382) rotate(-16)" font-size="14">Harbour Road</text>
+    <text transform="translate(519 414) rotate(-30)" font-size="14">Quay Street</text>
+    <text x="752" y="462" fill="#40849b" stroke="none" letter-spacing="2">NORTH BAY</text>
+    <text x="224" y="480" font-size="14">West end</text>
+  </g>
+</svg>

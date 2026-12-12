@@ -1,4 +1,12 @@
-import { Preview, PreviewContent, PreviewTrigger } from "@comp0/react";
+import {
+  DescriptionList,
+  DescriptionTerm,
+  DescriptionValue,
+  DescriptionGroup,
+  Preview,
+  PreviewContent,
+  PreviewTrigger,
+} from "@comp0/react";
 
 export function Example() {
   return (
@@ -20,16 +28,20 @@ export function Example() {
         <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
           Headless React components with native-first behavior and styling hooks.
         </p>
-        <dl className="flex gap-4 text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
-          <div className="flex gap-1">
-            <dt>Version</dt>
-            <dd className="font-medium text-zinc-900 dark:text-zinc-100">0.1.0</dd>
-          </div>
-          <div className="flex gap-1">
-            <dt>Weekly</dt>
-            <dd className="font-medium text-zinc-900 dark:text-zinc-100">12k</dd>
-          </div>
-        </dl>
+        <DescriptionList className="flex gap-4 text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
+          <DescriptionGroup className="flex gap-1">
+            <DescriptionTerm>Version</DescriptionTerm>
+            <DescriptionValue className="font-medium text-zinc-900 dark:text-zinc-100">
+              0.1.0
+            </DescriptionValue>
+          </DescriptionGroup>
+          <DescriptionGroup className="flex gap-1">
+            <DescriptionTerm>Weekly</DescriptionTerm>
+            <DescriptionValue className="font-medium text-zinc-900 dark:text-zinc-100">
+              12k
+            </DescriptionValue>
+          </DescriptionGroup>
+        </DescriptionList>
       </PreviewContent>
     </Preview>
   );

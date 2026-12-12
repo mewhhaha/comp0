@@ -8,23 +8,14 @@ import {
   ImageReviewSurface,
   Status,
 } from "@comp0/react";
-import {
-  ArrowUturnLeftIcon,
-  ArrowUturnRightIcon,
-  ChevronUpIcon,
-  ChevronDownIcon,
-  PlusIcon,
-  MinusIcon,
-  ViewfinderCircleIcon,
-  MapPinIcon,
-} from "@heroicons/react/16/solid";
+import { MapPinIcon } from "@heroicons/react/16/solid";
+import { home, useOrbit } from "../orbit.js";
 import { scene, type Point, type View } from "../data/lighthouse.js";
 import { Portraits } from "../portraits.js";
 
 type Anchor = { point: Point; part: string; view: View };
 type Note = Anchor & { id: string; author: string; text: string };
 
-const home = { yaw: 0.45, pitch: 0.35, zoom: 1 };
 const initial = scene(home);
 const notes: Note[] = [
   {
@@ -48,7 +39,6 @@ export function Example() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ id: number; x: number; y: number; view: View } | null>(null);
   const [view, setView] = useState(home);
   const [comments, setComments] = useState(notes);
   const [selected, setSelected] = useState<string | null>(null);
@@ -61,14 +51,15 @@ export function Example() {
     if (canvas.current) model.draw(canvas.current);
   }, [model]);
 
-  function move(next: View) {
-    setSelected(null);
-    setView({
-      ...next,
-      pitch: Math.max(0.06, Math.min(1.2, next.pitch)),
-      zoom: Math.max(0.7, Math.min(1.9, next.zoom)),
-    });
-  }
+  const orbit = useOrbit(
+    view,
+    (next) => {
+      setSelected(null);
+      setView(next);
+    },
+    !!draft,
+    adding,
+  );
 
   function cancel() {
     setAdding(false);
@@ -77,35 +68,6 @@ export function Example() {
     add.current?.focus();
   }
 
-  const controls = [
-    {
-      label: "Rotate left",
-      Icon: ArrowUturnLeftIcon,
-      next: { ...view, yaw: view.yaw - 0.4 },
-      key: "ArrowLeft",
-    },
-    {
-      label: "Rotate right",
-      Icon: ArrowUturnRightIcon,
-      next: { ...view, yaw: view.yaw + 0.4 },
-      key: "ArrowRight",
-    },
-    {
-      label: "Tilt up",
-      Icon: ChevronUpIcon,
-      next: { ...view, pitch: view.pitch + 0.15 },
-      key: "ArrowUp",
-    },
-    {
-      label: "Tilt down",
-      Icon: ChevronDownIcon,
-      next: { ...view, pitch: view.pitch - 0.15 },
-      key: "ArrowDown",
-    },
-    { label: "Zoom out", Icon: MinusIcon, next: { ...view, zoom: view.zoom - 0.2 }, key: "-" },
-    { label: "Zoom in", Icon: PlusIcon, next: { ...view, zoom: view.zoom + 0.2 }, key: "+" },
-    { label: "Reset view", Icon: ViewfinderCircleIcon, next: home, key: "Home" },
-  ];
   let help = "Drag or use the arrow keys to orbit. Choose a note to return to its view.";
   if (adding) help = "Click the model or move with the arrow keys and press Enter. Esc cancels.";
   if (draft) help = "Write a note for this spot or press Esc to cancel.";
@@ -164,44 +126,20 @@ export function Example() {
         ref={surface}
         aria-label="Lighthouse model"
         aria-describedby={hint}
-        tabIndex={0}
+        {...orbit.keyboard}
         getPositionText={({ x, y }) =>
           `${model.pick(x, y)?.part ?? "Background"}, ${Math.round(x * 100)}% across, ${Math.round(y * 100)}% down`
         }
         className="relative touch-none rounded-xl bg-linear-to-b from-sky-100 to-teal-50 outline-offset-2 select-none dark:from-slate-800 dark:to-cyan-950"
-        onKeyDown={(event) => {
-          if (adding || draft || event.target !== event.currentTarget) return;
-          const control = controls.find((item) => item.key === event.key);
-          if (!control) return;
-          event.preventDefault();
-          move(control.next);
-        }}
       >
         <canvas
           ref={canvas}
+          {...orbit.drag}
           aria-label="A red and cream lighthouse, cottage and pines on a rocky island in turquoise water"
           width={960}
           height={600}
           data-adding={adding || undefined}
           className="block w-full cursor-grab rounded-xl drop-shadow-xl active:cursor-grabbing data-adding:cursor-crosshair"
-          onPointerDown={(event) => {
-            if (adding || draft || !event.isPrimary || event.button !== 0) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, view };
-          }}
-          onPointerMove={(event) => {
-            const start = drag.current;
-            if (!start || start.id !== event.pointerId) return;
-            const scale = Math.PI / event.currentTarget.clientWidth;
-            move({
-              ...start.view,
-              yaw: start.view.yaw - (event.clientX - start.x) * scale,
-              pitch: start.view.pitch + (event.clientY - start.y) * scale,
-            });
-          }}
-          onLostPointerCapture={() => {
-            drag.current = null;
-          }}
         />
         {comments.map((note) => {
           const annotation = model.marker(note.point);
@@ -225,20 +163,7 @@ export function Example() {
           <Portraits names={["You"]} size={28} />
         </ImageReviewPreview>
       </ImageReviewSurface>
-      <div className="flex flex-wrap justify-center gap-1">
-        {controls.map(({ label, Icon, next }) => (
-          <Button
-            key={label}
-            aria-label={label}
-            title={label}
-            disabled={!!draft}
-            onClick={() => move(next)}
-            className="grid size-9 place-items-center rounded-lg border border-zinc-200 shadow-xs hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
-            <Icon className="size-4" />
-          </Button>
-        ))}
-      </div>
+      {orbit.buttons}
       <p id={hint} className="text-center text-xs text-zinc-600 dark:text-zinc-300">
         {help}
       </p>
