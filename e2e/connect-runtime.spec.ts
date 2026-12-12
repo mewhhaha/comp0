@@ -100,8 +100,31 @@ test("connect runtime: clicks, drag and cancel, native selectors, focus, layout 
     expect(start && end, "Port buttons must have visible bounds").toBeTruthy();
     await page.mouse.move(start!.x + start!.width / 2, start!.y + start!.height / 2);
     await page.mouse.down();
+    const preview = example.locator("path[data-preview]");
+    const tip = () =>
+      preview.evaluate((path: SVGPathElement) => {
+        const point = path
+          .getPointAtLength(path.getTotalLength())
+          .matrixTransform(path.getScreenCTM()!);
+        return [Math.round(point.x), Math.round(point.y)];
+      });
+    const y = Math.round(start!.y + 6);
+    for (const x of [Math.round(start!.x + start!.width + 10), Math.round(end!.x - 12)]) {
+      await page.mouse.move(x, y);
+      await expect(preview).toBeVisible();
+      await expect.poll(tip).toEqual([x, y]);
+      await expect(input).not.toHaveAttribute("data-drop-target");
+    }
+    if (screenshots) await example.screenshot({ path: `${screenshots}/connecting.png` });
     await page.mouse.move(end!.x + end!.width / 2, end!.y + end!.height / 2, { steps: 8 });
+    await expect(input).toHaveAttribute("data-drop-target");
+    await expect.poll(tip).toEqual([Math.round(end!.x), Math.round(end!.y + end!.height / 2)]);
+    await expect(select).toHaveValue("sun");
+    if (screenshots) await example.screenshot({ path: `${screenshots}/snapped.png` });
     await page.keyboard.press("Escape");
+    await expect(preview).toHaveCount(0);
+    await expect(input).not.toHaveAttribute("data-drop-target");
+    await page.mouse.move(end!.x + 15, end!.y + 15);
     await page.mouse.up();
     await expect(
       select,
@@ -115,6 +138,28 @@ test("connect runtime: clicks, drag and cancel, native selectors, focus, layout 
     await example.getByRole("button", { name: "Disconnect Garden: Flower" }).click();
     await expect(select).toHaveValue("");
     await expect(select, "Disconnect must retain focus on an enabled control").toBeFocused();
+  });
+
+  await test.step("only matching shader inputs attract the wire", async () => {
+    await shader.scrollIntoViewIfNeeded();
+    const output = shader.getByRole("button", {
+      name: "Texture Coordinate: Normal output (vector)",
+    });
+    const mismatch = shader.getByRole("button", {
+      name: "Principled BSDF: Base Color input (color)",
+    });
+    const match = shader.getByRole("button", { name: "Noise Texture: Vector input (vector)" });
+    await output.hover();
+    await page.mouse.down();
+    await mismatch.hover();
+    await expect(shader.locator("path[data-preview]")).toHaveCount(1);
+    await expect(mismatch).not.toHaveAttribute("data-drop-target");
+    await match.hover();
+    await expect(match).toHaveAttribute("data-drop-target");
+    if (screenshots) await shader.screenshot({ path: `${screenshots}/shader-drag.png` });
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(shader.locator("path[data-preview]")).toHaveCount(0);
   });
 
   await shader.getByRole("button", { name: "Canvas", exact: true }).click();

@@ -5,6 +5,7 @@ import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
   ConnectContext,
   compatiblePorts,
+  createConnectDrag,
   portLabel,
   type ConnectConnection,
   type ConnectPort,
@@ -43,6 +44,7 @@ export function Connect({
   const cards = useCollection();
   const [ports, setPorts] = useState<readonly ConnectPort[]>([]);
   const [selectedPort, setSelectedPort] = useState<ConnectPort | null>(null);
+  const [drag] = useState(createConnectDrag);
   const [announcement, setAnnouncement] = useState("");
 
   // Ports register in their own layout effects, which run before this one, so the list is read
@@ -57,6 +59,11 @@ export function Connect({
   if (selectedPort && ports.includes(selectedPort) && !selectedPort.disabled) {
     selectedOutput = selectedPort.value;
   }
+
+  useLayoutEffect(() => {
+    const active = drag.get();
+    if (active && (active.output !== selectedPort || selectedOutput === null)) drag.set(null);
+  }, [drag, selectedPort, selectedOutput]);
 
   function cancel() {
     const output = ports.find(
@@ -111,6 +118,7 @@ export function Connect({
         connections,
         ports,
         selectedOutput,
+        drag,
         element,
         portCollection,
         cards,

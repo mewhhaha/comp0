@@ -9,6 +9,8 @@ import {
 import { composeRefs, dataAttr } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
+  compatiblePorts,
+  connectPortKey,
   portLabel,
   useConnectCardContext,
   useConnectContext,
@@ -63,6 +65,19 @@ export function ConnectOutput({
   let description = "Not connected.";
   if (destinations.length > 0) description = `Connected to ${destinations.join(", ")}.`;
 
+  // Pointer capture keeps events on the output, including over an input.
+  function inputAt(event: PointerEvent<HTMLButtonElement>) {
+    const target = event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY);
+    if (!target) return;
+    // Drop on the visible socket, not on its source selector or disconnect button.
+    return context.ports.find(
+      (port) =>
+        port.direction === "input" &&
+        port.anchor.contains(target) &&
+        !port.anchor.matches(":disabled"),
+    );
+  }
+
   const Part = partElement(as, "button");
   return (
     <>
@@ -103,24 +118,33 @@ export function ConnectOutput({
         onPointerMove={(event: PointerEvent<HTMLButtonElement>) => {
           onPointerMove?.(event);
           const current = gesture.current;
-          if (
-            event.defaultPrevented ||
-            !current ||
-            current.pointerId !== event.pointerId ||
-            current.dragging
-          )
+          if (event.defaultPrevented || !current || current.pointerId !== event.pointerId) return;
+          const output = context.portCollection.get(connectPortKey("output", value));
+          if (!output || output.disabled) return;
+          if (!current.dragging) {
+            const dragThreshold = event.pointerType === "touch" ? 10 : 4;
+            if (Math.hypot(event.clientX - current.x, event.clientY - current.y) < dragThreshold)
+              return;
+            current.dragging = true;
+            if (context.selectedOutput !== value) context.selectOutput(value);
+          } else if (context.drag.get()?.output !== output) {
+            // Escape ended this drag while the pointer was still captured.
             return;
-          const dragThreshold = event.pointerType === "touch" ? 10 : 4;
-          if (Math.hypot(event.clientX - current.x, event.clientY - current.y) < dragThreshold)
-            return;
-          current.dragging = true;
-          if (context.selectedOutput !== value) context.selectOutput(value);
+          }
+          const input = inputAt(event);
+          context.drag.set({
+            output,
+            target: input && compatiblePorts(output, input) ? input : null,
+            x: event.clientX,
+            y: event.clientY,
+          });
         }}
         onPointerUp={(event: PointerEvent<HTMLButtonElement>) => {
           onPointerUp?.(event);
           const current = gesture.current;
           if (!current || current.pointerId !== event.pointerId) return;
           gesture.current = null;
+          if (current.dragging) context.drag.set(null);
           if (event.currentTarget.hasPointerCapture(event.pointerId))
             event.currentTarget.releasePointerCapture(event.pointerId);
           if (event.defaultPrevented) return;
@@ -140,13 +164,7 @@ export function ConnectOutput({
           }
           suppressClick.current = true;
           if (context.selectedOutput !== value) return;
-          const target = event.currentTarget.ownerDocument.elementFromPoint(
-            event.clientX,
-            event.clientY,
-          );
-          const input = context.ports.find(
-            (port) => port.direction === "input" && target && port.element.contains(target),
-          );
+          const input = inputAt(event);
           if (input) context.connect(value, input.value);
           else context.cancel();
         }}

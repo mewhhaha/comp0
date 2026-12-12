@@ -121,7 +121,7 @@ export function Example() {
                   <ConnectInputTrigger
                     value={port.value}
                     title={port.label}
-                    className="relative grid size-11 place-items-center rounded-xl border-2 border-teal-400 bg-teal-50 text-xl outline-zinc-500 focus-visible:outline-2 data-available:ring-4 data-available:ring-teal-600/20 dark:border-teal-600 dark:bg-teal-950 dark:outline-zinc-300"
+                    className="relative grid size-11 place-items-center rounded-xl border-2 border-teal-400 bg-teal-50 text-xl outline-zinc-500 focus-visible:outline-2 data-available:ring-4 data-available:ring-teal-600/20 data-drop-target:ring-4 data-drop-target:ring-teal-600 data-drop-target:ring-offset-2 dark:data-drop-target:ring-teal-400 dark:data-drop-target:ring-offset-zinc-950 dark:border-teal-600 dark:bg-teal-950 dark:outline-zinc-300"
                   >
                     <span aria-hidden="true">{port.symbol}</span>
                   </ConnectInputTrigger>
@@ -162,7 +162,7 @@ export function Example() {
                   label={port.label}
                   kind={port.kind}
                   title={port.label}
-                  className="relative grid size-11 place-items-center rounded-full border-2 border-amber-400 bg-amber-50 text-xl outline-zinc-500 focus-visible:outline-2 data-selected:ring-4 data-selected:ring-teal-600/20 dark:border-amber-600 dark:bg-amber-950 dark:outline-zinc-300"
+                  className="relative grid size-11 cursor-grab place-items-center rounded-full border-2 border-amber-400 bg-amber-50 text-xl outline-zinc-500 focus-visible:outline-2 active:cursor-grabbing data-selected:ring-4 data-selected:ring-teal-600/20 dark:border-amber-600 dark:bg-amber-950 dark:outline-zinc-300"
                 >
                   <span aria-hidden="true">{port.symbol}</span>
                 </ConnectOutput>
@@ -268,7 +268,7 @@ export function Example() {
           onChange={setConnections}
           className={`relative py-2 ${view === "canvas" ? "min-w-[32rem]" : ""}`}
         >
-          <ConnectLines className="text-teal-600 dark:text-teal-400" />
+          <ConnectLines className="text-teal-600 dark:text-teal-400 [&:has([data-preview])_[data-from]]:opacity-30 [&_[data-preview]]:stroke-[3]" />
           {board}
         </Connect>
       </div>

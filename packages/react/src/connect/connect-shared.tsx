@@ -19,13 +19,40 @@ export type ConnectPort = CollectionItem & {
   anchor: HTMLElement;
 };
 
-/** The connection state a Connect hands its parts. */
+type ConnectDrag = {
+  output: ConnectPort;
+  target: ConnectPort | null;
+  x: number;
+  y: number;
+};
 
+// Keep pointer coordinates out of context so moving the wire doesn't render every card.
+export function createConnectDrag() {
+  let current: ConnectDrag | null = null;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => current,
+    set(next: ConnectDrag | null) {
+      if (current === next) return;
+      current = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
+/** The connection state a Connect hands its parts. */
 export type ConnectContextValue = {
   instructionsId: string;
   connections: readonly ConnectConnection[];
   ports: readonly ConnectPort[];
   selectedOutput: string | null;
+  drag: ReturnType<typeof createConnectDrag>;
   element: HTMLElement | null;
   /** Port registry; read back in document order through `ports`. */
   portCollection: Collection<ConnectPort>;

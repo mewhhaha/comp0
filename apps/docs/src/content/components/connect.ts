@@ -59,7 +59,7 @@ export default component({
     p(
       "ConnectLines",
       "graphic",
-      "Optional, aria-hidden SVG wires that follow layout, size, and scrolling changes.",
+      "Optional, aria-hidden SVG wires that follow the layout. A dashed preview follows the pointer and snaps to compatible inputs.",
       true,
       true,
     ),
@@ -128,6 +128,17 @@ export default component({
       on: "ConnectLines",
       meaning:
         "Each wire path names the output and input it joins, so one connection can be styled.",
+    },
+    {
+      attribute: "[data-preview]",
+      on: "ConnectLines",
+      meaning:
+        "The temporary wire and its free end during a drag. Releasing over a matching input commits the connection.",
+    },
+    {
+      attribute: "[data-drop-target]",
+      on: "ConnectInputTrigger",
+      meaning: "The dragged wire is over this compatible input. Release to connect.",
     },
     {
       attribute: "[data-selected]",

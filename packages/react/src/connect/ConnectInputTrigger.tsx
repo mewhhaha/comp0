@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type MouseEvent } from "react";
+import { useId, useSyncExternalStore, type ComponentProps, type MouseEvent } from "react";
 import { composeRefs, dataAttr } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
@@ -36,6 +36,11 @@ export function ConnectInputTrigger({
   const available = Boolean(
     selected && registeredInput && compatiblePorts(selected, registeredInput),
   );
+  const dropTarget = useSyncExternalStore(
+    context.drag.subscribe,
+    () => context.drag.get()?.target === registeredInput,
+    () => false,
+  );
   let description = "Not connected. Choose an output first, or use the source selector.";
   if (connection) description = `Connected from ${source ? portLabel(source) : connection.from}.`;
 
@@ -53,6 +58,7 @@ export function ConnectInputTrigger({
         aria-disabled={!available || undefined}
         data-connected={dataAttr(Boolean(connection))}
         data-available={dataAttr(available)}
+        data-drop-target={dataAttr(available && dropTarget)}
         onClick={(event: MouseEvent<HTMLButtonElement>) => {
           onClick?.(event);
           if (event.defaultPrevented || !available || context.selectedOutput === null) return;

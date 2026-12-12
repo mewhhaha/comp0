@@ -20,7 +20,10 @@ export function Example() {
         defaultValue={[{ from: "sun", to: "flower" }]}
         className="relative grid grid-cols-2 gap-12"
       >
-        <ConnectLines className="text-teal-600 dark:text-teal-400" strokeWidth={3} />
+        <ConnectLines
+          className="text-teal-600 dark:text-teal-400 [&:has([data-preview])_[data-from]]:opacity-30 [&_[data-preview]]:stroke-[3]"
+          strokeWidth={3}
+        />
         <ConnectCard
           value="weather"
           label="Weather"
@@ -36,7 +39,7 @@ export function Example() {
               value={weather.value}
               label={weather.label}
               kind="weather"
-              className="grid size-14 place-items-center rounded-full border-2 border-amber-300 bg-amber-50 text-3xl outline-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-4 data-selected:border-teal-600 data-selected:ring-4 data-selected:ring-teal-600/20 dark:border-amber-700 dark:bg-amber-950 dark:outline-zinc-300"
+              className="grid size-14 cursor-grab place-items-center rounded-full border-2 border-amber-300 bg-amber-50 text-3xl outline-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-4 data-selected:border-teal-600 active:cursor-grabbing data-selected:ring-4 data-selected:ring-teal-600/20 dark:border-amber-700 dark:bg-amber-950 dark:outline-zinc-300"
             >
               <span aria-hidden="true">{weather.emoji}</span>
             </ConnectOutput>
@@ -54,7 +57,7 @@ export function Example() {
             kind="weather"
             className="grid justify-items-center gap-4"
           >
-            <ConnectInputTrigger className="grid size-14 place-items-center rounded-2xl border-2 border-teal-300 bg-teal-50 text-3xl outline-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-4 data-available:border-teal-600 data-available:ring-4 data-available:ring-teal-600/20 dark:border-teal-700 dark:bg-teal-950 dark:outline-zinc-300">
+            <ConnectInputTrigger className="grid size-14 place-items-center rounded-2xl border-2 border-teal-300 bg-teal-50 text-3xl outline-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-4 data-available:border-teal-600 data-available:ring-4 data-available:ring-teal-600/20 data-drop-target:ring-4 data-drop-target:ring-teal-600 data-drop-target:ring-offset-2 dark:data-drop-target:ring-teal-400 dark:data-drop-target:ring-offset-zinc-950 dark:border-teal-700 dark:bg-teal-950 dark:outline-zinc-300">
               <span aria-hidden="true">🌻</span>
             </ConnectInputTrigger>
             <details className="w-full min-w-0 text-sm text-zinc-600 dark:text-zinc-400">

@@ -39,6 +39,9 @@ test("connect touch: taps, finger movement, drag, cancellation, native menus, di
         ],
       });
     }
+    if (finish === "touchCancel") {
+      await expect(example.locator("path[data-preview]")).toHaveCount(1);
+    }
     await cdp.send("Input.dispatchTouchEvent", { type: finish, touchPoints: [] });
   }
   async function center(control: Locator): Promise<Point> {
@@ -79,6 +82,7 @@ test("connect touch: taps, finger movement, drag, cancellation, native menus, di
     await select.selectOption("sun");
     start = await center(source);
     await gesture(start, { x: start.x + 30, y: start.y }, "touchCancel");
+    await expect(example.locator("path[data-preview]")).toHaveCount(0);
     await expect(select, "Interrupted touch gestures must not edit connections").toHaveValue("sun");
     await expect(source, "Interrupted gestures must clear the selected output").toHaveAttribute(
       "aria-pressed",
