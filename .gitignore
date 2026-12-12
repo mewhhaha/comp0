@@ -2,6 +2,7 @@ node_modules
 .agents
 apps/docs/.react-router
 apps/docs/.cloudflare
+apps/docs/.wrangler
 apps/docs/build
 apps/docs/.dev.vars
 apps/docs/.env
