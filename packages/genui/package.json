@@ -67,7 +67,7 @@
     "@comp0/react": "workspace:*"
   },
   "devDependencies": {
-    "arktype": "3.0.2",
+    "arktype": "3.0.6",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"
