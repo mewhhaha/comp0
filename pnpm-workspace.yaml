@@ -5,7 +5,7 @@ packages:
 # The Firefox build in Playwright 1.65 crashes during axe scans (microsoft/playwright#43967).
 # Use the preview with the Firefox fix until Playwright 1.66 is stable.
 catalog:
-  "@playwright/test": 1.66.0-alpha-2026-12-07
+  "@playwright/test": 1.66.0
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
   "@vitejs/plugin-react": 6.3.1
