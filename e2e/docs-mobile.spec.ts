@@ -108,3 +108,39 @@ test("mobile docs: every route fits 320, 390, and 768px; touch navigation, searc
   ).toBe(true);
   expect(errors, "Mobile docs logged browser errors").toEqual([]);
 });
+
+test("mobile docs: the drawing stays in view while its parts are tapped, then scrolls away", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/components/table");
+  await page.waitForLoadState("networkidle");
+  const anatomy = page.getByRole("region", { name: "Anatomy", exact: true });
+  const drawing = anatomy.getByRole("img", { name: /drawn as stacked sheets/ });
+  const parts = anatomy.getByRole("listitem").getByRole("button");
+  const top = (element: Element) => element.getBoundingClientRect().top;
+  const bottom = (element: Element) => element.getBoundingClientRect().bottom;
+
+  const last = parts.last();
+  await last.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await last.tap();
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(drawing).toBeInViewport({ ratio: 1 });
+  expect(await last.evaluate(top)).toBeGreaterThan(await drawing.evaluate(bottom));
+
+  // Tabbing back up must not leave the focused part hidden behind the drawing.
+  for (let index = (await parts.count()) - 2; index >= 0; index--) {
+    await page.keyboard.press("Shift+Tab");
+    const part = parts.nth(index);
+    await expect(part).toBeFocused();
+    const slider = anatomy.getByRole("slider", { name: "Distance between the parts" });
+    await expect
+      .poll(async () => (await part.evaluate(top)) - (await slider.evaluate(bottom)))
+      .toBeGreaterThanOrEqual(0);
+  }
+
+  await page
+    .getByRole("heading", { name: "Step by step" })
+    .evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await expect(drawing).not.toBeInViewport();
+});
