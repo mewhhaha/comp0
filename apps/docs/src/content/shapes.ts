@@ -61,6 +61,10 @@ export const shapes: Record<string, Shape> = {
     line: circle(80, 55, 38),
     solid: circle(80, 44, 13) + "M53 78a28 22 0 0 1 54 0 38 38 0 0 1-54 0Z",
   },
+  presence: {
+    line: `${circle(42, 40, 11)}M26 80a16 16 0 0 1 32 0Z${circle(80, 40, 11)}M64 80a16 16 0 0 1 32 0Z`,
+    solid: `${circle(118, 40, 11)}M102 80a16 16 0 0 1 32 0Z`,
+  },
   suggestions: {
     line:
       rect(20, 28, 66, 24, 12) +
@@ -455,6 +459,11 @@ export const shapes: Record<string, Shape> = {
     line: rect(22, 52, 92, 42, 6) + "M34 66h66M34 80h42",
     cut: "M74 29h52",
   },
+  "messages-viewport": {
+    line: rect(26, 12, 108, 86, 6) + "M42 28h60M42 42h40M124 22v30",
+    solid: circle(80, 76, 13),
+    cut: "M80 69v14M74 77l6 6 6-6",
+  },
   citation: {
     line: "M24 30h84M24 46h112M24 62h40",
     solid: rect(114, 20, 22, 18),
@@ -465,10 +474,36 @@ export const shapes: Record<string, Shape> = {
     line: "M26 36h108v46H60L46 96V82H26ZM42 52h76M42 66h48",
     solid: rect(26, 18, 40, 9, 2) + rect(74, 20, 18, 5, 0),
   },
+  "tool-call": {
+    line: rect(20, 16, 120, 78, 6) + "M34 32h56M34 48l7 6-7 6M48 60h22" + rect(64, 72, 28, 14, 3),
+    solid: rect(100, 72, 28, 14, 3),
+    cut: "M109 79l4 4 7-8",
+  },
+  run: {
+    line: circle(38, 55, 9) + circle(38, 84, 9) + "M38 35v11M38 64v11M60 26h72M60 55h50M60 84h62",
+    solid: circle(38, 26, 9) + circle(38, 55, 3),
+    cut: "M34 26l3 3 5-6",
+  },
   "text-review": {
     line: "M22 28h116M22 52h26M118 52h20M22 72h116M22 90h70",
     solid: rect(52, 42, 62, 20, 2),
     cut: "M60 52h46",
+  },
+  "edit-review": {
+    line: "M22 24h116M28 50h36M22 78h64M108 80l8 8 16-18",
+    dash: rect(22, 40, 48, 20, 2),
+    solid: rect(76, 40, 62, 20, 2),
+    cut: "M84 50h46",
+  },
+  discussion: {
+    line: rect(20, 14, 94, 36, 6) + "M32 27h56M32 38h34M32 50v30h14",
+    solid: rect(46, 62, 94, 36, 6),
+    cut: "M58 75h60M58 86h36",
+  },
+  "live-cursors": {
+    line: "M22 22h116M22 40h54M22 92h116M36 54l24 9-10 4-4 10Z",
+    solid: `M92 38l28 11-12 4-4 12Z${rect(106, 66, 32, 15, 3)}`,
+    cut: "M113 74h18",
   },
   "busy-region": {
     dash: rect(22, 16, 116, 78, 6),
