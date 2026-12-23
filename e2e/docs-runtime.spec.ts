@@ -164,3 +164,36 @@ test.describe("docs outline links scroll to their section", () => {
       .toBeLessThan(400);
   });
 });
+
+test("keyboard focus is outlined on every stop from the header into the page", async ({ page }) => {
+  for (const route of ["/", "/components/select"]) {
+    await page.goto(route);
+    await page.waitForLoadState("networkidle");
+    // Start inside the drawing on the component page: the side navigation is over 100 links long.
+    const start = page.getByRole("slider", { name: "Distance between the parts" });
+    const missing: string[] = [];
+    const check = async () => {
+      const stop = await page.evaluate(async () => {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const element = document.activeElement ?? document.body;
+        const { outlineStyle, outlineWidth } = getComputedStyle(element);
+        return {
+          name: `${element.tagName} ${element.textContent?.trim().slice(0, 40)}`,
+          outlined: outlineStyle !== "none" && Number.parseFloat(outlineWidth) >= 2,
+        };
+      });
+      if (!stop.outlined) missing.push(`${route}: ${stop.name}`);
+    };
+    for (let stop = 0; stop < 6; stop++) {
+      await page.keyboard.press("Tab");
+      await check();
+    }
+    await start.focus();
+    await check();
+    for (let stop = 0; stop < 6; stop++) {
+      await page.keyboard.press("Tab");
+      await check();
+    }
+    expect(missing).toEqual([]);
+  }
+});
