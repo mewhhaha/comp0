@@ -56,6 +56,9 @@ export function ComboboxInput({
   return (
     <Part
       data-comp0="combobox-input"
+      // With options inside a Suspense boundary the server can know the selected label before the
+      // client does; the option registers right after and the input shows it again.
+      suppressHydrationWarning
       {...props}
       ref={composedRef}
       id={props.id ?? combobox.inputId}
