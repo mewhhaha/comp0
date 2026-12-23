@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { clipboardAccess } from "./clipboard.js";
 
 test.use({
@@ -10,12 +10,8 @@ test.use({
   permissions: clipboardAccess,
 });
 
-test("mobile docs: every route fits 320, 390, and 768px; touch navigation, search, and copy feedback", async ({
-  context,
-  page,
-  baseURL,
-}) => {
-  test.setTimeout(300_000);
+/** Collects uncaught errors from every page the context opens from here on. */
+function collectErrors(context: BrowserContext) {
   const errors: string[] = [];
   // Navigating an audit page cancels what its document still had in flight (a lazy chunk, React
   // Router's route discovery), and Firefox and WebKit report each cancelled request as an error
@@ -30,47 +26,67 @@ test("mobile docs: every route fits 320, 390, and 768px; touch navigation, searc
       if (!leaving.has(opened)) errors.push(`${opened.url()}: ${error.message}`);
     });
   });
+  return { errors, leaving };
+}
 
-  await page.goto("/components");
-  const routes = await page
-    .locator('a[href^="/"]')
-    .evaluateAll((links) =>
-      [...new Set(links.map((link) => new URL((link as HTMLAnchorElement).href).pathname))].sort(),
+// One test per width: the catalog keeps growing, and a single pass over all three widths came to
+// need its whole time budget.
+for (const width of [320, 390, 768]) {
+  test(`mobile docs: every route fits ${width}px`, async ({ context, page, baseURL }) => {
+    test.setTimeout(300_000);
+    const { errors, leaving } = collectErrors(context);
+
+    await page.goto("/components");
+    const routes = await page
+      .locator('a[href^="/"]')
+      .evaluateAll((links) =>
+        [
+          ...new Set(links.map((link) => new URL((link as HTMLAnchorElement).href).pathname)),
+        ].sort(),
+      );
+    expect(routes, "The audit must discover component routes").toContain("/components/connect");
+
+    const failures: unknown[] = [];
+    const pending = [...routes];
+    await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        const audit = await context.newPage();
+        await audit.setViewportSize({ width, height: 844 });
+        for (let route = pending.pop(); route; route = pending.pop()) {
+          leaving.add(audit);
+          const response = await audit.goto(`${baseURL}${route}`);
+          expect(response?.ok(), `${route}: HTTP ${response?.status()}`).toBe(true);
+          await audit.waitForLoadState("networkidle");
+          const documentWidth = await audit.evaluate(() => document.documentElement.scrollWidth);
+          // Mobile browsers can expand innerWidth to fit overflowing content.
+          if (documentWidth > width) failures.push({ route, documentWidth });
+          const clipped = await audit
+            .getByRole("button", { name: "Copy code", exact: true })
+            .evaluateAll((buttons) =>
+              buttons.some((button) => {
+                const bounds = button.getBoundingClientRect();
+                const caption = button.closest("figcaption")?.getBoundingClientRect();
+                return caption && (bounds.left < caption.left || bounds.right > caption.right);
+              }),
+            );
+          if (clipped) failures.push({ route, clippedCopyButton: true });
+        }
+        await audit.close();
+      }),
     );
-  expect(routes, "The audit must discover component routes").toContain("/components/connect");
+    expect(
+      failures,
+      "Docs must fit the configured viewport, with local scrolling for wide content",
+    ).toEqual([]);
+    expect(errors, "Mobile docs logged browser errors").toEqual([]);
+  });
+}
 
-  const failures: unknown[] = [];
-  const pending = routes.flatMap((route) => [320, 390, 768].map((width) => ({ route, width })));
-  await Promise.all(
-    Array.from({ length: 4 }, async () => {
-      const audit = await context.newPage();
-      for (let next = pending.pop(); next; next = pending.pop()) {
-        await audit.setViewportSize({ width: next.width, height: 844 });
-        leaving.add(audit);
-        const response = await audit.goto(`${baseURL}${next.route}`);
-        expect(response?.ok(), `${next.route}: HTTP ${response?.status()}`).toBe(true);
-        await audit.waitForLoadState("networkidle");
-        const width = await audit.evaluate(() => document.documentElement.scrollWidth);
-        // Mobile browsers can expand innerWidth to fit overflowing content.
-        if (width > next.width) failures.push({ ...next, documentWidth: width });
-        const clipped = await audit
-          .getByRole("button", { name: "Copy code", exact: true })
-          .evaluateAll((buttons) =>
-            buttons.some((button) => {
-              const bounds = button.getBoundingClientRect();
-              const caption = button.closest("figcaption")?.getBoundingClientRect();
-              return caption && (bounds.left < caption.left || bounds.right > caption.right);
-            }),
-          );
-        if (clipped) failures.push({ ...next, clippedCopyButton: true });
-      }
-      await audit.close();
-    }),
-  );
-  expect(
-    failures,
-    "Docs must fit the configured viewport, with local scrolling for wide content",
-  ).toEqual([]);
+test("mobile docs: touch navigation, search, and copy feedback", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(`${page.url()}: ${error.message}`));
+  await page.goto("/components");
+  await page.waitForLoadState("networkidle");
 
   await page.getByRole("button", { name: "Open documentation navigation" }).tap();
   await page.getByRole("dialog").getByRole("link", { name: "Connect", exact: true }).tap();
@@ -128,7 +144,9 @@ test("mobile docs: the drawing stays in view while its parts are tapped, then sc
   await expect(drawing).toBeInViewport({ ratio: 1 });
   expect(await last.evaluate(top)).toBeGreaterThan(await drawing.evaluate(bottom));
 
-  // Tabbing back up must not leave the focused part hidden behind the drawing.
+  // Tabbing back up must not leave the focused part hidden behind the drawing. Safari does not
+  // focus a tapped button, so start from the last part explicitly.
+  await last.focus();
   for (let index = (await parts.count()) - 2; index >= 0; index--) {
     await page.keyboard.press("Shift+Tab");
     const part = parts.nth(index);
