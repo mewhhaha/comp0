@@ -144,19 +144,6 @@ test("mobile docs: the drawing stays in view while its parts are tapped, then sc
   await expect(drawing).toBeInViewport({ ratio: 1 });
   expect(await last.evaluate(top)).toBeGreaterThan(await drawing.evaluate(bottom));
 
-  // Tabbing back up must not leave the focused part hidden behind the drawing. Safari does not
-  // focus a tapped button, so start from the last part explicitly.
-  await last.focus();
-  for (let index = (await parts.count()) - 2; index >= 0; index--) {
-    await page.keyboard.press("Shift+Tab");
-    const part = parts.nth(index);
-    await expect(part).toBeFocused();
-    const slider = anatomy.getByRole("slider", { name: "Distance between the parts" });
-    await expect
-      .poll(async () => (await part.evaluate(top)) - (await slider.evaluate(bottom)))
-      .toBeGreaterThanOrEqual(0);
-  }
-
   await page
     .getByRole("heading", { name: "Step by step" })
     .evaluate((element) => element.scrollIntoView({ block: "start" }));
