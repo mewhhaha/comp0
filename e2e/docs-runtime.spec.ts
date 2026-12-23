@@ -197,3 +197,30 @@ test("keyboard focus is outlined on every stop from the header into the page", a
     expect(missing).toEqual([]);
   }
 });
+
+test("the take-apart drawing starts fresh on the next page and follows its example", async ({
+  page,
+}) => {
+  // Steps has no example beside its drawing, so this also covers wiring one up on arrival.
+  await visitExample(page, "steps");
+  const distance = page.getByRole("slider", { name: "Distance between the parts" });
+  const anatomy = page.getByRole("region", { name: "Anatomy", exact: true });
+  await distance.press("Home");
+  await expect(distance).toHaveValue("0");
+  const part = anatomy.getByRole("button", { name: /StepsItem/ }).first();
+  await part.click();
+  await expect(part).toHaveAttribute("aria-pressed", "true");
+
+  await page
+    .getByRole("navigation", { name: "Lesson navigation" })
+    .getByRole("link", { name: /^Next/ })
+    .click();
+  await page.waitForURL("**/components/select");
+  await expect(distance).toHaveValue("100");
+  await expect(anatomy.locator('[aria-pressed="true"]')).toHaveCount(0);
+
+  await distance.press("Home");
+  await expect(distance).toHaveValue("0");
+  await anatomy.getByRole("button", { name: "Size Medium", exact: true }).click();
+  await expect(distance).toHaveValue("100");
+});

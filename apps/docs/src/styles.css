@@ -63,24 +63,15 @@ body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href=
 
   /* PH source palette: ~/.config/helix/themes/ph.toml */
   --color-ph-ink: #080808;
-  --color-ph-panel: #111111;
   --color-ph-surface: #1a1a1a;
   --color-ph-surface-hi: #242424;
   --color-ph-border: #303030;
-  --color-ph-border-hi: #404040;
-  --color-ph-muted: #6f6f6f;
   --color-ph-subtle: #959595;
   --color-ph-text: #f2f2f2;
-  --color-ph-text-dim: #a3a3a3;
   --color-ph-white: #ffffff;
   --color-ph-orange: #ff9000;
   --color-ph-orange-soft: #d98200;
-  --color-ph-orange-dim: #c96f00;
-  --color-ph-orange-deep: #8a4700;
   --color-ph-select: #4a2c08;
-  --color-ph-select-strong: #6a3a08;
-  --color-ph-amber: #ffb347;
-  --color-ph-gold: #ffd166;
   --color-ph-sand: #ffe1b3;
   --color-ph-sky: #6ecbff;
   --color-ph-cyan: #7ce7ff;
@@ -88,7 +79,6 @@ body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href=
   --color-ph-mint: #7ee787;
   --color-ph-green: #4fd18b;
   --color-ph-red: #ff6b6b;
-  --color-ph-rose: #ff86a8;
   --color-ph-pink: #d96c9a;
   --color-ph-plum: #8f5fbf;
 

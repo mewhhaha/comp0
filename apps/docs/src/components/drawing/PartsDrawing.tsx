@@ -20,8 +20,9 @@ export function PartsDrawing({ doc, children }: PartsDrawingProps) {
   }));
   const scene = takeApart(slug, doc.parts);
   if (scene) {
+    // Keyed so a chosen part, or a closed drawing, does not carry over to the next page.
     return (
-      <TakeApart parts={parts} scene={scene} title={title}>
+      <TakeApart key={slug} parts={parts} scene={scene} title={title}>
         {children}
       </TakeApart>
     );

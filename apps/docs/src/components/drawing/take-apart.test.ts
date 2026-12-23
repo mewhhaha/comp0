@@ -58,6 +58,16 @@ describe("takeApart", () => {
     }
   });
 
+  it("gives every sheet and guide in one layer its own outline or place", () => {
+    for (const { slug, parts } of components) {
+      const scene = takeApart(slug, parts);
+      const sheets = scene?.plates.map(({ z, outline }) => `${z} ${outline}`) ?? [];
+      const guides = scene?.guides.map(({ to, x, y }) => `${to} ${x} ${y}`) ?? [];
+      expect(new Set(sheets).size, slug).toBe(sheets.length);
+      expect(new Set(guides).size, slug).toBe(guides.length);
+    }
+  });
+
   it("lifts nested parts above the part that holds them", () => {
     const list = draw("grid-list");
     expect(list.part("GridListDragHandle").z).toBeGreaterThan(list.part("GridListItem").z);

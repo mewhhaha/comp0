@@ -117,7 +117,7 @@ type Glyph = "swap" | "close" | "back" | "forward" | "play" | "grip";
 const triggerGlyphs: [RegExp, Glyph][] = [
   [/^Connect(Output|InputTrigger)$/, "swap"],
   [/disconnect/i, "close"],
-  [/clear|close|dismiss/i, "close"],
+  [/clear|close|dismiss|remove/i, "close"],
   [/previous|back/i, "back"],
   [/next|forward/i, "forward"],
   [/play|pause|autoplay/i, "play"],
@@ -131,10 +131,12 @@ function triggerNode(entry: Numbered, rest: Numbered[], value?: Numbered): Diagr
   }
   const glyph = triggerGlyphs.find(([pattern]) => pattern.test(entry.part.name))?.[1];
   if (glyph) return { type: "control", owner: entry, shape: "icon", glyph, chevron: false };
+  // A decision acts at once, whatever surface happens to come after it.
+  const decides = /approve|deny|accept|reject|resolve|reopen/i.test(entry.part.name);
   const chevron =
     value !== undefined ||
     /menu/i.test(entry.part.name) ||
-    rest.some((e) => e.part.kind === "item" || e.part.kind === "region");
+    (!decides && rest.some((e) => e.part.kind === "item" || e.part.kind === "region"));
   const wide = rest.some((e) => e.part.kind === "content") || value !== undefined;
   return { type: "control", owner: entry, shape: "button", value, chevron, wide };
 }

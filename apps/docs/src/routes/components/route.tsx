@@ -200,7 +200,11 @@ export function ServerComponent({ params }: ComponentRouteProps) {
             {previous && (
               <DrawingCard eyebrow="Previous" slug={previous.slug} title={previous.title} />
             )}
-            {next && <DrawingCard eyebrow="Next" slug={next.slug} title={next.title} />}
+            {next && (
+              <div className="col-start-2">
+                <DrawingCard eyebrow="Next" slug={next.slug} title={next.title} />
+              </div>
+            )}
           </nav>
         </div>
       </article>
