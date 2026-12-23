@@ -29,7 +29,7 @@ export function DialogClose<TElement extends ElementType = "button">({
     <Part
       data-comp0="dialog-close"
       {...props}
-      type={isNativeButton ? (props.type ?? "button") : undefined}
+      type={isNativeButton ? (props.type ?? "button") : props.type}
       {...disabledAttributes}
     />
   );

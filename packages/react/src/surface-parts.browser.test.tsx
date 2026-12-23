@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { expectNoAxeViolations } from "../test/axe.js";
 import { setup } from "../test/render.js";
 import {
   AlertDialog,
   AlertDialogContent,
+  Button,
   Dialog,
   DialogClose,
   DialogContent,
@@ -71,6 +73,27 @@ describe("title, description and close parts", () => {
     await user.click(getByRole("button", { name: "Done" }));
     expect(queryByRole("dialog")).toBeNull();
   });
+
+  it.each([false, true])(
+    "submits its form as a styled submit button (unmountOnClose: %s)",
+    async (unmountOnClose) => {
+      const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+      const { getByRole, queryByRole } = setup(
+        <Dialog defaultOpen>
+          <DialogContent aria-label="Rename" unmountOnClose={unmountOnClose}>
+            <form onSubmit={(event) => onSubmit(event.nativeEvent as SubmitEvent)}>
+              <DialogClose as={Button} type="submit">
+                Save
+              </DialogClose>
+            </form>
+          </DialogContent>
+        </Dialog>,
+      );
+      await userEvent.click(getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(queryByRole("dialog")).toBeNull();
+    },
+  );
 
   it("names a popover and returns focus to its trigger on close", async () => {
     const { user, getByRole, queryByRole } = setup(

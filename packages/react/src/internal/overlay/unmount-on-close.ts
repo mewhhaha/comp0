@@ -16,12 +16,17 @@ export function useUnmountOnClose(
   useEffect(() => {
     if (!enabled || open || !present) return;
     let current = true;
+    let timer: number | undefined;
     const animations = ref.current?.getAnimations?.() ?? [];
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      if (current) setPresent(false);
+      if (!current) return;
+      // Wait for a new task: promise callbacks run before the click that closed the surface takes
+      // its default action, and a submit button must still be in its form then.
+      timer = window.setTimeout(() => setPresent(false));
     });
     return () => {
       current = false;
+      window.clearTimeout(timer);
     };
   }, [enabled, open, present, ref]);
 
