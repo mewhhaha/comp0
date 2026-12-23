@@ -13,7 +13,7 @@ export default component({
     supporting: "Pass the same people to PresenceAnnouncement and turn each change into words.",
     behavior:
       "Your app supplies the people, without the one using the page. Let people mute the announcements.",
-    code: '<>\n  <PresenceList aria-label="Here now">\n    {people.map((person) => (\n      <PresenceItem key={person.value}>{person.name}</PresenceItem>\n    ))}\n  </PresenceList>\n  <PresenceAnnouncement people={people} muted={muted}>\n    {({ joined, left }) => describe(joined, left)}\n  </PresenceAnnouncement>\n  ;\n</>;',
+    code: '<>\n  <PresenceList aria-label="Here now">\n    {people.map((person) => (\n      <PresenceItem key={person.value}>{person.name}</PresenceItem>\n    ))}\n  </PresenceList>\n  <PresenceAnnouncement people={people} muted={muted}>\n    {({ joined, left }) => describe(joined, left)}\n  </PresenceAnnouncement>\n</>;',
   },
   imports: ["PresenceAnnouncement", "PresenceItem", "PresenceList"],
   snippet:

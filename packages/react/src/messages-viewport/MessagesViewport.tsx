@@ -55,8 +55,11 @@ export function MessagesViewport({ as, onScroll, onFocus, ref, ...props }: Messa
 
   const countUnseen = () => {
     const viewport = viewportRef.current;
-    const seen = lastSeen.current;
     if (!viewport) return;
+    // A replaced list has no place for the old message, so counting starts over.
+    if (lastSeen.current && !viewport.contains(lastSeen.current))
+      lastSeen.current = newestMessage();
+    const seen = lastSeen.current;
     let count = 0;
     for (const message of viewport.querySelectorAll(messageSelector)) {
       const position = seen?.compareDocumentPosition(message) ?? Node.DOCUMENT_POSITION_FOLLOWING;

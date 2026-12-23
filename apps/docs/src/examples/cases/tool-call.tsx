@@ -68,15 +68,13 @@ export function Example() {
             : "Contacting the ferry line…"}
         </ToolCallOutput>
       </ToolCall>
-      {(status === "complete" || status === "denied") && (
-        <button
-          type="button"
-          onClick={() => setStatus("approval")}
-          className="justify-self-start rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-xs outline-zinc-500 hover:bg-zinc-50 focus-visible:outline-2 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300 dark:hover:bg-zinc-800"
-        >
-          Ask again
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => setStatus("approval")}
+        className="justify-self-start rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-xs outline-zinc-500 hover:bg-zinc-50 focus-visible:outline-2 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300 dark:hover:bg-zinc-800"
+      >
+        Ask again
+      </button>
     </div>
   );
 }

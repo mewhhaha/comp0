@@ -78,7 +78,6 @@ export function Example() {
       </MessagesFollow>
       <button
         type="button"
-        disabled={writing}
         onClick={() => {
           setTurns((count) => count + 1);
           setWords(0);

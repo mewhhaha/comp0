@@ -7,7 +7,9 @@ import { Message, Messages, MessagesFollow, MessagesLatest, MessagesViewport } f
 
 const controls = { add: () => {}, grow: () => {} };
 
-function Fixture() {
+type FixtureProps = { list?: string };
+
+function Fixture({ list = "a" }: FixtureProps) {
   const [messages, setMessages] = useState(() => Array.from({ length: 12 }, (_, i) => `Note ${i}`));
   const [extra, setExtra] = useState(0);
   useEffect(() => {
@@ -23,7 +25,7 @@ function Fixture() {
       >
         <Messages aria-label="Messages">
           {messages.map((text, index) => (
-            <Message key={index} style={{ minHeight: 40 }}>
+            <Message key={`${list}-${index}`} style={{ minHeight: 40 }}>
               {text} {index === 0 && <button type="button">Copy first</button>}
               {index === messages.length - 1 && <div style={{ height: extra * 20 }} />}
             </Message>
@@ -107,5 +109,44 @@ describe("messages viewport", () => {
     act(() => document.querySelector<HTMLElement>("article button")!.focus());
     await settled();
     expect(viewport().hasAttribute("data-following")).toBe(false);
+  });
+
+  it("keeps following after the button is used while text is still selected", async () => {
+    render(<Fixture />);
+    await settled();
+    act(() => document.getSelection()!.selectAllChildren(viewport().querySelector("article")!));
+    controls.add();
+    await settled();
+    // A pointer press on the button would clear the selection by itself.
+    act(() => page.getByRole("button", { name: "Latest, 1 new" }).element().focus());
+    await userEvent.keyboard("{Enter}");
+    controls.add();
+    await settled();
+    expect(viewport().hasAttribute("data-following")).toBe(true);
+    expect(gap()).toBeLessThan(2);
+  });
+
+  it("moves focus from the button to the viewport when scrolling to the end removes it", async () => {
+    render(<Fixture />);
+    await settled();
+    viewport().scrollTop = 0;
+    const latest = page.getByRole("button", { name: "Latest, 0 new" });
+    await expect.element(latest).toBeVisible();
+    act(() => latest.element().focus());
+    viewport().scrollTop = viewport().scrollHeight;
+    await expect.element(latest).not.toBeInTheDocument();
+    await expect.poll(() => document.activeElement).toBe(viewport());
+  });
+
+  it("does not count a replaced list as new messages", async () => {
+    const { rerender } = render(<Fixture />);
+    await settled();
+    viewport().scrollTop = 0;
+    await expect.poll(() => viewport().hasAttribute("data-following")).toBe(false);
+    rerender(<Fixture list="b" />);
+    await settled();
+    controls.add();
+    await settled();
+    await expect.element(page.getByRole("button", { name: "Latest, 1 new" })).toBeVisible();
   });
 });

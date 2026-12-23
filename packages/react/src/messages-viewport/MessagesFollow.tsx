@@ -21,9 +21,15 @@ export function MessagesFollow({ as, ...props }: MessagesFollowProps) {
     showLatest() {
       setFollowing(true);
       setUnseen(0);
+      const element = viewport.current;
+      if (!element) return;
+      // Text still selected here would stop following again at the next change.
+      const selection = element.ownerDocument.getSelection();
+      if (selection && element.contains(selection.anchorNode)) selection.removeAllRanges();
       // The button that called this leaves the page, so focus moves to what it revealed.
-      viewport.current?.focus({ preventScroll: true });
+      element.focus({ preventScroll: true });
     },
+    focusViewport: () => viewport.current?.focus({ preventScroll: true }),
   };
 
   const Root = rootElement(as);
