@@ -29,7 +29,7 @@ export function MessagesFollow({ as, ...props }: MessagesFollowProps) {
   const Root = rootElement(as);
   return (
     <MessagesFollowContext value={context}>
-      <Root {...props} />
+      <Root data-comp0="messages-follow" {...props} />
     </MessagesFollowContext>
   );
 }

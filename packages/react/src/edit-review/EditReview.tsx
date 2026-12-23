@@ -8,17 +8,17 @@ import { EditReviewContext, type EditReviewView } from "./edit-review-shared.js"
 
 const decisions = new Set(["edit-review-accept", "edit-review-reject"]);
 
-export type EditReviewProps = RootProps<{
+export type EditReviewProps<T extends string = string> = RootProps<{
   /** The current text, before any of `edits` is applied. */
   text: string;
   /** Proposed changes. Build them with `diffEdits`, or from any source of anchors. */
   edits: readonly EditReviewEdit[];
   /** Shows the changes marked up (the default), or only the text before or after them. */
   view?: EditReviewView | undefined;
-  /** Value of the edit being looked at. */
-  value?: string | null | undefined;
-  defaultValue?: string | null | undefined;
-  onChange?: ((value: string | null) => void) | undefined;
+  /** Value of the edit being looked at; "" means none. */
+  value?: T | "" | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
+  onChange?: ((value: T | "") => void) | undefined;
   /** The person accepted an edit. Apply it, for example with `applyEdit`. */
   onAccept?: ((value: string) => void) | undefined;
   /** The person rejected an edit. Remove it from `edits`. */
@@ -31,22 +31,26 @@ export type EditReviewProps = RootProps<{
  * them. The host owns the text. After a decision removes an edit, focus moves to the
  * same button on the next one, so a review can go on without leaving the keyboard.
  */
-export function EditReview({
+export function EditReview<T extends string = string>({
   as,
   text,
   edits,
   view = "markup",
   value,
-  defaultValue = null,
+  defaultValue = "",
   onChange,
   onAccept,
   onReject,
   ...props
-}: EditReviewProps) {
+}: EditReviewProps<T>) {
   const passage = useRef<HTMLElement | null>(null);
   const lastControl = useRef<string | undefined>(undefined);
   const collection = useCollection();
-  const { change, selection } = useSelectionState<string | null>({ value, defaultValue, onChange });
+  const { change, selection } = useSelectionState<string>({
+    value,
+    defaultValue,
+    onChange: onChange as ((value: string) => void) | undefined,
+  });
 
   const recovery = useCollectionFocusRecovery(
     collection,
@@ -87,7 +91,7 @@ export function EditReview({
   const Root = rootElement(as);
   return (
     <EditReviewContext value={context}>
-      <Root {...props} />
+      <Root data-comp0="edit-review" {...props} />
     </EditReviewContext>
   );
 }
