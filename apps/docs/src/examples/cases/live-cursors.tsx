@@ -31,10 +31,12 @@ const path = [
 function JonsCursor() {
   const [step, setStep] = useState(0);
 
+  // The recording ends after a few seconds, so the movement never needs a pause button.
   useEffect(() => {
-    const timer = setInterval(() => setStep((current) => (current + 1) % path.length), 1800);
-    return () => clearInterval(timer);
-  }, []);
+    if (step === path.length - 1) return;
+    const timer = setTimeout(() => setStep(step + 1), 1200);
+    return () => clearTimeout(timer);
+  }, [step]);
 
   return (
     <LiveCursor
