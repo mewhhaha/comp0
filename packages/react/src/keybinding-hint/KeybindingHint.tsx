@@ -1,26 +1,7 @@
-import { useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
+import { useModifierKey } from "../internal/platform.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-
-const keyLabels: Record<string, string> = {
-  Alt: "Alt",
-  ArrowDown: "Down Arrow",
-  ArrowLeft: "Left Arrow",
-  ArrowRight: "Right Arrow",
-  ArrowUp: "Up Arrow",
-  Control: "Control",
-  Enter: "Enter",
-  Escape: "Escape",
-  Meta: "Command",
-  Shift: "Shift",
-  Space: "Space",
-};
-
-const subscribeToPlatform = () => () => {};
-
-function modifierKey(): "Control" | "Meta" {
-  if (typeof navigator === "undefined") return "Control";
-  return /Macintosh|Mac OS X|iPhone|iPad|iPod/.test(navigator.userAgent) ? "Meta" : "Control";
-}
+import { keyLabels, visibleKey } from "./key-labels.js";
 
 export type KeybindingHintProps = Omit<ComponentProps<"span">, "children"> &
   AsProp & {
@@ -30,11 +11,7 @@ export type KeybindingHintProps = Omit<ComponentProps<"span">, "children"> &
 
 /** A visible, semantic hint for keyboard behavior implemented elsewhere. */
 export function KeybindingHint({ as, keys, ...props }: KeybindingHintProps) {
-  const resolvedModifierKey = useSyncExternalStore(
-    subscribeToPlatform,
-    modifierKey,
-    () => "Control",
-  );
+  const resolvedModifierKey = useModifierKey();
   const chords = keys.trim().split(/\s+/).filter(Boolean);
   const spokenLabel = chords
     .map((chord) =>
@@ -58,8 +35,6 @@ export function KeybindingHint({ as, keys, ...props }: KeybindingHintProps) {
       .split("+")
       .filter(Boolean)
       .forEach((key, keyIndex) => {
-        let visibleKey = keyLabels[key] ?? key;
-        if (key === "Mod") visibleKey = resolvedModifierKey === "Meta" ? "⌘" : "Ctrl";
         if (keyIndex > 0) {
           content.push(
             <span key={`plus-${chordIndex}-${keyIndex}`} aria-hidden="true">
@@ -73,7 +48,7 @@ export function KeybindingHint({ as, keys, ...props }: KeybindingHintProps) {
             aria-hidden="true"
             data-comp0="keybinding-key"
           >
-            {visibleKey}
+            {visibleKey(key, resolvedModifierKey)}
           </kbd>,
         );
       });
