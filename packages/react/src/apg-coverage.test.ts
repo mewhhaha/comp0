@@ -25,6 +25,8 @@ const noPattern: Record<string, string> = {
   "drop-zone": "a file drop target",
   "dumbbell-chart": chartReason,
   field: "labels and errors for native inputs",
+  "event-calendar":
+    "a list of event buttons grouped by day; its days are labels, not cells to move between",
   "file-trigger": "a native file input",
   "heatmap-chart": chartReason,
   "histogram-chart": chartReason,

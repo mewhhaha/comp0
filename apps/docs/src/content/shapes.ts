@@ -57,6 +57,13 @@ export const shapes: Record<string, Shape> = {
     cut: "m109 52 6 6 6-6",
   },
   "drop-zone": { dash: rect(24, 16, 112, 78, 6), solid: "M80 74 64 56h10V32h12v24h10Z" },
+  "upload-list": {
+    line:
+      rect(20, 16, 120, 34) + rect(20, 60, 120, 34) + "M32 28h46M32 72h58M122 27l8 8M130 27l-8 8",
+    solid: rect(32, 38, 54, 5, 2) + circle(126, 77, 9),
+    cut: "m121 77 4 4 6-7",
+    dash: "M86 40h24",
+  },
   avatar: {
     line: circle(80, 55, 38),
     solid: circle(80, 44, 13) + "M53 78a28 22 0 0 1 54 0 38 38 0 0 1-54 0Z",
@@ -300,6 +307,23 @@ export const shapes: Record<string, Shape> = {
     dash: rect(20, 34, 90, 46),
   },
   rating: { solid: star(36) + star(66) + star(96), line: star(126) },
+  "shortcut-recorder": {
+    line: rect(20, 30, 120, 50, 6) + rect(32, 42, 28, 26, 4) + rect(66, 42, 28, 26, 4),
+    solid: circle(118, 55, 10),
+    cut: "M40 55h12M80 49v12M74 55h12",
+  },
+  "filter-builder": {
+    line:
+      rect(20, 14, 32, 18) +
+      rect(58, 14, 32, 18) +
+      rect(38, 46, 32, 18) +
+      rect(76, 46, 22, 18) +
+      rect(38, 76, 32, 18) +
+      rect(76, 76, 22, 18) +
+      "M27 32v53h11M27 55h11",
+    solid: rect(96, 14, 44, 18) + rect(104, 46, 36, 18) + rect(104, 76, 36, 18),
+    cut: "M104 23h28M112 55h20M112 85h20",
+  },
 
   // Navigation
   accordion: {
@@ -327,6 +351,11 @@ export const shapes: Record<string, Shape> = {
     line: "M20 55h26M66 55h22M53 48l6 7-6 7M95 48l6 7-6 7",
     solid: rect(108, 44, 34, 22),
     cut: "M116 55h18",
+  },
+  "table-of-contents": {
+    line: "M26 16v78M36 24h30M36 72h26M36 88h34M84 16h52M84 26h44M84 72h52M84 82h52M84 92h36",
+    solid: rect(24, 40, 4, 20, 0) + rect(36, 44, 34, 11, 2) + rect(84, 40, 52, 20, 2),
+    cut: "M92 50h34",
   },
   "list-box": {
     line: rect(34, 14, 92, 82) + "M46 28h46M46 66h50M46 82h38",
@@ -533,6 +562,11 @@ export const shapes: Record<string, Shape> = {
   "video-review": {
     line: review + "M22 91h116",
     solid: "M70 32v30l26-15Z" + rect(58, 84, 5, 14, 0) + circle(104, 91, 5),
+  },
+  "event-calendar": {
+    line: rect(18, 14, 124, 82) + "M18 30h124M59 14v82M101 14v82M28 22h20M70 22h20M112 22h20",
+    solid: rect(22, 38, 33, 20, 2) + rect(63, 48, 34, 36, 2) + rect(105, 36, 33, 14, 2),
+    cut: "M28 46h18M70 57h18M74 79h12M111 43h18",
   },
   "navigation-menu": {
     line:
