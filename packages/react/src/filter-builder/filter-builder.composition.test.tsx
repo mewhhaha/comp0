@@ -124,6 +124,21 @@ describe("filter builder composition", () => {
     expect(document.activeElement).toBe(getByRole("button", { name: "Add condition" }));
   });
 
+  it("leaves focus alone after its owner turned a removal down", async () => {
+    let value = filter;
+    const onChange = (next: FilterGroup) => {
+      if (next.items.length === filter.items.length) value = next;
+    };
+    const { getByRole, rerender, user } = setup(<Fixture value={value} onChange={onChange} />);
+    await user.click(
+      within(getByRole("group", { name: "Condition 1" })).getByRole("button", { name: "Remove" }),
+    );
+    const votes = getByRole("spinbutton", { name: "Value" });
+    await user.type(votes, "1");
+    rerender(<Fixture value={value} onChange={onChange} />);
+    expect(document.activeElement).toBe(votes);
+  });
+
   it("shows a saved field that no longer exists instead of another one", () => {
     const stale = { id: "a", field: "owner", operator: "is", value: "ada" };
     const { getByRole } = setup(<Fixture defaultValue={{ ...filter, items: [stale] }} />);

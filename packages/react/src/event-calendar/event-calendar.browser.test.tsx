@@ -203,6 +203,21 @@ describe("event calendar", () => {
     expect(onOpen).toHaveBeenCalledExactlyOnceWith("review");
   });
 
+  it("keeps changes that arrive while an event is dragged", async () => {
+    const onChange = vi.fn();
+    const added = { value: "demo", title: "Demo", start: "2026-07-17", end: "2026-07-17" };
+    const { rerender } = render(<Fixture value={events} onChange={onChange} />);
+    await commands.pointerSequence([
+      { type: "move", selector: selector("review") },
+      { type: "down" },
+      { type: "move", selector: selector("review"), x: 40, y: 20 + 2 * hourHeight, steps: 6 },
+    ]);
+    rerender(<Fixture value={[...events, added]} onChange={onChange} />);
+    await commands.pointerSequence([{ type: "up" }]);
+    await expect.poll(() => onChange.mock.calls.length).toBe(1);
+    expect(onChange.mock.calls[0]![0]).toContainEqual(added);
+  });
+
   it("resizes from the handle and keeps a minimum length", async () => {
     const onEventChange = vi.fn();
     render(<Fixture onEventChange={onEventChange} />);

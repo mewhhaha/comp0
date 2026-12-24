@@ -65,6 +65,8 @@ export function FilterBuilder({
     fields,
     disabled,
     update(id: string, change: (item: FilterItem) => FilterItem) {
+      // A removal the owner turned down must not move focus after this edit.
+      focusNext.current = null;
       setFilter((current) => updateFilterItem(current, id, change));
     },
     remove(id: string) {

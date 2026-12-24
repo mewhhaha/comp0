@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import {
   changeSpan,
   clampToHours,
@@ -55,6 +55,11 @@ export function useEventDrag({
   const session = useRef<Session | null>(null);
   const [draft, setDraft] = useState<EventDraft | null>(null);
 
+  // The events can change while one is dragged, and a drop must not undo that.
+  const dropRef = useRef(onDrop);
+  useLayoutEffect(() => {
+    dropRef.current = onDrop;
+  });
   useEffect(() => () => session.current?.stop(), []);
 
   const locate = (x: number, y: number): Place | null => {
@@ -149,7 +154,7 @@ export function useEventDrag({
         cancel();
         if (!dropped) return;
         swallowClick(ownerDocument);
-        if (span !== segment.span) onDrop(segment, span);
+        if (span !== segment.span) dropRef.current(segment, span);
       },
       { signal },
     );
