@@ -413,6 +413,12 @@ export const shapes: Record<string, Shape> = {
     solid: circle(102, 64, 8),
     cut: "M102 60v8M98 64h8",
   },
+  "media-compare": {
+    solid: rect(22, 14, 58, 80, 0),
+    line: rect(80, 14, 58, 80, 0) + "M90 80l18-24 14 16 6-6 10 14",
+    cut: "M32 80l18-24 14 16 6-6 10 14",
+    hole: circle(80, 54, 9),
+  },
   inventory: {
     solid: rect(24, 18, 34, 34),
     line: rect(64, 18, 34, 34) + rect(104, 18, 34, 74) + rect(24, 58, 74, 34),

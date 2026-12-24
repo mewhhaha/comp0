@@ -2,13 +2,14 @@ import { env } from "cloudflare:workers";
 import { parseByteRange } from "./byte-range.js";
 
 /**
- * Serves a public video in parts. Static assets answer a range request with the whole file, and
- * Safari stops playing a video when that happens.
+ * Serves a public video or recording in parts. Static assets answer a range request with the whole file, and
+ * Safari stops playing a video when that happens. Seeking needs the ranges too.
  */
-export async function loader({ request, params }: { request: Request; params: { file: string } }) {
-  const asset = await env.ASSETS.fetch(new URL(`/${params.file}`, request.url));
+export async function loader({ request, params }: { request: Request; params: { "*": string } }) {
+  const asset = await env.ASSETS.fetch(new URL(`/${params["*"]}`, request.url));
   const type = asset.headers.get("content-type") ?? "";
-  if (!asset.ok || !type.startsWith("video/")) return new Response("Not found", { status: 404 });
+  if (!asset.ok || !/^(video|audio)\//.test(type))
+    return new Response("Not found", { status: 404 });
 
   const bytes = await asset.arrayBuffer();
   const headers = new Headers({
