@@ -24,6 +24,13 @@ function lengthOf(element: HTMLMediaElement) {
   return Number.isFinite(element.duration) && element.duration > 0 ? element.duration : 0;
 }
 
+/** Whether the element now plays at this volume. */
+function trySetVolume(element: HTMLMediaElement, volume: number) {
+  const matches = () => Math.abs(element.volume - volume) < 0.001;
+  if (!matches()) element.volume = volume;
+  return matches();
+}
+
 /**
  * Keeps the media elements of both versions on one clock. The longer one leads: it sets the
  * reported time and duration, and the other is held to it. Playing, pausing or seeking either
@@ -80,12 +87,10 @@ export function createPlayback(state: ValueStore<PlaybackState>) {
     for (const [side, element] of media) {
       const timeline = element.tagName === "AUDIO";
       const share = audibleShare(side, { ...balance, progress, timeline });
-      if (Math.abs(element.volume - share) < 0.001) continue;
-      element.volume = share;
-      // iOS ignores volume. Mute the quieter version there instead of playing both at full level,
-      // and leave an element the consumer muted alone.
-      if (Math.abs(element.volume - share) < 0.001) continue;
-      const mute = share < 0.5 || (share === 0.5 && side === "before");
+      const settable = trySetVolume(element, share);
+      // iOS ignores volume and always reports 1. Mute the quieter version there instead of playing
+      // both at full level, and leave an element the consumer muted alone.
+      const mute = !settable && (share < 0.5 || (share === 0.5 && side === "before"));
       if (mute && !element.muted) {
         silenced.add(element);
         element.muted = true;
@@ -237,9 +242,14 @@ export function createPlayback(state: ValueStore<PlaybackState>) {
       case "loadedmetadata":
         join(element);
         refresh();
+        // The other version was started before this one could be.
+        if (!playing && elements().some((item) => !item.paused)) play();
         return;
+      case "error":
       case "emptied":
+        // Nothing more will arrive from this source, so the other version stops waiting for it.
         targets.delete(element);
+        resume(element);
         refresh();
         return;
       case "timeupdate":

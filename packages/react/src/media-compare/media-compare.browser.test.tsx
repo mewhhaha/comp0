@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { act, useState } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { expectNoAxeViolations } from "../../test/axe.js";
@@ -181,7 +181,7 @@ describe("comparing playback", () => {
           <MediaCompareVersion value="before">
             <MediaCompareMedia
               as={media}
-              src={first ?? source}
+              src={first === "" ? undefined : (first ?? source)}
               data-testid="first"
               muted={media === "video"}
             />
@@ -289,6 +289,43 @@ describe("comparing playback", () => {
     await expect.poll(levels).toEqual([1, 0]);
     await userEvent.fill(scrubber, "10");
     await expect.poll(levels).toEqual([0, 1]);
+  });
+
+  it("switches by muting where the page cannot set the volume, and unmutes again", async () => {
+    const { rerender } = render(<Players media="audio" mode="switch" shown="after" />);
+    await expect.element(play()).toBeEnabled();
+    // iOS ignores writes to volume and always reports 1.
+    for (const id of ["first", "second"]) {
+      Object.defineProperty(element(id), "volume", { get: () => 1, set: () => {} });
+    }
+    const muted = () => [element("first").muted, element("second").muted];
+    rerender(<Players media="audio" mode="switch" shown="before" />);
+    expect(muted()).toEqual([false, true]);
+    rerender(<Players media="audio" mode="switch" shown="after" />);
+    expect(muted()).toEqual([true, false]);
+    rerender(<Players media="audio" mode="switch" shown="before" />);
+    expect(muted()).toEqual([false, true]);
+  });
+
+  it("lets go of the held version when the one it waits for fails", async () => {
+    render(<Players />);
+    await expect.element(play()).toBeEnabled();
+    await userEvent.click(play());
+    await expect.poll(() => element("first").paused).toBe(false);
+    act(() => void element("first").dispatchEvent(new Event("waiting")));
+    expect(element("second").paused).toBe(true);
+    Object.defineProperty(element("first"), "error", { value: { code: 2 } });
+    act(() => void element("first").dispatchEvent(new Event("error")));
+    await expect.poll(() => element("second").paused).toBe(false);
+  });
+
+  it("joins in when the other version started before this one had loaded", async () => {
+    const { rerender } = render(<Players first="" />);
+    await expect.poll(() => element("second").readyState).toBeGreaterThan(0);
+    await element("second").play();
+    rerender(<Players first={clip} />);
+    await expect.element(pause()).toBeVisible();
+    await expect.poll(() => element("first").paused).toBe(false);
   });
 
   it("stays usable when one version fails to load", async () => {
