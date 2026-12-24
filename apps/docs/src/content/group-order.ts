@@ -88,6 +88,7 @@ export const groupOrder = {
     "image-review",
     "map",
     "model-review",
+    "media-compare",
     "inventory",
     "grid-list",
     "description-list",

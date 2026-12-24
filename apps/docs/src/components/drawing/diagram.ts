@@ -80,7 +80,7 @@ function loneRootShape(name: string): ControlShape {
 export function itemShape(name: string): ItemShape {
   if (/^(ImageReview(Marker|Preview)|MapMarker)$/.test(name)) return "pin";
   if (/radio/i.test(name)) return "radio";
-  if (/slide/i.test(name)) return "slide";
+  if (/slide|^MediaCompare(Version|Media)$/i.test(name)) return "slide";
   // A comparison is a table whose columns are options and whose cells are values.
   if (/cell|^ComparisonValue$|^(Month|Year)PickerGrid$/i.test(name)) return "cell";
   if (/^(ComparisonOption|PaginationItem|RatingItem|ColorSwatchPickerItem)$/.test(name))

@@ -59,6 +59,7 @@ export * from "./live-cursors/index.js";
 export * from "./lollipop-chart/index.js";
 export * from "./map/index.js";
 export * from "./map-chart/index.js";
+export * from "./media-compare/index.js";
 export * from "./mention-field/index.js";
 export * from "./menu/index.js";
 export * from "./menubar/index.js";
