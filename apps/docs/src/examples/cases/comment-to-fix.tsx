@@ -116,12 +116,9 @@ function Fix({ spot, thread, poster, onUpdate }: FixProps) {
     return () => clearTimeout(timer);
   }, [step, version, onUpdate]);
 
-  // The button or reply that started the work goes away with it, so the comment takes focus.
-  useEffect(() => {
-    if (working) card.current?.focus();
-  }, [working]);
-
   function ask(text?: string) {
+    // The button or reply that started the work goes away with it.
+    card.current?.focus();
     onUpdate({ step: 0, messages: text ? [...messages, { author: "You", text }] : messages });
   }
 

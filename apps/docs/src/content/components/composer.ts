@@ -101,7 +101,7 @@ export default component({
     "Give ComposerInput an accessible name with aria-label or a Label.",
     "Set field-sizing: content so the draft grows with its text. Cap its height and allow vertical scrolling.",
     "Enter that confirms an IME composition (Japanese, Chinese, Korean) never sends.",
-    "Focus returns to the input after sending or stopping, so the next message can be typed at once.",
+    "Focus returns to the input after sending or stopping, so the next message can be typed at once. When sending takes the composer away, move focus in onSend and it stays there.",
     "Name each remove button after its file. After a removal focus moves to the next one, then to the input.",
     "Say in words when a file is uploading or failed, because Send stays disabled until it is ready or removed.",
     "Announce when generation starts or ends with a Status or the Messages log, not by moving focus.",

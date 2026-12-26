@@ -84,7 +84,7 @@ export default component({
   form: "The example keeps comments and versions in page memory and stands in for the model with a timer. Send the comment, the coordinates and the version it is about to your own service.",
   accessibility: [
     "RunSummary announces when a version is ready. Keep the Run mounted when the work ends, or that last line is lost.",
-    "The button or reply that starts a fix goes away while the work is done, so move focus to the discussion once it has. Composer focuses its input again after sending, which is too early.",
+    "The button or reply that starts a fix goes away while the work is done, so move focus to the discussion first.",
     "Focus stays where the person left it when a new version arrives. They may be reading another comment.",
     "Describe what changed in the alt text of each version, because the comparison itself is visual.",
   ],
