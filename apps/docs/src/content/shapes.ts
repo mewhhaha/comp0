@@ -403,6 +403,11 @@ export const shapes: Record<string, Shape> = {
     solid: circle(56, 38, 9),
     cut: "M56 34v8M52 38h8",
   },
+  "comment-to-fix": {
+    line: rect(20, 24, 50, 62) + rect(90, 24, 50, 62) + "M74 55h10M80 50l5 5-5 5",
+    solid: circle(45, 46, 9) + rect(98, 32, 34, 28, 2),
+    cut: "M45 42v8M41 46h8M106 46l6 6 12-12",
+  },
   map: {
     line: rect(20, 16, 120, 78) + "M20 70l44-20 30 14 46-26M52 16l12 34-16 44M94 64l10 30",
     solid: "M96 24a13 13 0 0 1 13 13c0 10-13 22-13 22S83 47 83 37a13 13 0 0 1 13-13Z",
@@ -529,6 +534,19 @@ export const shapes: Record<string, Shape> = {
     dash: rect(22, 40, 48, 20, 2),
     solid: rect(76, 40, 62, 20, 2),
     cut: "M84 50h46",
+  },
+  "review-queue": {
+    line:
+      rect(34, 14, 92, 14, 3) +
+      rect(28, 74, 104, 24, 3) +
+      "M40 86h52M22 51H8M14 45l-6 6 6 6M138 51h14M146 45l6 6-6 6",
+    solid: rect(28, 34, 104, 34, 4),
+    cut: "M66 51l9 9 18-18",
+  },
+  "review-coverage": {
+    line: rect(34, 14, 104, 82) + "M50 30h72M50 44h72M50 58h72",
+    dash: "M50 72h72M50 84h44",
+    solid: rect(20, 14, 8, 50, 2),
   },
   discussion: {
     line: rect(20, 14, 94, 36, 6) + "M32 27h56M32 38h34M32 50v30h14",

@@ -61,7 +61,8 @@ export type KeyboardToken =
   | "PageUp"
   | "Shift"
   | "Space"
-  | "Tab";
+  | "Tab"
+  | "Z";
 
 export type KeyboardAction = {
   keys: KeyboardToken[];
