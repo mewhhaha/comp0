@@ -77,7 +77,7 @@ export default component({
     "Each panel is labelled by its step item, so keep the visible step names meaningful.",
     "When a control inside a panel changes the step, focus moves to the next panel, so give StepsPanel a focus style you like. A Continue button outside the panels keeps focus.",
     "Only render StepsTrigger for steps that are safe to return to; use plain text for locked steps.",
-    "Show completed and current states with more than color; the numbered circles or a checkmark carry the order.",
+    "Show completed and current states with more than color; the numbered circles or a checkmark carry the order, and say it in text too, such as a visually hidden “completed” after the title.",
   ],
   related: ["view-stack", "tabs", "accordion", "progress-bar"],
   moreExamples: [

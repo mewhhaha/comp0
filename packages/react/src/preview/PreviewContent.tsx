@@ -1,3 +1,4 @@
+import { useComposedRefs } from "@comp0/core";
 import { type ComponentProps, type FocusEvent, type PointerEvent } from "react";
 import { useOverlaySurface, type PopoverPlacementProps } from "../internal/overlay/index.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -30,7 +31,7 @@ export function PreviewContent({
     offset,
     onToggle,
     placement,
-    ref,
+    ref: useComposedRefs(preview.setCardElement, ref),
     style,
   });
   const Part = partElement(as, "div");
@@ -39,13 +40,16 @@ export function PreviewContent({
       data-comp0="preview-content"
       {...props}
       {...surface.props}
-      // Hovering the card keeps the preview open (WCAG 1.4.13).
+      // Hover or focus on the card keeps the preview open (WCAG 1.4.13).
       onPointerEnter={(event: PointerEvent<HTMLDivElement>) => {
         onPointerEnter?.(event);
-        if (!event.defaultPrevented) preview.cancelClose();
+        if (event.defaultPrevented) return;
+        preview.setPointerOn(event.currentTarget);
+        preview.cancelClose();
       }}
       onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
         onPointerLeave?.(event);
+        preview.setPointerOn(null);
         if (!event.defaultPrevented) preview.scheduleClose();
       }}
       onFocus={(event: FocusEvent<HTMLDivElement>) => {

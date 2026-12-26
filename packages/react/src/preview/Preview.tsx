@@ -42,11 +42,23 @@ export function Preview({
   const generatedId = useId();
   const triggerRef = useRef<HTMLElement | null>(null);
   const intentTimer = useRef<number | undefined>(undefined);
+  const cardRef = useRef<HTMLElement | null>(null);
+  const pointerOn = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   });
+  // Asked when the card is about to close rather than tracked: an element that is removed or
+  // hidden reports neither a blur nor a leave. Focus from a click doesn't keep the card.
+  const inUse = () => {
+    if (pointerOn.current?.isConnected) return true;
+    if (triggerRef.current?.matches(":focus-visible")) return true;
+    const card = cardRef.current;
+    return Boolean(
+      card && (card.matches(":focus-visible") || card.querySelector(":focus-visible")),
+    );
+  };
   const context = {
     open,
     setOpen(next: boolean) {
@@ -62,7 +74,9 @@ export function Preview({
     },
     scheduleClose() {
       window.clearTimeout(intentTimer.current);
-      intentTimer.current = window.setTimeout(() => setOpen(false), closeDelayMs);
+      intentTimer.current = window.setTimeout(() => {
+        if (!inUse()) setOpen(false);
+      }, closeDelayMs);
     },
     cancelClose() {
       window.clearTimeout(intentTimer.current);
@@ -72,8 +86,18 @@ export function Preview({
     setTriggerElement(element: HTMLElement | null) {
       triggerRef.current = element;
     },
+    setCardElement(element: HTMLElement | null) {
+      cardRef.current = element;
+    },
+    setPointerOn(element: HTMLElement | null) {
+      pointerOn.current = element;
+    },
   };
   useEffect(() => () => window.clearTimeout(intentTimer.current), []);
+  // A card that hides under the pointer reports no leave.
+  useEffect(() => {
+    if (!open && pointerOn.current === cardRef.current) pointerOn.current = null;
+  }, [open]);
   useEscapeDismiss(open, triggerRef, setOpen);
   const Root = rootElement(as);
   return (

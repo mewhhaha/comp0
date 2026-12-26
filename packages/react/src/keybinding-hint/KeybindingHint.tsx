@@ -9,6 +9,8 @@ export type KeybindingHintProps = Omit<ComponentProps<"span">, "children"> &
     keys: string;
   };
 
+/* oxlint-disable jsx-a11y/prefer-tag-over-role -- The keys are elements, not an image file; a span without a role may not be named. */
+
 /** A visible, semantic hint for keyboard behavior implemented elsewhere. */
 export function KeybindingHint({ as, keys, ...props }: KeybindingHintProps) {
   const resolvedModifierKey = useModifierKey();
@@ -56,7 +58,12 @@ export function KeybindingHint({ as, keys, ...props }: KeybindingHintProps) {
 
   const Part = partElement(as, "span");
   return (
-    <Part data-comp0="keybinding-hint" {...props} aria-label={props["aria-label"] ?? spokenLabel}>
+    <Part
+      data-comp0="keybinding-hint"
+      role="img"
+      {...props}
+      aria-label={props["aria-label"] ?? spokenLabel}
+    >
       {content}
     </Part>
   );
