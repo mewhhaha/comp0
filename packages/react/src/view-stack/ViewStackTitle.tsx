@@ -12,7 +12,7 @@ export function ViewStackTitle({ as, ref, ...props }: ViewStackTitleProps) {
   const titleRef = useComposedRefs<HTMLHeadingElement>(ref, (element) => {
     if (element) return titles.register(value, element);
   });
-  useLayoutEffect(() => titles.changed());
+  useLayoutEffect(() => titles.changed(value));
 
   const Part = partElement(as, "h2");
   return (

@@ -1,8 +1,14 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useControllableState } from "@comp0/core";
+import { useControllableState, useEventCallback } from "@comp0/core";
 import { mayMoveFocus, useBusy } from "../internal/busy.js";
 import { useWarnOnce } from "../internal/dev.js";
-import { focusBehindDialog, isFocusLost, useHeldFocus } from "../internal/focus-handoff.js";
+import {
+  focusBehindDialog,
+  isFocusLeftBy,
+  isFocusLost,
+  useHeldFocus,
+} from "../internal/focus-handoff.js";
+import { sameOrder } from "../internal/same-order.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import {
   createTitles,
@@ -10,6 +16,7 @@ import {
   nextMove,
   viewId,
   ViewStackContext,
+  ViewStackViewContext,
   type ViewStackMove,
 } from "./view-stack-shared.js";
 
@@ -21,6 +28,8 @@ export type ViewStackProps<T extends string = string> = RootProps<{
   onChange?: ((value: T[]) => void) | undefined;
   children?: ReactNode | undefined;
 }>;
+
+type FocusRequest = { value: string; active: Element | null };
 
 /**
  * Views that open on top of each other, one on screen at a time, such as settings that go deeper
@@ -64,36 +73,42 @@ export function ViewStack<T extends string = string>({
 
   const { heldRef, onFocus, onBlur } = useHeldFocus();
   const focused = useRef(current);
-  // The view a trigger or back button asked for. The owner may apply it later, or never.
-  const asked = useRef<string | undefined>(undefined);
+  // The view a trigger or back button asked for, and what had focus then. The owner may apply it
+  // later, or never.
+  const asked = useRef<FocusRequest | null>(null);
   // A view that should take focus but has not mounted, and what had focus meanwhile.
-  const awaited = useRef<{ value: string; active: Element | null } | null>(null);
+  const awaited = useRef<FocusRequest | null>(null);
 
-  const enter = (next: string) => {
-    const view = document.getElementById(viewId(baseId, next));
-    if (!view) return false;
+  // Always the view on screen, which may have changed again by the time focus can move.
+  const enterCurrent = useEventCallback(() => {
+    if (current === undefined) return;
+    const view = document.getElementById(viewId(baseId, current));
+    if (!view) return;
     let returnedFrom: string | undefined;
     if (move.direction === "back" && move.previous) {
-      returnedFrom = move.previous[move.previous.indexOf(next) + 1];
+      returnedFrom = move.previous[move.previous.indexOf(current) + 1];
     }
-    focusBehindDialog(view, () => focusView(view, returnedFrom));
-    return true;
-  };
+    focusView(view, returnedFrom);
+  });
+  const answers = (request: FocusRequest | null) =>
+    request !== null &&
+    request.value === current &&
+    (document.activeElement === request.active || isFocusLost(document));
 
   // Runs after the views' own effects, when every element of the new view is in place.
   useLayoutEffect(() => {
     if (focused.current === current) return;
     focused.current = current;
-    const requested = asked.current !== undefined && asked.current === current;
-    asked.current = undefined;
+    const requested = answers(asked.current);
+    asked.current = null;
     awaited.current = null;
-    const element = heldRef.current;
     // Focus went with the view that left, whoever changed the path (the browser's back button, a
     // form that moved on). Focus the user has put anywhere else stays there.
-    const lost = element !== null && (document.activeElement === element || isFocusLost(document));
+    const lost = heldRef.current !== null && isFocusLeftBy(heldRef.current);
     if (current === undefined || !(requested || (lost && mayMoveFocus(busy)))) return;
     heldRef.current = null;
-    if (!enter(current)) awaited.current = { value: current, active: document.activeElement };
+    if (document.getElementById(viewId(baseId, current))) focusBehindDialog(enterCurrent);
+    else awaited.current = { value: current, active: document.activeElement };
   });
 
   const Root = rootElement(as);
@@ -106,20 +121,22 @@ export function ViewStack<T extends string = string>({
         onFocus,
         onBlur,
         go(next) {
-          asked.current = next.at(-1);
+          const value = next.at(-1);
+          if (value === undefined || sameOrder(path, next)) return;
+          asked.current = { value, active: document.activeElement };
           setPath(next);
         },
         viewMounted(mounted) {
-          const waiting = awaited.current;
-          if (!waiting || waiting.value !== mounted) return;
+          if (awaited.current?.value !== mounted) return;
+          const waiting = answers(awaited.current);
           awaited.current = null;
-          const { activeElement } = document;
-          if (activeElement === waiting.active || isFocusLost(document)) enter(mounted);
+          if (waiting) enterCurrent();
         },
       }}
     >
       <Root data-comp0="view-stack" {...props}>
-        {children}
+        {/* A stack inside another's view starts outside any view of its own. */}
+        <ViewStackViewContext value={null}>{children}</ViewStackViewContext>
       </Root>
     </ViewStackContext>
   );

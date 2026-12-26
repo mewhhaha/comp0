@@ -55,12 +55,13 @@ export function createTitles() {
     register(value: string, element: HTMLElement) {
       elements.set(value, element);
       return () => {
-        read(value);
+        // Its text is not read here: a reused element already shows the next view's title.
         if (elements.get(value) === element) elements.delete(value);
       };
     },
-    /** Tells the back buttons that a title may read differently. */
-    changed() {
+    /** Keeps the title's text and tells the back buttons that it may read differently. */
+    changed(value: string) {
+      read(value);
       for (const listener of listeners) listener();
     },
     subscribe(listener: () => void) {
@@ -96,18 +97,19 @@ export const viewId = (baseId: string, value: string) => `${baseId}-view-${value
 
 /**
  * Moves focus into a view: to the trigger that opened `returnedFrom` when coming back, else to
- * the title, so a screen reader reads where the user is, else to the view or its first control.
+ * the title, so a screen reader reads where the user is, else to the view if it has a name, else
+ * to its first control. A candidate that cannot take focus, such as a disabled trigger, is skipped.
  */
 export function focusView(view: HTMLElement, returnedFrom: string | undefined) {
   const owned = `[data-comp0-owner="${CSS.escape(view.id)}"]`;
-  const find = (selector: string) => view.querySelector<HTMLElement>(selector);
-  let target: HTMLElement | null = null;
+  const candidates: (HTMLElement | null)[] = [];
   if (returnedFrom !== undefined) {
-    target = find(`${owned}[data-value="${CSS.escape(returnedFrom)}"]`);
+    const triggers = `${owned}[data-value="${CSS.escape(returnedFrom)}"]`;
+    candidates.push(...view.querySelectorAll<HTMLElement>(triggers));
   }
-  target ??= find(`[data-comp0="view-stack-title"]${owned}`);
-  if (!target && !view.hasAttribute("tabindex")) target = focusableWithin(view)[0] ?? null;
-  target ??= view;
+  candidates.push(view.querySelector(`[data-comp0="view-stack-title"]${owned}`));
+  if (!view.matches("[aria-label], [aria-labelledby]")) candidates.push(...focusableWithin(view));
+  candidates.push(view);
 
   // A view that is about to slide in starts outside its frame, and focus would scroll the frame
   // sideways to reach it. Vertical scrolling stays, so a tall list shows the item returned to.
@@ -115,7 +117,10 @@ export function focusView(view: HTMLElement, returnedFrom: string | undefined) {
   for (let element = view.parentElement; element; element = element.parentElement) {
     scrolled.push([element, element.scrollLeft]);
   }
-  target.focus();
+  for (const candidate of candidates) {
+    candidate?.focus();
+    if (candidate && candidate.ownerDocument.activeElement === candidate) break;
+  }
   for (const [element, left] of scrolled) {
     if (element.scrollLeft !== left) element.scrollLeft = left;
   }

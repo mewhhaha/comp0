@@ -79,6 +79,50 @@ describe("Steps in a browser", () => {
     await expect.element(panel("Account")).toHaveFocus();
   });
 
+  it("moves focus on when only the current panel is mounted, or its button was disabled", async () => {
+    let finish!: () => void;
+    const saved = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    function Signup({ mountAll }: { mountAll: boolean }) {
+      const [step, setStep] = useState("account");
+      const [saving, setSaving] = useState(false);
+      const save = async () => {
+        setSaving(true);
+        await saved;
+        setStep("profile");
+      };
+      return (
+        <Steps value={step} onChange={setStep}>
+          <StepsList aria-label="Signup">
+            <StepsItem value="account">Account</StepsItem>
+            <StepsItem value="profile">Profile</StepsItem>
+          </StepsList>
+          {(mountAll || step === "account") && (
+            <StepsPanel value="account">
+              <button type="button" disabled={saving} onClick={save}>
+                Continue
+              </button>
+            </StepsPanel>
+          )}
+          {(mountAll || step === "profile") && <StepsPanel value="profile">Name</StepsPanel>}
+        </Steps>
+      );
+    }
+    const { unmount } = render(<Signup mountAll />);
+    const next = page.getByRole("button", { name: "Continue" });
+    await userEvent.click(next);
+    // Chromium takes focus off the disabled button when it next renders.
+    await expect.poll(() => document.activeElement).toBe(document.body);
+    finish();
+    await expect.element(page.getByRole("region", { name: "Profile" })).toHaveFocus();
+    unmount();
+
+    render(<Signup mountAll={false} />);
+    await userEvent.click(next);
+    await expect.element(page.getByRole("region", { name: "Profile" })).toHaveFocus();
+  });
+
   it("leaves focus on a trigger or button outside the panels", async () => {
     const { container } = render(checkout(["shipping", "payment", "review"]));
 

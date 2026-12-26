@@ -99,6 +99,8 @@ export type StepsContextValue = {
   baseId: string;
   /** Asks to make `value` the current step, through the root's `onChange`. */
   select: (value: string) => void;
+  /** Moves focus to the current step's panel, for a panel that left with it. */
+  focusCurrentPanel: () => void;
   /** Registered items, keyed by value; each reads its place with `useSyncExternalStore`. */
   items: OrderedCollection;
   /** The values the collection pass saw, on the server and while hydrating: their places. */

@@ -18,8 +18,9 @@ export function ViewStackView({ as, value, onFocus, onBlur, ...props }: ViewStac
   const stack = useViewStackContext("ViewStackView");
   const { move, viewMounted } = stack;
   const current = move.path.at(-1) === value;
-  // A view with a title takes focus there. One named by an attribute takes it itself.
+  // A name needs a role, which an element such as nav or form brings itself.
   const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
+  const plain = as === undefined || as === "div";
 
   const announceMount = useEffectEvent(() => viewMounted(value));
   useEffect(() => announceMount(), []);
@@ -29,8 +30,10 @@ export function ViewStackView({ as, value, onFocus, onBlur, ...props }: ViewStac
     <ViewStackViewContext value={value}>
       <Part
         data-comp0="view-stack-view"
-        role={named ? "group" : undefined}
-        tabIndex={named ? -1 : undefined}
+        role={named && plain ? "group" : undefined}
+        // Takes focus when the view opens without a title, and when Safari, which does not focus
+        // a clicked button, looks for something around it that can hold focus.
+        tabIndex={-1}
         {...props}
         id={viewId(stack.baseId, value)}
         hidden={!current}

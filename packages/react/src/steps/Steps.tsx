@@ -1,9 +1,9 @@
 import { useId, useState, type ReactNode } from "react";
-import { useControllableState } from "@comp0/core";
+import { useControllableState, useEventCallback } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
 import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
-import { createStepsSeed, createStepsStatus, StepsContext } from "./steps-shared.js";
+import { createStepsSeed, createStepsStatus, StepsContext, stepsPairIds } from "./steps-shared.js";
 
 export type StepsProps<T extends string = string> = RootProps<{
   value?: T | undefined;
@@ -43,10 +43,16 @@ export function Steps<T extends string = string>({
     if (!controlled) status.setCurrent(next);
   };
 
+  // Stable, so a panel that already unmounted still finds the step that replaced it.
+  const focusCurrentPanel = useEventCallback(() => {
+    const { panelId } = stepsPairIds(baseId, value ?? status.current());
+    document.getElementById(panelId)?.focus();
+  });
+
   const pass = useCollectionPass(seed, children);
   const Root = rootElement(as);
   return (
-    <StepsContext value={{ baseId, select, items, seed, status, value }}>
+    <StepsContext value={{ baseId, select, focusCurrentPanel, items, seed, status, value }}>
       {pass}
       <Root data-comp0="steps" {...props}>
         {children}

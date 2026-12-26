@@ -186,6 +186,52 @@ describe("view stack", () => {
     expect(errors).toHaveBeenCalledWith(expect.stringContaining("at least one value"));
   });
 
+  it("reads a shared back button and trigger in a nested stack from that stack's own path", async () => {
+    const onChange = vi.fn();
+    const { user, getByRole } = setup(
+      <ViewStack defaultValue={["outer"]}>
+        <ViewStackView value="outer">
+          <ViewStack defaultValue={["a", "b"]} onChange={onChange}>
+            <ViewStackBack />
+            <ViewStackTrigger value="c">Open c</ViewStackTrigger>
+            <ViewStackView value="a">
+              <ViewStackTitle>A</ViewStackTitle>
+            </ViewStackView>
+          </ViewStack>
+        </ViewStackView>
+      </ViewStack>,
+    );
+    expect(getByRole("button", { name: "Back to A" })).toBeTruthy();
+    await user.click(getByRole("button", { name: "Open c" }));
+    expect(onChange).toHaveBeenLastCalledWith(["a", "b", "c"]);
+    // Asking for the view on screen is not a move.
+    await user.click(getByRole("button", { name: "Open c" }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("names the way back when one view element is reused for every level", () => {
+    const ui = (path: string[]) => (
+      <ViewStack value={path}>
+        <ViewStackView value={path.at(-1)!}>
+          <ViewStackBack />
+          <ViewStackTitle>{path.at(-1)}</ViewStackTitle>
+        </ViewStackView>
+      </ViewStack>
+    );
+    const { rerender, getByRole } = render(ui(["Docs"]));
+    rerender(ui(["Docs", "Photos"]));
+    expect(getByRole("button").textContent).toBe("Back to Docs");
+  });
+
+  it("keeps the role of a named landmark", () => {
+    const { getByRole } = render(
+      <ViewStack defaultValue={["menu"]}>
+        <ViewStackView as="nav" value="menu" aria-label="Main menu" />
+      </ViewStack>,
+    );
+    expect(getByRole("navigation", { name: "Main menu" })).toBeTruthy();
+  });
+
   it("types the path from the owner's own union", () => {
     type Level = "root" | "child";
     function Owner() {

@@ -225,6 +225,105 @@ describe("ViewStack focus", () => {
   });
 });
 
+describe("ViewStack focus in harder places", () => {
+  it("leaves someone typing elsewhere alone when the owner applies a request late", async () => {
+    const ui = (path: string[]) => (
+      <>
+        <ViewStack value={path}>
+          <Views />
+        </ViewStack>
+        <input aria-label="Elsewhere" />
+      </>
+    );
+    const { rerender } = render(ui(["settings"]));
+    await userEvent.click(button("Open privacy"));
+    await userEvent.click(page.getByRole("textbox", { name: "Elsewhere" }));
+    rerender(ui(["settings", "privacy"]));
+    await expect.element(heading("Privacy")).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: "Elsewhere" })).toHaveFocus();
+  });
+
+  it("goes to the title when the item that led there is disabled by now", async () => {
+    const ui = (verified: boolean) => (
+      <ViewStack defaultValue={["settings"]}>
+        <ViewStackView value="settings">
+          <ViewStackTitle>Settings</ViewStackTitle>
+          <ViewStackTrigger value="verify" disabled={verified}>
+            Verify email
+          </ViewStackTrigger>
+        </ViewStackView>
+        <ViewStackView value="verify">
+          <ViewStackBack />
+          <ViewStackTitle>Verify</ViewStackTitle>
+        </ViewStackView>
+      </ViewStack>
+    );
+    const { rerender } = render(ui(false));
+    await userEvent.click(button("Verify email"));
+    rerender(ui(true));
+    await userEvent.click(button("Back to Settings"));
+    await expect.element(heading("Settings")).toHaveFocus();
+  });
+
+  it("follows a confirmation outside the stack to the view on screen when it closes", async () => {
+    function Guarded() {
+      const [path, setPath] = useState(["settings", "draft"]);
+      const [asking, setAsking] = useState(false);
+      return (
+        <>
+          <ViewStack value={path} onChange={setPath}>
+            {["settings", "draft", "saving", "done"].map((view) => (
+              <ViewStackView key={view} value={view}>
+                <ViewStackTitle>{view}</ViewStackTitle>
+                <button type="button" onClick={() => setAsking(true)}>
+                  Send {view}
+                </button>
+              </ViewStackView>
+            ))}
+          </ViewStack>
+          <Dialog open={asking} onOpenChange={setAsking}>
+            <DialogContent aria-label="Send it?">
+              <button type="button" onClick={() => setPath(["settings", "saving"])}>
+                Yes
+              </button>
+              <button type="button" onClick={() => setPath(["settings", "done"])}>
+                Finish
+              </button>
+              <button type="button" onClick={() => setAsking(false)}>
+                Close
+              </button>
+            </DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+    render(<Guarded />);
+    await userEvent.click(button("Send draft"));
+    await userEvent.click(button("Yes"));
+    await userEvent.click(button("Finish"));
+    await userEvent.click(button("Close"));
+    await expect.element(heading("done")).toHaveFocus();
+  });
+
+  it("puts focus on the open view when its popover opens again", async () => {
+    render(
+      <Popover>
+        <PopoverTrigger>Popover</PopoverTrigger>
+        <PopoverContent aria-label="Popover settings">
+          <ViewStack defaultValue={["settings"]}>
+            <Views />
+          </ViewStack>
+        </PopoverContent>
+      </Popover>,
+    );
+    await userEvent.click(button("Popover"));
+    await userEvent.click(button("Open account"));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(button("Popover"));
+    await expect.element(button("Back to Settings")).toHaveFocus();
+  });
+});
+
 describe("ViewStack motion and scrolling", () => {
   it("does not scroll its frame sideways to reach a view that starts outside it", async () => {
     render(

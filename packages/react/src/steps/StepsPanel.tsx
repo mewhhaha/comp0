@@ -29,11 +29,7 @@ export function StepsPanel({
   const isCurrent = () => (controlledValue ?? status.current()) === value;
   // A primitive per panel, so an uncontrolled move re-renders only the two panels it flips.
   const current = useSyncExternalStore(status.subscribe, isCurrent, isCurrent);
-  const handoff = useFocusHandoff(() => {
-    const { panelId } = stepsPairIds(steps.baseId, controlledValue ?? status.current());
-    const next = document.getElementById(panelId);
-    if (next) focusBehindDialog(next);
-  }, !current);
+  const handoff = useFocusHandoff(() => focusBehindDialog(steps.focusCurrentPanel), !current);
   // Panels hold no items, so the collection pass skips them and whatever they contain.
   const collecting = useIsCollectionPass();
   if (collecting) return null;
