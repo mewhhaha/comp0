@@ -88,6 +88,8 @@ export * from "./range-slider/index.js";
 export * from "./rating/index.js";
 export * from "./reasoning/index.js";
 export * from "./resizer/index.js";
+export * from "./review-coverage/index.js";
+export * from "./review-queue/index.js";
 export * from "./run/index.js";
 export * from "./sankey-chart/index.js";
 export * from "./scatter-chart/index.js";
