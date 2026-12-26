@@ -75,11 +75,11 @@ export function ReviewCoverageMedia({
       onTimeUpdate={(event) => {
         onTimeUpdate?.(event);
         const { currentTime, duration, seeking } = event.currentTarget;
-        if (from.current === null || seeking || !Number.isFinite(duration) || duration <= 0) return;
-        if (currentTime > from.current) {
-          see(value, [from.current / duration, currentTime / duration]);
-        }
+        if (seeking || !Number.isFinite(duration) || duration <= 0) return;
+        // Playback can start before React listens, and then the first update is the start.
+        const started = from.current ?? currentTime;
         from.current = currentTime;
+        if (currentTime > started) see(value, [started / duration, currentTime / duration]);
       }}
     />
   );

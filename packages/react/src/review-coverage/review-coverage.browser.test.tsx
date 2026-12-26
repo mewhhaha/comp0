@@ -1,4 +1,6 @@
 import { act, useState } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { expectNoAxeViolations } from "../../test/axe.js";
@@ -156,4 +158,23 @@ it("counts what was played, not what was skipped", async () => {
   await act(() => clip.play());
   await expect.element(page.getByTestId("clip")).toHaveAttribute("data-coverage", "seen");
   await expect.element(page.getByRole("button", { name: "Next unseen" })).toBeDisabled();
+});
+
+it("counts a recording that started playing before hydration", async () => {
+  const ui = (
+    <ReviewCoverage revisions={{ clip: "1" }}>
+      <ReviewCoverageMedia as="audio" value="clip" src={silence()} data-testid="early" muted />
+    </ReviewCoverage>
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  container.innerHTML = renderToString(ui);
+  const clip = container.querySelector("audio")!;
+  clip.muted = true;
+  await clip.play();
+  const root = await act(async () => hydrateRoot(container, ui));
+  await vi.waitFor(() => expect(clip.ended).toBe(true), 5000);
+  await expect.element(page.getByTestId("early")).toHaveAttribute("data-coverage", "partial");
+  act(() => root.unmount());
+  container.remove();
 });
