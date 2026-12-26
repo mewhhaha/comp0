@@ -2,6 +2,7 @@ import { act, type ComponentType } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { page } from "vitest/browser";
 import { describe, expect, it } from "vitest";
+import { Example as CommentToFixExample } from "./cases/comment-to-fix.js";
 import { Example as GridListTransferListExample } from "./cases/grid-list.transfer-list.js";
 import { Example as TourExample } from "./cases/tour.js";
 
@@ -42,6 +43,33 @@ describe("composite docs examples", () => {
 
       expect(available.textContent).not.toContain("Vue");
       expect(chosen.textContent).toContain("Vue");
+    } finally {
+      unmount(mounted);
+    }
+  });
+
+  it("sends a fix back, accepts the next version and takes it back again", async () => {
+    const mounted = mount(CommentToFixExample);
+    const button = (name: RegExp) => page.getByRole("button", { name });
+    const poster = () => mounted.container.querySelector("img")!.alt;
+
+    try {
+      await act(async () => button(/Ask the AI/).click());
+      expect(document.activeElement?.getAttribute("data-comp0")).toBe("discussion");
+      await expect.element(button(/Accept version 1/)).toBeVisible();
+
+      const reply = page.getByRole("textbox", { name: "What should change?" });
+      await act(async () => reply.fill("Too red."));
+      await act(async () => button(/Send back/).click());
+      expect(document.activeElement?.getAttribute("data-comp0")).toBe("discussion");
+      await expect.element(button(/Accept version 2/)).toBeVisible();
+      expect(poster()).toContain("cool, pale sunset");
+
+      await act(async () => button(/Accept version 2/).click());
+      expect(poster()).toContain("warm orange sunset");
+      expect(document.activeElement?.textContent).toBe("Take it back and reopen");
+      await act(async () => button(/Take it back/).click());
+      expect(poster()).toContain("cool, pale sunset");
     } finally {
       unmount(mounted);
     }
