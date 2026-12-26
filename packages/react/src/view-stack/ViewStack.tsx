@@ -20,6 +20,8 @@ import {
   type ViewStackMove,
 } from "./view-stack-shared.js";
 
+type FocusRequest = { value: string; active: Element | null };
+
 export type ViewStackProps<T extends string = string> = RootProps<{
   /** The open views' values, from the first view to the current one. */
   value?: readonly T[] | undefined;
@@ -28,8 +30,6 @@ export type ViewStackProps<T extends string = string> = RootProps<{
   onChange?: ((value: T[]) => void) | undefined;
   children?: ReactNode | undefined;
 }>;
-
-type FocusRequest = { value: string; active: Element | null };
 
 /**
  * Views that open on top of each other, one on screen at a time, such as settings that go deeper
