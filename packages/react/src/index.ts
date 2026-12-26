@@ -125,6 +125,7 @@ export * from "./tree/index.js";
 export * from "./tree-grid/index.js";
 export * from "./upload-list/index.js";
 export * from "./video-review/index.js";
+export * from "./view-stack/index.js";
 export * from "./visually-hidden/index.js";
 export * from "./week-picker/index.js";
 export * from "./year-picker/index.js";

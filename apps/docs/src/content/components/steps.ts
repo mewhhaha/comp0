@@ -6,7 +6,8 @@ export default component({
   group: "navigation",
   summary: "A numbered trail through a fixed process, showing one panel at a time.",
   analogy: "Like the stops printed on a boarding pass: done, you are here, still to come.",
-  whenToUse: "Use it for checkout, signup, and other flows people finish in order.",
+  whenToUse:
+    "Use it for checkout, signup, and other flows people finish in order. When the next screen depends on an answer, use View Stack.",
   steps: {
     main: "Start Steps with the value of the first step.",
     supporting:
@@ -74,10 +75,11 @@ export default component({
   accessibility: [
     'StepsTrigger marks the current step with aria-current="step"; do not duplicate that state manually.',
     "Each panel is labelled by its step item, so keep the visible step names meaningful.",
+    "When a control inside a panel changes the step, focus moves to the next panel, so give StepsPanel a focus style you like. A Continue button outside the panels keeps focus.",
     "Only render StepsTrigger for steps that are safe to return to; use plain text for locked steps.",
     "Show completed and current states with more than color; the numbered circles or a checkmark carry the order.",
   ],
-  related: ["tabs", "accordion", "progress-bar"],
+  related: ["view-stack", "tabs", "accordion", "progress-bar"],
   moreExamples: [
     {
       id: "generated-surface",

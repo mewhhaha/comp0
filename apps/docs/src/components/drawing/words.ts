@@ -57,6 +57,7 @@ export const words: Record<string, string[] | undefined> = {
   TooltipContent: ["Copy link"],
   TourTrigger: ["Show me"],
   TreeItem: ["src", "tests", "docs"],
+  "view-stack.ViewStackTrigger": ["Account", "Alerts", "Privacy"],
   UploadListCancel: ["Cancel"],
   UploadListRetry: ["Retry"],
 };

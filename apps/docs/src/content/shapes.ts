@@ -600,6 +600,15 @@ export const shapes: Record<string, Shape> = {
     hole: circle(128, 55, 12),
     cut: "m26 55 4 5 8-9M80 49v12",
   },
+  "view-stack": {
+    line:
+      rect(22, 14, 76, 74) +
+      "M32 28h22M32 46h12M32 62h12" +
+      rect(54, 24, 82, 74) +
+      "M84 40h30M66 58h56M66 72h56M66 86h34",
+    solid: circle(69, 40, 8),
+    cut: "m71 36-4 4 4 4",
+  },
 
   // Pickers and overlays
   select: {

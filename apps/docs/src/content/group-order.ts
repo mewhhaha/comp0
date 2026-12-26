@@ -124,6 +124,7 @@ export const groupOrder = {
     "event-calendar",
     "video-review",
     "navigation-menu",
+    "view-stack",
     "steps",
   ],
   pickers: [

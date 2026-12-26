@@ -59,6 +59,7 @@ const noPattern: Record<string, string> = {
   "text-area": "a native textarea",
   "text-field": "a native text input",
   timeline: "a native ordered list",
+  "view-stack": "levels of any content, one at a time, moved between with native buttons",
   "visually-hidden": "text",
 };
 
