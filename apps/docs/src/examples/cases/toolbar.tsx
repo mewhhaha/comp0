@@ -17,21 +17,21 @@ export function Example() {
         <ToggleButton
           value="bold"
           aria-label="Bold"
-          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950"
+          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950 forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:text-[HighlightText] forced-colors:data-selected:forced-color-adjust-none"
         >
           <BoldIcon className="size-4" aria-hidden="true" />
         </ToggleButton>
         <ToggleButton
           value="italic"
           aria-label="Italic"
-          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950"
+          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950 forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:text-[HighlightText] forced-colors:data-selected:forced-color-adjust-none"
         >
           <ItalicIcon className="size-4" aria-hidden="true" />
         </ToggleButton>
         <ToggleButton
           value="underline"
           aria-label="Underline"
-          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950"
+          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950 forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:text-[HighlightText] forced-colors:data-selected:forced-color-adjust-none"
         >
           <UnderlineIcon className="size-4" aria-hidden="true" />
         </ToggleButton>
@@ -48,19 +48,19 @@ export function Example() {
       >
         <ToggleButton
           value="left"
-          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-base text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 sm:text-sm dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950"
+          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-base text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 sm:text-sm dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950 forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:text-[HighlightText] forced-colors:data-selected:forced-color-adjust-none"
         >
           Left
         </ToggleButton>
         <ToggleButton
           value="center"
-          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-base text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 sm:text-sm dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950"
+          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-base text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 sm:text-sm dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950 forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:text-[HighlightText] forced-colors:data-selected:forced-color-adjust-none"
         >
           Center
         </ToggleButton>
         <ToggleButton
           value="right"
-          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-base text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 sm:text-sm dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950"
+          className="rounded-md px-3 py-2.5 not-data-selected:hover:bg-zinc-50 dark:not-data-selected:hover:bg-zinc-900 text-base text-zinc-950 data-selected:bg-zinc-800 data-selected:text-white sm:py-2 sm:text-sm dark:text-zinc-50 dark:data-selected:bg-zinc-200 dark:data-selected:text-zinc-950 forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:text-[HighlightText] forced-colors:data-selected:forced-color-adjust-none"
         >
           Right
         </ToggleButton>

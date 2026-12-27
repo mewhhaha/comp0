@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import { GridList, GridListDragHandle, GridListItem } from "@comp0/react";
 
 function DragGrip() {
@@ -32,7 +33,7 @@ export function Example() {
             textValue={name}
             draggable={name !== "notes.txt"}
             data-pinned={name === "notes.txt" || undefined}
-            className="relative cursor-grab select-none rounded-md px-2 py-1.5 outline-zinc-500 transition-colors hover:bg-zinc-950/5 active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing data-dragging:bg-teal-500/10 data-dragging:outline data-dragging:outline-1 data-dragging:outline-dashed data-dragging:outline-teal-500 data-drag-previewing:order-1 data-drop-before:order-2 data-pinned:cursor-default data-selected:bg-teal-100 dark:outline-zinc-300 dark:hover:bg-white/5 dark:data-selected:bg-teal-950 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-2 [[data-drop-after]~&:not([data-drag-previewing])]:order-2 [[data-drop-before]~&:not([data-drag-previewing])]:order-2"
+            className="group relative cursor-grab select-none rounded-md px-2 py-1.5 outline-zinc-500 transition-colors hover:bg-zinc-950/5 active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing data-dragging:bg-teal-500/10 data-dragging:outline data-dragging:outline-1 data-dragging:outline-dashed data-dragging:outline-teal-500 data-drag-previewing:order-1 data-drop-before:order-2 data-pinned:cursor-default data-selected:bg-teal-100 dark:outline-zinc-300 dark:hover:bg-white/5 dark:data-selected:bg-teal-950 [&>[role=gridcell]]:flex [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-2 [[data-drop-after]~&:not([data-drag-previewing])]:order-2 [[data-drop-before]~&:not([data-drag-previewing])]:order-2"
           >
             <GridListDragHandle
               aria-label={`Reorder ${name}`}
@@ -40,12 +41,18 @@ export function Example() {
             >
               <DragGrip />
             </GridListDragHandle>
-            <span className="text-base text-zinc-800 sm:text-sm dark:text-zinc-100">{name}</span>
+            <span className="min-w-0 flex-1 text-base text-zinc-800 sm:text-sm dark:text-zinc-100">
+              {name}
+            </span>
             {name === "notes.txt" && (
-              <span className="ml-auto rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                 Pinned
               </span>
             )}
+            <CheckIcon
+              className="invisible size-4 shrink-0 text-zinc-800 group-data-selected:visible dark:text-zinc-100"
+              aria-hidden="true"
+            />
           </GridListItem>
         ))}
       </GridList>

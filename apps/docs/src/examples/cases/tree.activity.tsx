@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import { Button, ProgressBar, Status, Tree, TreeGroup, TreeItem } from "@comp0/react";
 
 type TaskStatus = "waiting" | "running" | "complete";
@@ -75,6 +76,10 @@ function ActivityTaskRow({ task, step }: { task: ActivityTask; step: number }) {
         <span aria-hidden="true" className={`size-2 rounded-full ${statusClasses[status]}`} />
         <span className="flex-1">{task.label}</span>
         <span className="text-xs capitalize text-zinc-600 dark:text-zinc-400">{status}</span>
+        <CheckIcon
+          className="invisible size-4 shrink-0 [[data-selected]>span>&]:visible"
+          aria-hidden="true"
+        />
       </span>
       {task.children && (
         <TreeGroup className="grid gap-1 pl-5">

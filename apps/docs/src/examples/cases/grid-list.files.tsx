@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import { Button, GridList, GridListItem } from "@comp0/react";
 
 const files = [
@@ -26,12 +27,12 @@ export function Example() {
             key={file.name}
             value={file.name}
             textValue={file.name}
-            className="cursor-pointer rounded-lg px-3 py-2.5 outline-zinc-500 transition-colors hover:bg-zinc-950/[0.03] focus-visible:outline-2 data-selected:bg-teal-50 dark:hover:bg-white/[0.04] dark:outline-zinc-300 dark:data-selected:bg-teal-950/60 [&>[role=gridcell]]:grid [&>[role=gridcell]]:grid-cols-[minmax(0,1fr)_auto] [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-3"
+            className="group cursor-pointer rounded-lg px-3 py-2.5 outline-zinc-500 transition-colors hover:bg-zinc-950/[0.03] focus-visible:outline-2 data-selected:bg-teal-50 dark:hover:bg-white/[0.04] dark:outline-zinc-300 dark:data-selected:bg-teal-950/60 [&>[role=gridcell]]:grid [&>[role=gridcell]]:grid-cols-[minmax(0,1fr)_auto] [&>[role=gridcell]]:items-center [&>[role=gridcell]]:gap-3"
           >
             <div className="min-w-0">
               <a
                 href={`#${file.name.toLowerCase().replaceAll(" ", "-").replaceAll(".", "")}`}
-                className="block cursor-pointer truncate text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 outline-zinc-500 hover:decoration-zinc-900 focus-visible:outline-2 dark:text-zinc-100 dark:decoration-zinc-600 dark:outline-zinc-300 dark:hover:decoration-zinc-100"
+                className="block cursor-pointer wrap-anywhere text-sm sm:truncate font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 outline-zinc-500 hover:decoration-zinc-900 focus-visible:outline-2 dark:text-zinc-100 dark:decoration-zinc-600 dark:outline-zinc-300 dark:hover:decoration-zinc-100"
               >
                 {file.name}
               </a>
@@ -47,6 +48,10 @@ export function Example() {
               >
                 Share
               </Button>
+              <CheckIcon
+                className="invisible size-4 shrink-0 text-zinc-800 group-data-selected:visible dark:text-zinc-100"
+                aria-hidden="true"
+              />
             </div>
           </GridListItem>
         ))}

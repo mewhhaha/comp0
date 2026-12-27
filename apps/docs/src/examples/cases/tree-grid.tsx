@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import {
   TreeGrid,
   TreeGridCell,
@@ -93,7 +94,7 @@ export function Example() {
                   key={file.value}
                   value={file.value}
                   parentValue={file.parentValue}
-                  className="cursor-pointer border-b border-zinc-950/5 text-zinc-800 last:border-0 data-selected:bg-zinc-100 dark:border-white/5 dark:text-zinc-100 dark:data-selected:bg-zinc-800/40"
+                  className="group cursor-pointer border-b border-zinc-950/5 text-zinc-800 last:border-0 data-selected:bg-zinc-100 dark:border-white/5 dark:text-zinc-100 dark:data-selected:bg-zinc-800/40"
                 >
                   <TreeGridCell
                     className="outline-zinc-900 focus-visible:outline-2 dark:outline-zinc-100"
@@ -104,7 +105,11 @@ export function Example() {
                         {chevron}
                       </span>
                       <span aria-hidden="true">{isFolder ? "📁" : "📄"}</span>
-                      {file.name}
+                      <span className="flex-1">{file.name}</span>
+                      <CheckIcon
+                        className="invisible size-4 shrink-0 group-data-selected:visible"
+                        aria-hidden="true"
+                      />
                     </span>
                   </TreeGridCell>
                   <TreeGridCell className="px-2 py-1.5 text-zinc-600 outline-zinc-900 focus-visible:outline-2 dark:text-zinc-400 dark:outline-zinc-100">

@@ -1,5 +1,6 @@
 import { Portraits } from "../portraits.js";
 import { useState } from "react";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import {
   Autocomplete,
   AutocompleteEmpty,
@@ -65,17 +66,21 @@ export function Example() {
           {contacts.map((contact) => (
             <ListBoxOption
               key={contact.email}
-              className="cursor-pointer rounded-md px-2 py-2.5 text-base text-zinc-800 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-800 data-selected:bg-zinc-100 data-selected:text-zinc-800 sm:py-1.5 sm:text-sm dark:text-zinc-100 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-100 dark:data-selected:bg-zinc-800 dark:data-selected:text-zinc-100"
+              className="group flex cursor-pointer items-center gap-2 rounded-md px-2 py-2.5 text-base text-zinc-800 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-800 data-selected:bg-zinc-100 data-selected:text-zinc-800 sm:py-1.5 sm:text-sm dark:text-zinc-100 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-100 dark:data-selected:bg-zinc-800 dark:data-selected:text-zinc-100"
               textValue={`${contact.name} ${contact.email}`}
               value={contact.email}
             >
-              <span className="float-left mr-2 mt-1">
-                <Portraits names={[contact.name]} size={30} />
+              <Portraits names={[contact.name]} size={30} />
+              <span className="min-w-0 flex-1">
+                <span className="block">{contact.name}</span>
+                <span className="block text-sm text-zinc-600 dark:text-zinc-400">
+                  {contact.email}
+                </span>
               </span>
-              <span className="block">{contact.name}</span>
-              <span className="block text-sm text-zinc-600 dark:text-zinc-400">
-                {contact.email}
-              </span>
+              <CheckIcon
+                className="invisible size-4 shrink-0 group-data-selected:visible"
+                aria-hidden="true"
+              />
             </ListBoxOption>
           ))}
         </ListBox>

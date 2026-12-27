@@ -3,8 +3,8 @@ import axe from "axe-core";
 import { componentSlugs, visitExample } from "./wcag.js";
 
 // What the docs' own styling decides and the other sweeps leave out: 1.4.11 for the edges of
-// form controls, for the selected option in a row and for focus rings in the live examples and
-// the docs shell, in light and dark mode, and axe's WCAG rules on the pages outside
+// form controls, for what is selected and for focus rings in the live examples and the docs
+// shell, in light and dark mode, what is selected in forced colors too, and axe's WCAG rules on the pages outside
 // /components/<slug>. Runs in Chromium only.
 
 const slugs = componentSlugs.filter(
@@ -94,10 +94,11 @@ function helpers() {
     found.push(contrast(style.backgroundColor, outside));
     return Math.max(0, ...found);
   };
-  Object.assign(window, { docsVisual: { edge, name } });
+  Object.assign(window, { docsVisual: { contrast, edge, name } });
 }
 
 type Visual = {
+  contrast: (color: string, element: Element | null) => number;
   edge: (element: Element, options?: { ringsOnly?: boolean }) => number;
   name: (element: Element) => string;
 };
@@ -223,6 +224,9 @@ const looks = [
   { colorScheme: "light", forcedColors: "active" },
 ] as const;
 
+const inLook = (look: (typeof looks)[number]) =>
+  look.forcedColors === "active" ? "forced colors" : look.colorScheme;
+
 /** Options of a row whose look does not say whether they are selected. */
 function faintSelection(options: Element[]) {
   const { edge, name } = (window as unknown as { docsVisual: Visual }).docsVisual;
@@ -249,9 +253,8 @@ for (const { slug, role, other } of rows) {
       await expect(chosen).toHaveCount(1);
       for (const look of looks) {
         await page.emulateMedia(look);
-        const scheme = look.forcedColors === "active" ? "forced colors" : look.colorScheme;
         for (const finding of await options.evaluateAll(faintSelection))
-          findings.push(`${scheme}, ${when}: ${finding}`);
+          findings.push(`${inLook(look)}, ${when}: ${finding}`);
       }
     };
     await check("at first");
@@ -260,6 +263,117 @@ for (const { slug, role, other } of rows) {
     await example.getByText(other, { exact: true }).click();
     await expect(chosen.and(next)).toHaveCount(1);
     await check("after a change");
+    expect(findings).toEqual([]);
+  });
+}
+
+// Rows with a pale fill, which a check mark shows as selected. `text` selects another row.
+const marked = [
+  { slug: "grid-list", title: "basic", at: 0, row: "row", text: "photos.zip" },
+  { slug: "grid-list", title: "reorder", at: 1, row: "row", text: "photos.zip" },
+  { slug: "grid-list", title: "files", at: 4, row: "row", text: "Figma · Updated yesterday" },
+  { slug: "tree", title: "basic", at: 0, row: "treeitem", text: "index.ts" },
+  { slug: "tree", title: "activity", at: 1, row: "treeitem", text: "Publish release" },
+  { slug: "tree-grid", title: "basic", at: 0, row: "row", text: "README.md" },
+  { slug: "autocomplete", title: "basic", at: 0, row: "option", text: "Tokyo" },
+  { slug: "autocomplete", title: "recipients", at: 2, row: "option", text: "diego@example.com" },
+] as const;
+
+/** Rows whose check mark is missing, faint, or shown while they are not selected. */
+function faintMarks(rows: Element[], role: string) {
+  const { contrast, name } = (window as unknown as { docsVisual: Visual }).docsVisual;
+  return rows.flatMap((row) => {
+    // A tree item holds its children too: only its own mark counts.
+    const mark = [...row.querySelectorAll("svg.invisible[aria-hidden=true]")].find(
+      (icon) => icon.closest(`[role=${role}]`) === row,
+    );
+    if (!mark) return [`${name(row)}: no check mark`];
+    const { color, visibility } = getComputedStyle(mark);
+    const shown = visibility === "visible";
+    if (shown !== row.matches("[data-selected]")) return [`${name(row)}: mark ${visibility}`];
+    const best = contrast(color, mark);
+    return shown && best < 3 ? [`${name(row)}: mark ${best.toFixed(2)}:1, needs 3:1`] : [];
+  });
+}
+
+for (const { slug, title, at, row, text } of marked) {
+  test(`${slug} (${title}): a check mark shows the selected row`, async ({ page }) => {
+    await visitExample(page, slug);
+    await settle(page);
+    const example = page.locator(".docs-example").nth(at);
+    const rows = example.locator(`[role=${row}]:not(thead *)`);
+    await example.getByText(text).first().click();
+    const chosen = rows.and(page.locator("[data-selected]"));
+    await expect(chosen).toHaveCount(1);
+    await expect(chosen).toContainText(text);
+    const findings: string[] = [];
+    for (const look of looks) {
+      await page.emulateMedia(look);
+      for (const finding of await rows.evaluateAll(faintMarks, row))
+        findings.push(`${inLook(look)}: ${finding}`);
+    }
+    expect(findings).toEqual([]);
+  });
+}
+
+// Examples that fill what is selected. In a range, that is its first and last day.
+const filled = [
+  { slug: "toggle-button", item: "button", on: "[data-selected]" },
+  { slug: "toolbar", item: "button", on: "[data-selected]" },
+  { slug: "pagination", item: "button", on: "[data-current]" },
+  { slug: "calendar", item: "td button", on: "[data-selected]" },
+  { slug: "date-picker", item: "td button", on: "[data-selected]" },
+  { slug: "month-picker", item: "td button", on: "[data-selected]" },
+  { slug: "week-picker", item: "td button", on: "[data-selected]" },
+  { slug: "year-picker", item: "td button", on: "[data-selected]" },
+  { slug: "range-calendar", item: "td", on: "[data-range-start], [data-range-end]" },
+  { slug: "date-range-picker", item: "td", on: "[data-range-start], [data-range-end]" },
+] as const;
+
+/** Items whose fill does not say whether they are selected, or hides their own text. */
+function faintFills(items: Element[], on: string) {
+  const { contrast, edge, name } = (window as unknown as { docsVisual: Visual }).docsVisual;
+  const forced = matchMedia("(forced-colors: active)").matches;
+  return items.flatMap((item) => {
+    const fill = contrast(getComputedStyle(item).backgroundColor, item.parentElement);
+    if (item.matches(on)) {
+      const text = item.querySelector("button") ?? item;
+      const ink = contrast(getComputedStyle(text).color, item);
+      if (fill < 3) return [`${name(item)}: selected, fill ${fill.toFixed(2)}:1, needs 3:1`];
+      return ink < 4.5 ? [`${name(item)}: text ${ink.toFixed(2)}:1, needs 4.5:1`] : [];
+    }
+    if (fill >= 3) return [`${name(item)}: not selected, but filled`];
+    // The pale fill of the days between is gone in forced colors, so an outline shows them.
+    const between = item.matches("td[data-in-range]");
+    return forced && between && edge(item) < 3 ? [`${name(item)}: in the range, no outline`] : [];
+  });
+}
+
+for (const { slug, item, on } of filled) {
+  test(`${slug}: the fill shows what is selected`, async ({ page }) => {
+    await visitExample(page, slug);
+    await settle(page);
+    const findings: string[] = [];
+    for (const example of await page.locator(".docs-example").all()) {
+      const opener = example.locator("button[aria-haspopup]").first();
+      const hasOpener = (await opener.count()) > 0;
+      if (hasOpener) await opener.click();
+      const items = example.locator(item).filter({ visible: true });
+      await expect(items.first()).toBeVisible();
+      const chosen = items.and(page.locator(on));
+      // One picker starts empty. Picking closes it.
+      if ((await chosen.count()) === 0) {
+        await items.and(page.locator(":enabled")).first().click();
+        await opener.click();
+      }
+      await expect(chosen.first()).toBeVisible();
+      for (const look of looks) {
+        await page.emulateMedia(look);
+        for (const finding of await items.evaluateAll(faintFills, on))
+          findings.push(`${inLook(look)}: ${finding}`);
+      }
+      if (hasOpener) await page.keyboard.press("Escape");
+    }
     expect(findings).toEqual([]);
   });
 }
