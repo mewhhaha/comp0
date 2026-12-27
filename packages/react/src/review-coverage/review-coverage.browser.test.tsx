@@ -110,6 +110,59 @@ it("goes to the first place that was not seen", async () => {
   expect(page.getByTestId("scroller").element().scrollTop).toBe(400);
 });
 
+it("keeps focus on the Next button when the last part is seen", async () => {
+  const onClick = vi.fn();
+  render(
+    <ReviewCoverage revisions={{ note: "1" }}>
+      <ReviewCoverageNext onClick={onClick}>Next unseen</ReviewCoverageNext>
+      <ReviewCoverageSection value="note" aria-label="Note" dwell={dwell} style={{ height: 50 }} />
+      <button type="button">After</button>
+    </ReviewCoverage>,
+  );
+  const next = page.getByRole("button", { name: "Next unseen" });
+  act(() => next.element().focus());
+  await expect.element(section("Note")).toHaveAttribute("data-coverage", "seen");
+  await expect.element(next).toHaveFocus();
+  await expect.element(next).toHaveAttribute("aria-disabled", "true");
+  await userEvent.keyboard("{Enter}");
+  expect(onClick).not.toHaveBeenCalled();
+  await expect.element(next).toHaveFocus();
+
+  await userEvent.keyboard("{Tab}");
+  await expect.element(page.getByRole("button", { name: "After" })).toHaveFocus();
+  expect((next.element() as HTMLButtonElement).disabled).toBe(true);
+});
+
+it("keeps the disabled state the app gives the Next button", async () => {
+  render(
+    <ReviewCoverage revisions={{ note: "1" }}>
+      <ReviewCoverageNext aria-disabled="true" data-disabled="">
+        Next unseen
+      </ReviewCoverageNext>
+    </ReviewCoverage>,
+  );
+  const next = page.getByRole("button", { name: "Next unseen" });
+  await expect.element(next).toHaveAttribute("aria-disabled", "true");
+  await expect.element(next).toHaveAttribute("data-disabled");
+});
+
+it("disables the Next button when the app's onFocus sends focus elsewhere", async () => {
+  render(
+    <ReviewCoverage revisions={{ note: "1" }}>
+      <ReviewCoverageNext onFocus={() => page.getByRole("textbox").element().focus()}>
+        Next unseen
+      </ReviewCoverageNext>
+      <input aria-label="Search" />
+      <ReviewCoverageSection value="note" aria-label="Note" dwell={dwell} style={{ height: 50 }} />
+    </ReviewCoverage>,
+  );
+  const next = page.getByRole("button", { name: "Next unseen" });
+  act(() => next.element().focus());
+  await expect.element(section("Note")).toHaveAttribute("data-coverage", "seen");
+  // Not only aria-disabled, which is for a button that still has focus.
+  await expect.poll(() => (next.element() as HTMLButtonElement).disabled).toBe(true);
+});
+
 /** A second of silence. */
 function silence() {
   const samples = 8000;
