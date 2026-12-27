@@ -9,18 +9,9 @@ function modalAround(element: Element | null) {
 
 /** Whether focus is on nothing in particular: the page body, or no element at all. */
 export function isFocusLost({ activeElement, body }: Document) {
-  return !activeElement || activeElement === body;
-}
-
-/**
- * Whether focus still belongs to `element`, which may be gone from the screen: it is there, it
- * went nowhere, or it is in a modal dialog opened from there, such as a confirmation.
- */
-export function isFocusLeftBy(element: Element) {
-  const { activeElement } = element.ownerDocument;
-  if (activeElement === element || isFocusLost(element.ownerDocument)) return true;
-  const modal = modalAround(activeElement);
-  return modal !== null && !modal.contains(element);
+  if (!activeElement || activeElement === body) return true;
+  // The browser takes focus off an element of a closed dialog only when it next renders.
+  return activeElement.closest("dialog")?.matches(":not([open], :popover-open)") ?? false;
 }
 
 /**
@@ -31,10 +22,27 @@ export function isFocusLeftBy(element: Element) {
  */
 export function useHeldFocus() {
   const heldRef = useRef<HTMLElement | null>(null);
+  // The dialog the element was in, since a removed element can no longer tell.
+  const modalRef = useRef<HTMLDialogElement | null>(null);
   return {
     heldRef,
+    /**
+     * Whether focus still belongs to the held element, which may be gone from the screen: it is
+     * there, it went nowhere, or it is in a modal dialog opened from there, such as a
+     * confirmation.
+     */
+    isStillHeld() {
+      const element = heldRef.current;
+      if (!element) return false;
+      const { activeElement } = element.ownerDocument;
+      if (activeElement === element || isFocusLost(element.ownerDocument)) return true;
+      const modal = modalAround(activeElement);
+      if (!modal) return false;
+      return !modal.contains(element) && !modal.contains(modalRef.current);
+    },
     onFocus(event: FocusEvent<HTMLElement>) {
       heldRef.current = event.target;
+      modalRef.current = modalAround(event.target);
     },
     onBlur(event: FocusEvent<HTMLElement>) {
       const element = event.target;
@@ -67,7 +75,6 @@ export function focusBehindDialog(focus: () => void) {
   dialog.addEventListener(
     "close",
     () => {
-      // The browser takes focus off an element of the closed dialog only when it next renders.
       if (isFocusLost(document) || dialog.contains(document.activeElement)) focus();
     },
     { once: true },
@@ -84,8 +91,9 @@ export function focusBehindDialog(focus: () => void) {
  * Pass `hidden` for a part that can also leave by hiding while it stays in the page.
  */
 export function useFocusHandoff(next: () => void, hidden = false) {
-  const { heldRef, onFocus, onBlur } = useHeldFocus();
+  const { heldRef, isStillHeld, onFocus, onBlur } = useHeldFocus();
   const handOff = useEventCallback(next);
+  const stillHeld = useEventCallback(isStillHeld);
 
   useLayoutEffect(() => {
     // Waits for the rest of the commit, so `next` sees what replaced the part.
@@ -94,14 +102,14 @@ export function useFocusHandoff(next: () => void, hidden = false) {
       if (!element) return;
       queueMicrotask(() => {
         if (element.isConnected && !element.closest("[hidden]")) return;
-        if (heldRef.current !== element || !isFocusLeftBy(element)) return;
+        if (heldRef.current !== element || !stillHeld()) return;
         heldRef.current = null;
         handOff();
       });
     };
     if (hidden) leave();
     return leave;
-  }, [handOff, heldRef, hidden]);
+  }, [handOff, heldRef, hidden, stillHeld]);
 
   return { onFocus, onBlur };
 }

@@ -2,12 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useControllableState, useEventCallback } from "@comp0/core";
 import { mayMoveFocus, useBusy } from "../internal/busy.js";
 import { useWarnOnce } from "../internal/dev.js";
-import {
-  focusBehindDialog,
-  isFocusLeftBy,
-  isFocusLost,
-  useHeldFocus,
-} from "../internal/focus-handoff.js";
+import { focusBehindDialog, isFocusLost, useHeldFocus } from "../internal/focus-handoff.js";
 import { sameOrder } from "../internal/same-order.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import {
@@ -71,7 +66,7 @@ export function ViewStack<T extends string = string>({
     );
   }
 
-  const { heldRef, onFocus, onBlur } = useHeldFocus();
+  const { heldRef, isStillHeld, onFocus, onBlur } = useHeldFocus();
   const focused = useRef(current);
   // The view a trigger or back button asked for, and what had focus then. The owner may apply it
   // later, or never.
@@ -104,7 +99,7 @@ export function ViewStack<T extends string = string>({
     awaited.current = null;
     // Focus went with the view that left, whoever changed the path (the browser's back button, a
     // form that moved on). Focus the user has put anywhere else stays there.
-    const lost = heldRef.current !== null && isFocusLeftBy(heldRef.current);
+    const lost = isStillHeld();
     if (current === undefined || !(requested || (lost && mayMoveFocus(busy)))) return;
     heldRef.current = null;
     if (document.getElementById(viewId(baseId, current))) focusBehindDialog(enterCurrent);
