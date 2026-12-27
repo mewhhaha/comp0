@@ -112,7 +112,7 @@ export function Example() {
                 {labels[file.status]}
               </UploadListState>
               <UploadListProgress className="mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
-                <div className="h-full origin-left scale-x-(--comp0-progress-value) bg-teal-600 transition-transform motion-reduce:transition-none rtl:origin-right dark:bg-teal-400" />
+                <div className="h-full origin-left scale-x-(--comp0-progress-value) bg-teal-700 transition-transform motion-reduce:transition-none rtl:origin-right dark:bg-teal-400" />
               </UploadListProgress>
             </div>
             <div className="flex gap-1">

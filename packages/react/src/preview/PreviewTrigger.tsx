@@ -48,10 +48,13 @@ export function PreviewTrigger({
       }}
       onPointerEnter={(event: PointerEvent<HTMLAnchorElement>) => {
         onPointerEnter?.(event);
-        if (!event.defaultPrevented) preview.scheduleOpen();
+        if (event.defaultPrevented) return;
+        preview.setPointerOn(event.currentTarget);
+        preview.scheduleOpen();
       }}
       onPointerLeave={(event: PointerEvent<HTMLAnchorElement>) => {
         onPointerLeave?.(event);
+        preview.setPointerOn(null);
         if (!event.defaultPrevented) preview.scheduleClose();
       }}
     />

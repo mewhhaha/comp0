@@ -1,4 +1,10 @@
-import { type ComponentProps, type DragEvent, type KeyboardEvent } from "react";
+import {
+  useRef,
+  type ComponentProps,
+  type DragEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
@@ -16,7 +22,8 @@ import {
   useOptionalGridListReorderGroupContext,
 } from "./grid-list-shared.js";
 import { useGridListKeyboard } from "./useGridListKeyboard.js";
-import { useGridListReorder } from "./useGridListReorder.js";
+import { useGridListPlacing } from "./useGridListPlacing.js";
+import { canMoveRow, useGridListReorder } from "./useGridListReorder.js";
 import { useGridListRows } from "./useGridListRows.js";
 
 type SingleGridListProps<T extends string> = {
@@ -63,6 +70,7 @@ export function GridList<T extends string = string>({
   onKeyDown,
   onFocus,
   onBlur,
+  onClick,
   onReorder,
   children,
   ref,
@@ -107,8 +115,15 @@ export function GridList<T extends string = string>({
     registerList(name, element);
     return () => unregisterList(name, element);
   };
-  const composedRef = useComposedRefs(listRef, ref);
+  const element = useRef<HTMLDivElement | null>(null);
+  const composedRef = useComposedRefs(element, listRef, ref);
   const local = useGridListReorder({ collection, onReorder, canReorder, refocusAfterReorder });
+  useGridListPlacing({
+    placing: Boolean(local.dnd?.placing),
+    movable: () => canMoveRow(collection, local.dnd?.dragValue),
+    lists: () => [element.current],
+    cancel: () => local.dnd?.cancelKeyboardMove(),
+  });
 
   let dnd = local.dnd;
   let dropPreviewLabel = local.dropPreviewLabel;
@@ -175,9 +190,22 @@ export function GridList<T extends string = string>({
             event.preventDefault();
             dnd.commitDrop();
           }}
+          onClick={(event: MouseEvent<HTMLDivElement>) => {
+            onClick?.(event);
+            // A click on the list itself, past its rows, places the row at the end.
+            if (event.defaultPrevented || event.target !== event.currentTarget) return;
+            if (dnd?.placing) dnd.place(null);
+          }}
           onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
             onKeyDown?.(event);
-            if (!event.defaultPrevented) handleKeyDown(event);
+            if (event.defaultPrevented) return;
+            if (dnd?.placing && event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              dnd.cancelKeyboardMove();
+              return;
+            }
+            handleKeyDown(event);
           }}
         >
           {children}

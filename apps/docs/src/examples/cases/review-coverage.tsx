@@ -69,7 +69,7 @@ export function Example() {
           <span className="block h-full w-[calc(var(--comp0-meter-value)*100%)] rounded-full bg-teal-700 transition-[width] motion-reduce:transition-none dark:bg-teal-400" />
         </Meter>
         <span className="tabular-nums">{percent}% seen by you</span>
-        <ReviewCoverageNext className="min-h-10 rounded-lg border border-zinc-950/15 bg-white px-3 font-medium text-zinc-950 shadow-xs outline-offset-2 outline-zinc-500 hover:bg-zinc-50 focus-visible:outline-2 disabled:opacity-50 dark:border-white/15 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800">
+        <ReviewCoverageNext className="min-h-10 rounded-lg border border-zinc-950/15 bg-white px-3 font-medium text-zinc-950 shadow-xs outline-offset-2 outline-zinc-500 hover:bg-zinc-50 focus-visible:outline-2 disabled:opacity-50 aria-disabled:opacity-50 dark:border-white/15 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800">
           Next unseen
         </ReviewCoverageNext>
       </div>

@@ -38,7 +38,7 @@ export function Example() {
               {typeof entry === "number" && (
                 <PaginationPage
                   value={entry}
-                  className="h-9 w-6 min-[375px]:w-7 sm:w-9 rounded-md text-sm hover:bg-zinc-100 data-current:bg-zinc-900 data-current:text-white dark:hover:bg-zinc-800 dark:data-current:bg-zinc-100 dark:data-current:text-zinc-950"
+                  className="h-9 w-6 min-[375px]:w-7 sm:w-9 rounded-md text-sm hover:bg-zinc-100 data-current:bg-zinc-900 data-current:text-white dark:hover:bg-zinc-800 dark:data-current:bg-zinc-100 dark:data-current:text-zinc-950 forced-colors:data-current:bg-[Highlight] forced-colors:data-current:text-[HighlightText] forced-colors:data-current:forced-color-adjust-none"
                 >
                   {entry}
                 </PaginationPage>

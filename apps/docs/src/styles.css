@@ -534,6 +534,30 @@ body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href=
       &[data-checked]::after {
         @apply start-5;
       }
+      @media (forced-colors: active) {
+        &::before,
+        &::after {
+          color: CanvasText;
+          forced-color-adjust: none;
+        }
+        &[data-checked]::before {
+          background: currentColor;
+          color: Highlight;
+        }
+        &[data-checked]::after {
+          background: HighlightText;
+        }
+        &[data-disabled] {
+          color: GrayText;
+          &::before,
+          &::after {
+            color: GrayText;
+          }
+          &[data-checked]::after {
+            background: Canvas;
+          }
+        }
+      }
     }
     label,
     legend {

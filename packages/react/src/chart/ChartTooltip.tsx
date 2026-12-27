@@ -66,9 +66,22 @@ export function ChartTooltip({
     const dismiss = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") interaction.dismissActive();
     };
+    const follow = (event: globalThis.PointerEvent) =>
+      interaction.pointerMoved({ x: event.clientX, y: event.clientY });
     ownerDocument.addEventListener("keydown", dismiss, true);
-    return () => ownerDocument.removeEventListener("keydown", dismiss, true);
+    ownerDocument.addEventListener("pointermove", follow, true);
+    const page = ownerDocument.documentElement;
+    page.addEventListener("pointerleave", interaction.pointerLeft);
+    return () => {
+      ownerDocument.removeEventListener("keydown", dismiss, true);
+      ownerDocument.removeEventListener("pointermove", follow, true);
+      page.removeEventListener("pointerleave", interaction.pointerLeft);
+    };
   }, [interaction, open]);
+  useEffect(() => {
+    interaction.setSurface(surfaceRef.current);
+    return () => interaction.setSurface(null);
+  });
 
   let content: ReactNode;
   if (activeDetails) {

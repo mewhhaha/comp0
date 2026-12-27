@@ -94,7 +94,7 @@ function Group({ value }: { value?: string }) {
       className="grid gap-2 rounded-xl border border-zinc-950/10 bg-white p-3 data-nested:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:data-nested:bg-zinc-800"
     >
       <div className="flex items-center gap-2">
-        <FilterBuilderMatch className="min-h-10 rounded-lg border border-zinc-950/15 bg-white px-2 dark:border-white/15 dark:bg-zinc-900" />
+        <FilterBuilderMatch className="min-h-10 rounded-lg border border-zinc-500 bg-white px-2 dark:bg-zinc-900" />
         <span>of these match</span>
       </div>
       <FilterBuilderItems>
@@ -105,9 +105,9 @@ function Group({ value }: { value?: string }) {
               value={item.id}
               className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]"
             >
-              <FilterBuilderField className="min-h-10 w-full min-w-0 rounded-lg border border-zinc-950/15 bg-white px-2 dark:border-white/15 dark:bg-zinc-900" />
-              <FilterBuilderOperator className="min-h-10 w-full min-w-0 rounded-lg border border-zinc-950/15 bg-white px-2 dark:border-white/15 dark:bg-zinc-900" />
-              <FilterBuilderValue className="col-span-2 row-start-2 min-h-10 w-full min-w-0 rounded-lg border border-zinc-950/15 bg-white px-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 dark:border-white/15 dark:bg-zinc-900" />
+              <FilterBuilderField className="min-h-10 w-full min-w-0 rounded-lg border border-zinc-500 bg-white px-2 dark:bg-zinc-900" />
+              <FilterBuilderOperator className="min-h-10 w-full min-w-0 rounded-lg border border-zinc-500 bg-white px-2 dark:bg-zinc-900" />
+              <FilterBuilderValue className="col-span-2 row-start-2 min-h-10 w-full min-w-0 rounded-lg border border-zinc-500 bg-white px-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 dark:bg-zinc-900" />
               <FilterBuilderRemove
                 aria-label="Remove condition"
                 className="col-start-3 row-start-1 grid size-10 place-items-center rounded-lg text-zinc-700 hover:bg-zinc-100 sm:col-start-4 dark:text-zinc-300 dark:hover:bg-zinc-700"

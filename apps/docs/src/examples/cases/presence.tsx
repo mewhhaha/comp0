@@ -66,10 +66,10 @@ export function Example() {
       <Switch
         checked={announce}
         onChange={setAnnounce}
-        className="group flex min-h-8 cursor-pointer items-center gap-2.5 text-sm font-medium"
+        className="group flex min-h-8 cursor-pointer items-center gap-2.5 text-sm font-medium forced-colors:data-disabled:text-[GrayText]"
       >
-        <span className="h-5 w-9 shrink-0 rounded-full bg-zinc-200 p-0.5 ring-2 ring-transparent transition-colors group-data-checked:bg-zinc-900 group-data-focus-visible:ring-zinc-500 motion-reduce:transition-none dark:bg-zinc-700 dark:group-data-checked:bg-zinc-100">
-          <span className="block size-4 rounded-full bg-white shadow-sm transition-transform group-data-checked:translate-x-4 motion-reduce:transition-none dark:group-data-checked:bg-zinc-900" />
+        <span className="h-5 w-9 shrink-0 rounded-full bg-zinc-500 p-0.5 ring-2 ring-transparent transition-colors group-data-checked:bg-zinc-900 group-data-focus-visible:ring-zinc-500 motion-reduce:transition-none dark:bg-zinc-500 dark:group-data-checked:bg-zinc-100 forced-colors:border forced-colors:border-current forced-colors:p-px forced-colors:text-[CanvasText] forced-colors:ring-0 forced-colors:forced-color-adjust-none forced-colors:bg-[Canvas] forced-colors:group-data-checked:bg-current forced-colors:group-data-checked:text-[Highlight] forced-colors:group-data-disabled:text-[GrayText] forced-colors:group-data-focus-visible:outline-2 forced-colors:group-data-focus-visible:outline-offset-2 forced-colors:group-data-focus-visible:outline-[CanvasText]">
+          <span className="block size-4 rounded-full bg-white shadow-sm transition-transform group-data-checked:translate-x-4 motion-reduce:transition-none dark:group-data-checked:bg-zinc-900 forced-colors:bg-current forced-colors:group-data-checked:bg-[HighlightText] forced-colors:group-data-disabled:group-data-checked:bg-[Canvas]" />
         </span>
         Announce who joins and leaves
       </Switch>

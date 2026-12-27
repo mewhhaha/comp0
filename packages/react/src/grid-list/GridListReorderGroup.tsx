@@ -13,6 +13,7 @@ import {
 import { useGridListGroupRegistry } from "./useGridListGroupRegistry.js";
 import { useGridListGroupSession } from "./useGridListGroupSession.js";
 import { useGridListMoveTransaction } from "./useGridListMoveTransaction.js";
+import { useGridListPlacing } from "./useGridListPlacing.js";
 
 export type { GridListMove, GridListOrder } from "./grid-list-shared.js";
 
@@ -50,6 +51,12 @@ export function GridListReorderGroup({
     registry,
     transaction,
     announce: setAnnouncement,
+  });
+  useGridListPlacing({
+    placing: Boolean(session.source?.placing),
+    movable: session.canPlace,
+    lists: registry.listElements,
+    cancel: session.cancelKeyboardMove,
   });
 
   const hasList = (name: string) => Object.hasOwn(value, name);
@@ -91,6 +98,8 @@ export function GridListReorderGroup({
     retargetKeyboardMove: session.retargetKeyboardMove,
     commitKeyboardMove: session.commitKeyboardMove,
     cancelKeyboardMove: session.cancelKeyboardMove,
+    startPlacing: session.startPlacing,
+    place: session.place,
     moveWithin: session.moveWithin,
   };
 
