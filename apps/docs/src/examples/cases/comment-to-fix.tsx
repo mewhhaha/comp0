@@ -161,7 +161,7 @@ function Fix({ spot, thread, poster, onUpdate }: FixProps) {
                     status={status}
                     className="group/step flex items-center gap-2 data-[status=running]:text-zinc-950 dark:data-[status=running]:text-white"
                   >
-                    <span className="grid size-4 place-items-center rounded-full border border-zinc-400 group-data-[status=complete]/step:border-teal-700 group-data-[status=complete]/step:bg-teal-700 group-data-[status=running]/step:border-teal-700 motion-safe:group-data-[status=running]/step:animate-pulse dark:border-zinc-500">
+                    <span className="grid size-4 place-items-center rounded-full border border-zinc-500 group-data-[status=complete]/step:border-teal-700 group-data-[status=complete]/step:bg-teal-700 group-data-[status=running]/step:border-teal-700 motion-safe:group-data-[status=running]/step:animate-pulse">
                       {status === "complete" && <CheckIcon className="size-3 text-white" />}
                     </span>
                     {label}
@@ -207,7 +207,7 @@ function Fix({ spot, thread, poster, onUpdate }: FixProps) {
               <ComposerInput
                 aria-label="What should change?"
                 placeholder="Not quite? Say why"
-                className="min-h-10 min-w-0 flex-1 resize-none rounded-lg border border-zinc-950/15 bg-transparent px-3 py-2 text-base text-zinc-950 outline-zinc-500 field-sizing-content placeholder:text-zinc-500 focus-visible:outline-2 sm:text-sm dark:border-white/20 dark:text-white dark:placeholder:text-zinc-400"
+                className="min-h-10 min-w-0 flex-1 resize-none rounded-lg border border-zinc-500 bg-transparent px-3 py-2 text-base text-zinc-950 outline-zinc-500 field-sizing-content placeholder:text-zinc-500 focus-visible:outline-2 sm:text-sm dark:text-white dark:placeholder:text-zinc-400"
               />
               <ComposerSend className="min-h-10 shrink-0 rounded-lg border border-zinc-950/15 bg-white px-3 font-medium text-zinc-950 shadow-xs outline-offset-2 outline-zinc-500 hover:bg-zinc-50 focus-visible:outline-2 disabled:opacity-50 dark:border-white/15 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800">
                 Send back

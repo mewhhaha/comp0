@@ -191,7 +191,7 @@ export function Example() {
                 type={open.start.includes("T") ? "datetime-local" : "date"}
                 max={edge === "start" ? open.end : undefined}
                 min={edge === "end" ? open.start : undefined}
-                className="min-h-10 rounded-lg border border-zinc-950/15 bg-white px-2 dark:border-white/15 dark:bg-zinc-900"
+                className="min-h-10 rounded-lg border border-zinc-500 bg-white px-2 dark:bg-zinc-900"
               />
             </TextField>
           ))}

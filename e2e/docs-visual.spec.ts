@@ -187,6 +187,30 @@ for (const slug of slugs) {
   });
 }
 
+test("comment-to-fix: the reply that opens after a fix stands out", async ({ page }) => {
+  const example = await visitExample(page, "comment-to-fix");
+  await settle(page);
+  await example.getByRole("button", { name: "Ask the AI to fix it" }).click();
+  await expect(example.getByRole("textbox", { name: "What should change?" })).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    expect(await example.evaluate(faintControls), colorScheme).toEqual([]);
+  }
+});
+
+test("upload-list: the progress bar stands out from its track", async ({ page }) => {
+  const example = await visitExample(page, "upload-list");
+  await settle(page);
+  const fill = example.getByRole("progressbar").first().locator("> *");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    const ratio = await fill.evaluate((element) =>
+      (window as unknown as { docsVisual: Visual }).docsVisual.edge(element),
+    );
+    expect(ratio, colorScheme).toBeGreaterThanOrEqual(3);
+  }
+});
+
 const pages = [
   "/",
   "/components",
