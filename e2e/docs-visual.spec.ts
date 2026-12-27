@@ -4,8 +4,8 @@ import { componentSlugs, visitExample } from "./wcag.js";
 
 // What the docs' own styling decides and the other sweeps leave out: 1.4.11 for the edges of
 // form controls, for what is selected and for focus rings in the live examples and the docs
-// shell, in light and dark mode, what is selected in forced colors too, and axe's WCAG rules on the pages outside
-// /components/<slug>. Runs in Chromium only.
+// shell, in light and dark mode, what is selected in forced colors too, and axe's WCAG rules
+// on the pages outside /components/<slug>. Runs in Chromium only.
 
 const slugs = componentSlugs.filter(
   (slug) => !process.env.VISUAL_SLUGS || process.env.VISUAL_SLUGS.split(" ").includes(slug),
@@ -224,8 +224,13 @@ const looks = [
   { colorScheme: "light", forcedColors: "active" },
 ] as const;
 
-const inLook = (look: (typeof looks)[number]) =>
-  look.forcedColors === "active" ? "forced colors" : look.colorScheme;
+/** The looks above, and forced colors with a dark palette. */
+const everyLook = [...looks, { colorScheme: "dark", forcedColors: "active" }] as const;
+
+const inLook = ({ colorScheme, forcedColors }: (typeof everyLook)[number]) => {
+  if (forcedColors === "none") return colorScheme;
+  return colorScheme === "dark" ? "forced colors, dark" : "forced colors";
+};
 
 /** Options of a row whose look does not say whether they are selected. */
 function faintSelection(options: Element[]) {
@@ -373,6 +378,152 @@ for (const { slug, item, on } of filled) {
           findings.push(`${inLook(look)}: ${finding}`);
       }
       if (hasOpener) await page.keyboard.press("Escape");
+    }
+    expect(findings).toEqual([]);
+  });
+}
+
+/** Tags whose text or remove button is hard to read. */
+function faintTags(tags: Element[]) {
+  const { contrast, name } = (window as unknown as { docsVisual: Visual }).docsVisual;
+  return tags.flatMap((tag) => {
+    const button = tag.querySelector("button")!;
+    const { color, opacity } = getComputedStyle(button);
+    const text = contrast(getComputedStyle(tag.querySelector("span")!).color, tag);
+    const icon = contrast(
+      `color-mix(in srgb, ${color} ${Number(opacity) * 100}%, transparent)`,
+      tag,
+    );
+    return [
+      ...(text < 4.5 ? [`${name(tag)}: text ${text.toFixed(2)}:1, needs 4.5:1`] : []),
+      ...(icon < 3 ? [`${name(tag)}: remove button ${icon.toFixed(2)}:1, needs 3:1`] : []),
+    ];
+  });
+}
+
+const ring = (element: Element) =>
+  (window as unknown as { docsVisual: Visual }).docsVisual.edge(element, { ringsOnly: true });
+
+test("tag-group: selected tags stand out from the others", async ({ page }) => {
+  const example = await visitExample(page, "tag-group");
+  await settle(page);
+  const tags = example.getByRole("row");
+  const news = tags.filter({ hasText: "news" });
+  const sports = tags.filter({ hasText: "sports" });
+  const findings: string[] = [];
+  const check = async (when: string) => {
+    for (const look of everyLook) {
+      await page.emulateMedia(look);
+      for (const finding of [
+        ...(await tags.evaluateAll(faintFills, "[data-selected]")),
+        ...(await tags.evaluateAll(faintTags)),
+      ])
+        findings.push(`${inLook(look)}, ${when}: ${finding}`);
+    }
+  };
+  await expect(news).toHaveAttribute("aria-selected", "true");
+  await expect(sports).toHaveAttribute("aria-selected", "false");
+  await check("at first");
+  await news.getByText("news").click();
+  await sports.getByText("sports").click();
+  await expect(news).toHaveAttribute("aria-selected", "false");
+  await expect(sports).toHaveAttribute("aria-selected", "true");
+  await check("after a change");
+  // A key press, so that focus shows its ring.
+  await page.keyboard.press("Shift");
+  for (const [what, stop] of [
+    ["selected tag", sports],
+    ["other tag", news],
+    ["selected tag's remove button", sports.getByRole("button")],
+    ["other tag's remove button", news.getByRole("button")],
+  ] as const) {
+    await stop.focus();
+    for (const look of everyLook.filter((one) => one.forcedColors === "active")) {
+      await page.emulateMedia(look);
+      const best = await stop.evaluate(ring);
+      if (best < 3) findings.push(`${inLook(look)}: ${what}: focus ring ${best.toFixed(2)}:1`);
+    }
+  }
+  expect(findings).toEqual([]);
+});
+
+/** What is hard to see in a switch, whose track and thumb are spans or pseudo-elements. */
+function faintSwitch(
+  label: Element,
+  { disabled, focused }: Record<"disabled" | "focused", boolean>,
+) {
+  const { contrast, edge } = (window as unknown as { docsVisual: Visual }).docsVisual;
+  const track = label.querySelector("span:has(> span)");
+  const trackStyle = track ? getComputedStyle(track) : getComputedStyle(label, "::before");
+  const thumbStyle = track
+    ? getComputedStyle(track.firstElementChild!)
+    : getComputedStyle(label, "::after");
+  const probe = label.appendChild(document.createElement("i"));
+  probe.style.cssText = `forced-color-adjust: none; color: GrayText; background: ${trackStyle.backgroundColor}`;
+  const thumb = contrast(thumbStyle.backgroundColor, probe);
+  const gray = getComputedStyle(probe).color;
+  probe.remove();
+  const fill = contrast(trackStyle.backgroundColor, label);
+  const line = parseFloat(trackStyle.borderTopWidth) > 0 ? trackStyle.borderTopColor : null;
+  const outline = line ? contrast(line, label) : 0;
+  const findings: string[] = [];
+  const need = (what: string, ratio: number) => {
+    if (ratio < 3) findings.push(`${what} ${ratio.toFixed(2)}:1, needs 3:1`);
+  };
+  need("track", Math.max(fill, outline));
+  need("thumb", thumb);
+  if (focused) {
+    const options = { ringsOnly: true };
+    need("focus ring", Math.max(edge(label, options), track ? edge(track, options) : 0));
+  }
+  if (matchMedia("(forced-colors: active)").matches) {
+    // The thumb's place alone would not be enough to tell on from off.
+    const on = label.matches("[data-checked]");
+    if (fill >= 3 !== on) findings.push(on ? "on, but not filled" : "off, but filled");
+    const colors = [getComputedStyle(label).color, line, on ? gray : thumbStyle.backgroundColor];
+    if (disabled !== colors.every((color) => color === gray))
+      findings.push(disabled ? "disabled, but not gray" : "gray, but not disabled");
+  }
+  return findings;
+}
+
+for (const { title, open } of [
+  { title: "switch", open: (page: Page) => visitExample(page, "switch") },
+  { title: "presence", open: (page: Page) => visitExample(page, "presence") },
+  {
+    title: "genui listening-room",
+    async open(page: Page) {
+      await page.goto("/genui/examples/listening-room", { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Send prompt" }).click();
+      await expect(page.getByRole("button", { name: "Replay conversation" })).toBeEnabled();
+      return page.getByRole("log", { name: "Conversation" });
+    },
+  },
+]) {
+  test(`${title}: the switch shows whether it is on`, async ({ page }) => {
+    const example = await open(page);
+    await settle(page);
+    const input = example.getByRole("switch");
+    const label = example.locator("label").filter({ has: page.getByRole("switch") });
+    const findings: string[] = [];
+    const check = async (when: string, state = { disabled: false, focused: false }) => {
+      for (const look of everyLook) {
+        await page.emulateMedia(look);
+        for (const finding of await label.evaluate(faintSwitch, state))
+          findings.push(`${inLook(look)}, ${when}: ${finding}`);
+      }
+    };
+    for (const was of ["on", "off"]) {
+      await expect(input).toBeChecked({ checked: was === "on" });
+      await check(was);
+      await page.keyboard.press("Shift");
+      await input.focus();
+      await check(`${was}, focused`, { disabled: false, focused: true });
+      // No example has a disabled switch, so this sets the attribute that Switch would.
+      await label.evaluate((element) => element.toggleAttribute("data-disabled", true));
+      await check(`${was}, disabled`, { disabled: true, focused: false });
+      await label.evaluate((element) => element.toggleAttribute("data-disabled", false));
+      if (was === "on") await label.click();
     }
     expect(findings).toEqual([]);
   });
