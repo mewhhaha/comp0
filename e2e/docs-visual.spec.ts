@@ -3,8 +3,9 @@ import axe from "axe-core";
 import { componentSlugs, visitExample } from "./wcag.js";
 
 // What the docs' own styling decides and the other sweeps leave out: 1.4.11 for the edges of
-// form controls and for focus rings in the live examples and the docs shell, in light and dark
-// mode, and axe's WCAG rules on the pages outside /components/<slug>. Runs in Chromium only.
+// form controls, for the selected option in a row and for focus rings in the live examples and
+// the docs shell, in light and dark mode, and axe's WCAG rules on the pages outside
+// /components/<slug>. Runs in Chromium only.
 
 const slugs = componentSlugs.filter(
   (slug) => !process.env.VISUAL_SLUGS || process.env.VISUAL_SLUGS.split(" ").includes(slug),
@@ -210,6 +211,58 @@ test("upload-list: the progress bar stands out from its track", async ({ page })
     expect(ratio, colorScheme).toBeGreaterThanOrEqual(3);
   }
 });
+
+const rows = [
+  { slug: "tabs", role: "tab", other: "Code" },
+  { slug: "event-calendar", role: "radio", other: "Day" },
+  { slug: "media-compare", role: "radio", other: "Onion skin" },
+] as const;
+const looks = [
+  { colorScheme: "light", forcedColors: "none" },
+  { colorScheme: "dark", forcedColors: "none" },
+  { colorScheme: "light", forcedColors: "active" },
+] as const;
+
+/** Options of a row whose look does not say whether they are selected. */
+function faintSelection(options: Element[]) {
+  const { edge, name } = (window as unknown as { docsVisual: Visual }).docsVisual;
+  return options.flatMap((option) => {
+    const selected = option.matches("[aria-selected=true], :checked");
+    // A radio's look is on the label around it.
+    const box = option.closest("label") ?? option;
+    const best = edge(box);
+    // An edge that the other options have too would not tell them apart.
+    if (selected ? best >= 3 : best < 3) return [];
+    const wanted = selected ? "selected, needs 3:1" : "not selected, needs less than 3:1";
+    return [`${name(box)}: edge ${best.toFixed(2)}:1, ${wanted}`];
+  });
+}
+
+for (const { slug, role, other } of rows) {
+  test(`${slug}: the selected option stands out from the others`, async ({ page }) => {
+    const example = await visitExample(page, slug);
+    await settle(page);
+    const options = example.getByRole(role);
+    const chosen = options.and(example.locator("[aria-selected=true], :checked"));
+    const findings: string[] = [];
+    const check = async (when: string) => {
+      await expect(chosen).toHaveCount(1);
+      for (const look of looks) {
+        await page.emulateMedia(look);
+        const scheme = look.forcedColors === "active" ? "forced colors" : look.colorScheme;
+        for (const finding of await options.evaluateAll(faintSelection))
+          findings.push(`${scheme}, ${when}: ${finding}`);
+      }
+    };
+    await check("at first");
+    const next = example.getByRole(role, { name: other, exact: true });
+    // By its text: a radio's input is hidden behind its label.
+    await example.getByText(other, { exact: true }).click();
+    await expect(chosen.and(next)).toHaveCount(1);
+    await check("after a change");
+    expect(findings).toEqual([]);
+  });
+}
 
 const pages = [
   "/",

@@ -23,7 +23,7 @@ export function CompareModes({ modes, value, onChange }: CompareModesProps) {
           <Radio
             key={mode}
             value={mode}
-            className="flex min-h-9 grow cursor-pointer items-center justify-center rounded-lg px-3 text-sm font-medium text-zinc-700 outline-offset-2 hover:text-zinc-950 data-checked:bg-white data-checked:text-zinc-950 data-checked:shadow-sm data-focus-visible:outline-2 data-focus-visible:outline-teal-700 dark:text-zinc-300 dark:hover:text-white dark:data-checked:bg-zinc-700 dark:data-checked:text-white dark:data-focus-visible:outline-teal-300"
+            className="flex min-h-9 grow cursor-pointer items-center justify-center rounded-lg px-3 text-sm font-medium text-zinc-700 outline-offset-2 not-data-checked:hover:text-zinc-950 data-checked:bg-zinc-900 data-checked:text-white data-focus-visible:outline-2 data-focus-visible:outline-teal-700 dark:text-zinc-300 dark:not-data-checked:hover:text-white dark:data-checked:bg-zinc-100 dark:data-checked:text-zinc-950 dark:data-focus-visible:outline-teal-300 forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText] forced-colors:data-checked:forced-color-adjust-none"
           >
             {labels[mode]}
           </Radio>

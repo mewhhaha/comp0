@@ -9,13 +9,13 @@ export function Example() {
         className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900"
       >
         <Tab
-          className="flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-950 data-selected:bg-white data-selected:text-zinc-950 data-selected:shadow-sm dark:text-zinc-400 dark:hover:text-white dark:data-selected:bg-zinc-800 dark:data-selected:text-white"
+          className="flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-medium text-zinc-600 not-data-selected:hover:text-zinc-950 data-selected:bg-zinc-900 data-selected:text-white dark:text-zinc-400 dark:not-data-selected:hover:text-white dark:data-selected:bg-zinc-100 dark:data-selected:text-zinc-950 forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:text-[HighlightText] forced-colors:data-selected:forced-color-adjust-none"
           value="preview"
         >
           <EyeIcon aria-hidden="true" className="size-4" /> Preview
         </Tab>
         <Tab
-          className="flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-950 data-selected:bg-white data-selected:text-zinc-950 data-selected:shadow-sm dark:text-zinc-400 dark:hover:text-white dark:data-selected:bg-zinc-800 dark:data-selected:text-white"
+          className="flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-medium text-zinc-600 not-data-selected:hover:text-zinc-950 data-selected:bg-zinc-900 data-selected:text-white dark:text-zinc-400 dark:not-data-selected:hover:text-white dark:data-selected:bg-zinc-100 dark:data-selected:text-zinc-950 forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:text-[HighlightText] forced-colors:data-selected:forced-color-adjust-none"
           value="code"
         >
           <CodeBracketIcon aria-hidden="true" className="size-4" /> Code

@@ -119,7 +119,7 @@ export function Example() {
             <Radio
               key={value}
               value={value}
-              className="flex min-h-8 cursor-pointer items-center rounded-md px-3 font-medium text-zinc-700 outline-zinc-500 data-checked:bg-white data-checked:text-zinc-950 data-checked:shadow-xs data-focus-visible:outline-2 dark:text-zinc-300 dark:outline-zinc-300 dark:data-checked:bg-zinc-950 dark:data-checked:text-white"
+              className="flex min-h-8 cursor-pointer items-center rounded-md px-3 font-medium text-zinc-700 outline-offset-2 outline-zinc-500 data-checked:bg-zinc-900 data-checked:text-white data-focus-visible:outline-2 dark:text-zinc-300 dark:outline-zinc-300 dark:data-checked:bg-zinc-100 dark:data-checked:text-zinc-950 forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText] forced-colors:data-checked:forced-color-adjust-none"
             >
               {label}
             </Radio>
