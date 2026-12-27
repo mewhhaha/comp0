@@ -48,11 +48,14 @@ export function PopoverContent({
     // Escape-to-close and screen-reader context depend on focus being inside.
     initialFocus(element) {
       if (element.contains(element.ownerDocument.activeElement)) return undefined;
+      // Content may keep parts mounted but hidden, such as the covered views of a ViewStack.
+      const first = (selector: string) =>
+        [...element.querySelectorAll<HTMLElement>(selector)].find(
+          (candidate) => !candidate.closest("[hidden], [inert]"),
+        );
       return (
-        element.querySelector<HTMLElement>("[autofocus]") ??
-        element.querySelector<HTMLElement>(
-          "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])",
-        ) ??
+        first("[autofocus]") ??
+        first("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])") ??
         element
       );
     },

@@ -15,6 +15,7 @@ import {
   NavigationMenu,
   PopoverTrigger,
   RadioGroup,
+  ReviewQueue,
   Select,
   Steps,
   Tabs,
@@ -42,6 +43,7 @@ export function TypedRoots() {
       <ListBox defaultValue="basic" onChange={(value) => setText(value)} />
       <Tabs value={plan} onChange={setPlan} />
       <Steps value={plan} onChange={setPlan} />
+      <ReviewQueue values={["basic", "pro"]} value={optional} onChange={setOptional} />
       <RadioGroup value={plan} onChange={setPlan} />
       <ListBox value={plan} onChange={setPlan} />
       <ListBox type="multiple" value={plans} onChange={setPlans} />

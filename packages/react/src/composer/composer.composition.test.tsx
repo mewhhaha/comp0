@@ -116,6 +116,25 @@ describe("composer composition", () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it("leaves focus where onSend or onStop moved it", async () => {
+    const moveFocus = () => document.getElementById("thread")!.focus();
+    function Thread({ generating }: { generating: boolean }) {
+      return (
+        <div id="thread" tabIndex={-1}>
+          <Fixture onSend={moveFocus} onStop={moveFocus} generating={generating} />
+        </div>
+      );
+    }
+    const { getByLabelText, getByRole, rerender, user } = setup(<Thread generating={false} />);
+    await user.type(getByLabelText("Message"), "Hello{Enter}");
+    expect(document.activeElement?.id).toBe("thread");
+    expect((getByLabelText("Message") as HTMLTextAreaElement).value).toBe("");
+
+    rerender(<Thread generating />);
+    await user.click(getByRole("button", { name: "Stop" }));
+    expect(document.activeElement?.id).toBe("thread");
+  });
+
   it("names the missing provider", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => setup(<ComposerInput aria-label="x" />)).toThrow(

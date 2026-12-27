@@ -57,6 +57,13 @@ export const shapes: Record<string, Shape> = {
     cut: "m109 52 6 6 6-6",
   },
   "drop-zone": { dash: rect(24, 16, 112, 78, 6), solid: "M80 74 64 56h10V32h12v24h10Z" },
+  "upload-list": {
+    line:
+      rect(20, 16, 120, 34) + rect(20, 60, 120, 34) + "M32 28h46M32 72h58M122 27l8 8M130 27l-8 8",
+    solid: rect(32, 38, 54, 5, 2) + circle(126, 77, 9),
+    cut: "m121 77 4 4 6-7",
+    dash: "M86 40h24",
+  },
   avatar: {
     line: circle(80, 55, 38),
     solid: circle(80, 44, 13) + "M53 78a28 22 0 0 1 54 0 38 38 0 0 1-54 0Z",
@@ -300,6 +307,23 @@ export const shapes: Record<string, Shape> = {
     dash: rect(20, 34, 90, 46),
   },
   rating: { solid: star(36) + star(66) + star(96), line: star(126) },
+  "shortcut-recorder": {
+    line: rect(20, 30, 120, 50, 6) + rect(32, 42, 28, 26, 4) + rect(66, 42, 28, 26, 4),
+    solid: circle(118, 55, 10),
+    cut: "M40 55h12M80 49v12M74 55h12",
+  },
+  "filter-builder": {
+    line:
+      rect(20, 14, 32, 18) +
+      rect(58, 14, 32, 18) +
+      rect(38, 46, 32, 18) +
+      rect(76, 46, 22, 18) +
+      rect(38, 76, 32, 18) +
+      rect(76, 76, 22, 18) +
+      "M27 32v53h11M27 55h11",
+    solid: rect(96, 14, 44, 18) + rect(104, 46, 36, 18) + rect(104, 76, 36, 18),
+    cut: "M104 23h28M112 55h20M112 85h20",
+  },
 
   // Navigation
   accordion: {
@@ -327,6 +351,11 @@ export const shapes: Record<string, Shape> = {
     line: "M20 55h26M66 55h22M53 48l6 7-6 7M95 48l6 7-6 7",
     solid: rect(108, 44, 34, 22),
     cut: "M116 55h18",
+  },
+  "table-of-contents": {
+    line: "M26 16v78M36 24h30M36 72h26M36 88h34M84 16h52M84 26h44M84 72h52M84 82h52M84 92h36",
+    solid: rect(24, 40, 4, 20, 0) + rect(36, 44, 34, 11, 2) + rect(84, 40, 52, 20, 2),
+    cut: "M92 50h34",
   },
   "list-box": {
     line: rect(34, 14, 92, 82) + "M46 28h46M46 66h50M46 82h38",
@@ -374,6 +403,11 @@ export const shapes: Record<string, Shape> = {
     solid: circle(56, 38, 9),
     cut: "M56 34v8M52 38h8",
   },
+  "comment-to-fix": {
+    line: rect(20, 24, 50, 62) + rect(90, 24, 50, 62) + "M74 55h10M80 50l5 5-5 5",
+    solid: circle(45, 46, 9) + rect(98, 32, 34, 28, 2),
+    cut: "M45 42v8M41 46h8M106 46l6 6 12-12",
+  },
   map: {
     line: rect(20, 16, 120, 78) + "M20 70l44-20 30 14 46-26M52 16l12 34-16 44M94 64l10 30",
     solid: "M96 24a13 13 0 0 1 13 13c0 10-13 22-13 22S83 47 83 37a13 13 0 0 1 13-13Z",
@@ -383,6 +417,12 @@ export const shapes: Record<string, Shape> = {
     line: "M80 12l40 20v44L80 98 40 76V32ZM40 32l40 20 40-20M80 52v46",
     solid: circle(102, 64, 8),
     cut: "M102 60v8M98 64h8",
+  },
+  "media-compare": {
+    solid: rect(22, 14, 58, 80, 0),
+    line: rect(80, 14, 58, 80, 0) + "M90 80l18-24 14 16 6-6 10 14",
+    cut: "M32 80l18-24 14 16 6-6 10 14",
+    hole: circle(80, 54, 9),
   },
   inventory: {
     solid: rect(24, 18, 34, 34),
@@ -495,6 +535,19 @@ export const shapes: Record<string, Shape> = {
     solid: rect(76, 40, 62, 20, 2),
     cut: "M84 50h46",
   },
+  "review-queue": {
+    line:
+      rect(34, 14, 92, 14, 3) +
+      rect(28, 74, 104, 24, 3) +
+      "M40 86h52M22 51H8M14 45l-6 6 6 6M138 51h14M146 45l6 6-6 6",
+    solid: rect(28, 34, 104, 34, 4),
+    cut: "M66 51l9 9 18-18",
+  },
+  "review-coverage": {
+    line: rect(34, 14, 104, 82) + "M50 30h72M50 44h72M50 58h72",
+    dash: "M50 72h72M50 84h44",
+    solid: rect(20, 14, 8, 50, 2),
+  },
   discussion: {
     line: rect(20, 14, 94, 36, 6) + "M32 27h56M32 38h34M32 50v30h14",
     solid: rect(46, 62, 94, 36, 6),
@@ -528,6 +581,11 @@ export const shapes: Record<string, Shape> = {
     line: review + "M22 91h116",
     solid: "M70 32v30l26-15Z" + rect(58, 84, 5, 14, 0) + circle(104, 91, 5),
   },
+  "event-calendar": {
+    line: rect(18, 14, 124, 82) + "M18 30h124M59 14v82M101 14v82M28 22h20M70 22h20M112 22h20",
+    solid: rect(22, 38, 33, 20, 2) + rect(63, 48, 34, 36, 2) + rect(105, 36, 33, 14, 2),
+    cut: "M28 46h18M70 57h18M74 79h12M111 43h18",
+  },
   "navigation-menu": {
     line:
       "M66 27h18M98 27h20" +
@@ -541,6 +599,15 @@ export const shapes: Record<string, Shape> = {
     solid: circle(32, 55, 12) + circle(80, 55, 12),
     hole: circle(128, 55, 12),
     cut: "m26 55 4 5 8-9M80 49v12",
+  },
+  "view-stack": {
+    line:
+      rect(22, 14, 76, 74) +
+      "M32 28h22M32 46h12M32 62h12" +
+      rect(54, 24, 82, 74) +
+      "M84 40h30M66 58h56M66 72h56M66 86h34",
+    solid: circle(69, 40, 8),
+    cut: "m71 36-4 4 4 4",
   },
 
   // Pickers and overlays

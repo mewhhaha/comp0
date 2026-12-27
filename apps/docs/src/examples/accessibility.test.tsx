@@ -1,4 +1,5 @@
 import { expectNoAxeViolations } from "../../../../packages/react/test/axe.js";
+import { act } from "react";
 import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import { render } from "../../../../packages/react/test/render.js";
 import { exampleRegistry, getExample } from "./registry.js";
@@ -50,6 +51,10 @@ describe("component examples", () => {
           <Example />
         </>,
       );
+
+      // TableOfContents reads the page a frame after it mounts. Run that update inside act,
+      // or it lands in the middle of the axe run whenever axe takes longer than a frame.
+      await act(async () => new Promise(requestAnimationFrame));
 
       await expectNoAxeViolations(baseElement, slug);
     },

@@ -86,7 +86,7 @@ describe("CommandPalette", () => {
       expect(visibleOptionTitles().length).toBeGreaterThan(47);
 
       await act(async () => userEvent.fill(paletteInput()!, "cldr"));
-      expect(visibleOptionTitles()).toEqual(["Calendar", "Range Calendar"]);
+      expect(visibleOptionTitles()).toEqual(["Event Calendar", "Calendar", "Range Calendar"]);
     } finally {
       app.unmount();
     }
@@ -98,7 +98,7 @@ describe("CommandPalette", () => {
       await openFromHeaderButton();
       const input = paletteInput()!;
       await act(async () => userEvent.fill(input, "cldr"));
-      await act(async () => userEvent.keyboard("{ArrowDown}"));
+      await act(async () => userEvent.keyboard("{ArrowDown}{ArrowDown}"));
       const activeId = input.getAttribute("aria-activedescendant");
       expect(document.getElementById(activeId!)?.textContent).toContain("Range Calendar");
       await act(async () => userEvent.keyboard("{Enter}"));

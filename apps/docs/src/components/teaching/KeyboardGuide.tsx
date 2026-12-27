@@ -24,6 +24,7 @@ const keyLabels: Record<KeyboardToken, { visual: string; spoken: string }> = {
   Shift: { visual: "⇧", spoken: "Shift" },
   Space: { visual: "Space", spoken: "Space" },
   Tab: { visual: "⇥", spoken: "Tab" },
+  Z: { visual: "Z", spoken: "Z" },
 };
 
 type KeycapProps = {

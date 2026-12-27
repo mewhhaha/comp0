@@ -36,6 +36,7 @@ function Shape({ slug }: { slug: string }) {
       "animation-viewer",
       "video-review",
       "image-review",
+      "media-compare",
       "map",
       "model-review",
       "carousel",
@@ -69,7 +70,7 @@ function Shape({ slug }: { slug: string }) {
             ))}
           </div>
         )}
-        <Rows count={family === "image-review" ? 1 : 3} />
+        <Rows count={["image-review", "media-compare"].includes(family) ? 1 : 3} />
       </div>
     );
   }

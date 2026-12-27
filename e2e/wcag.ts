@@ -503,9 +503,10 @@ async function unreachableFindings(region: Locator) {
  * sits in, a tabindex=-1 element beside a tabindex sibling the walk focused, this focuses that
  * sibling's stop and presses each arrow key once, then does the same from every element of the
  * group those presses focused, breadth first, so a two-dimensional layout (inventory cards) is
- * covered too. What the arrows focus is recorded by the walk's focusin listener. A surface an
- * arrow key opened (a menu button's ArrowDown) is closed with Escape. False when there was
- * nothing to probe.
+ * covered too. When no sibling was focused, the probe starts from the focused roving stop in the
+ * nearest ancestor that holds one. What the arrows focus is recorded by the walk's focusin
+ * listener. A surface an arrow key opened (a menu button's ArrowDown) is closed with Escape.
+ * False when there was nothing to probe.
  */
 async function probeRovingStops(page: Page, region: Locator) {
   const count = await region.evaluate((scope) => {
@@ -523,6 +524,18 @@ async function probeRovingStops(page: Page, region: Locator) {
             : [...focused].find((entry) => sibling.contains(entry));
           if (origin) probes.set(origin, group);
         }
+      }
+      // The stop can also sit in another branch, such as the event of another calendar day. The
+      // arrows still have to focus the element for it to count as reached.
+      if (node.getAttribute("tabindex") !== "-1") continue;
+      for (let group = node.parentElement; group && group !== scope; group = group.parentElement) {
+        const origin = [...focused].find(
+          (entry) => entry.getAttribute("tabindex") === "0" && group.contains(entry),
+        );
+        if (!origin) continue;
+        const known = probes.get(origin);
+        if (!known || group.contains(known)) probes.set(origin, group);
+        break;
       }
     }
     memory.__wcagProbes = [...probes].map(([origin, group]) => ({

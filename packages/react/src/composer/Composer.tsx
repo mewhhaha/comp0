@@ -41,8 +41,8 @@ export type ComposerProps = Omit<ComponentProps<"form">, "accept" | "defaultValu
 /**
  * The message input of a chat surface: a native form around a textarea. Enter
  * sends, Shift+Enter inserts a newline, and Enter confirming an IME composition
- * never sends. Focus returns to the textarea after sending or stopping. Sending waits
- * while an attachment is uploading or has failed.
+ * never sends. Focus returns to the textarea after sending or stopping, unless `onSend` or
+ * `onStop` moved it somewhere else. Sending waits while an attachment is uploading or has failed.
  */
 export function Composer({
   as,
@@ -86,10 +86,16 @@ export function Composer({
   };
 
   const submit = () => formRef.current?.requestSubmit();
-  const stop = () => {
-    onStop?.();
-    inputRef.current?.focus();
+  // Runs the app's callback and returns to the input, unless the callback moved focus itself,
+  // for example because the composer is about to go away.
+  const runThenFocusInput = (callback: () => void) => {
+    const ownerDocument = formRef.current?.ownerDocument;
+    const before = ownerDocument?.activeElement;
+    callback();
+    const after = ownerDocument?.activeElement;
+    if (after === before || after === ownerDocument?.body) inputRef.current?.focus();
   };
+  const stop = () => runThenFocusInput(() => onStop?.());
   const restoreInputFocus = () => {
     const input = inputRef.current;
     if (input && input.ownerDocument.activeElement === input.ownerDocument.body) input.focus();
@@ -125,9 +131,8 @@ export function Composer({
           if (event.defaultPrevented) return;
           event.preventDefault();
           if (disabled || generating || !sendable) return;
-          onSend?.(value);
+          runThenFocusInput(() => onSend?.(value));
           setValue("");
-          inputRef.current?.focus();
         }}
       />
     </ComposerContext>

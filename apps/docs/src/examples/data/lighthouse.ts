@@ -6,9 +6,12 @@ export type Face = { a: Point; b: Point; c: Point; color: number; part: string }
 const width = 960;
 const height = 600;
 const tau = Math.PI * 2;
-const faces: Face[] = [];
 
-function buildIsland() {
+type Paint = { stripes: number; pines: number };
+
+/** Builds the island. A different paint job makes another version of the same model. */
+export function buildIsland({ stripes, pines }: Paint) {
+  const faces: Face[] = [];
   let part = "Water";
   function face(a: Point, b: Point, c: Point, color: number, light = 1) {
     const channel = (shift: number) => Math.min(255, ((color >> shift) & 255) * light) | 0;
@@ -64,7 +67,7 @@ function buildIsland() {
   }
 
   const cream = 0xfff0cc,
-    red = 0xff5734,
+    red = stripes,
     navy = 0x203b50,
     gold = 0xffc044;
   tier(0, 0, -0.15, 0, 2.25, 2.34, 0x13879b, 48);
@@ -169,7 +172,7 @@ function buildIsland() {
     [0.83, -0.69, 1.24],
     [0.4, -1, 0.83],
     [-0.06, 1.14, 0.64],
-  ] as const) {
+  ].slice(0, pines) as [number, number, number][]) {
     tier(px, pz, 0.45, 0.7, 0.05, 0.05, 0x735b47, 6);
     for (let i = 0; i < 3; i++)
       tier(
@@ -183,10 +186,11 @@ function buildIsland() {
         8,
       );
   }
+  return faces;
 }
-buildIsland();
+const island = buildIsland({ stripes: 0xff5734, pines: 5 });
 
-export function scene(view: View) {
+export function scene(view: View, faces = island) {
   const scale = 106 * view.zoom;
   const cos = Math.cos(view.yaw),
     sin = Math.sin(view.yaw);
